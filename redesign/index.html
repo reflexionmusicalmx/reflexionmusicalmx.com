@@ -48,8 +48,8 @@ $("#albumsGrid").addEventListener("click",e=>{const a=e.target.closest("[data-al
 $("#singleSearch").addEventListener("input",e=>renderSingles(e.target.value));$("#albumSearch").addEventListener("input",e=>renderAlbums(e.target.value));
 $("#modalClose").addEventListener("click",()=>$("#albumModal").classList.remove("open"));$("#albumModal").addEventListener("click",e=>{if(e.target.id==="albumModal")$("#albumModal").classList.remove("open")});document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#albumModal").classList.remove("open")});
 $("#menuBtn").addEventListener("click",()=>{const n=$("#nav"),open=n.classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",String(open))});$("#nav").addEventListener("click",e=>{if(e.target.closest("a")){$("#nav").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false")}});
-const featured=(singles||[])[0]||(albums||[])[0];
-if(featured&&featured.links){$("#spotifyLink").href=featured.links.spotify||"#";$("#appleLink").href=featured.links.apple||"#";$("#soundcloudLink").href=featured.links.soundcloud||"#";$("#audiomackLink").href=featured.links.audiomack||"#";}
+const catalog=[...(singles||[]),...(albums||[])];
+for(const key of ["spotify","apple","soundcloud","audiomack"]){const item=catalog.find(x=>x.links&&x.links[key]);const anchor=$("#"+key+"Link");if(item&&anchor)anchor.href=item.links[key];}
 ["spotifyLink","appleLink","soundcloudLink","audiomackLink"].forEach(id=>{const a=$("#"+id);if(a&&a.getAttribute("href")==="#"){a.setAttribute("aria-disabled","true");a.addEventListener("click",e=>e.preventDefault());}});
 $("#year").textContent=new Date().getFullYear();renderSingles();renderAlbums();
 </script>
