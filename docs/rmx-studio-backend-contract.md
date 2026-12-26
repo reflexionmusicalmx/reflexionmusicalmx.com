@@ -3,14 +3,27 @@
 ## Estado
 Especificación de implementación. No hay backend desplegado, OAuth configurado ni endpoints operativos. El repositorio actual es un sitio estático (HTML/JS y recursos); GitHub Pages no ejecuta un servidor privado. Por eso no se simula autenticación ni se colocan secretos en `studio/`.
 
+## Plataforma seleccionada
+
+**Cloudflare Workers + Cloudflare Access + D1**.
+
+Motivo: permite proteger un Worker directamente con Access, integrar Google como proveedor de identidad, mantener la lógica sensible en el Worker y usar D1 como base SQL administrada. Evita añadir un servidor tradicional que haya que mantener. Cloudflare Access ofrece un nivel gratuito para equipos pequeños; Workers tiene un plan de pago publicado desde USD 5/mes. Los precios y límites deben revisarse al crear la cuenta.
+
+- Access: aplicación privada delante del Worker; proveedor Google; política Allow limitada a la cuenta autorizada; denegación por defecto.
+- Worker: API backend; valida el JWT de Access en cada petición sensible y verifica identidad/claims esperados; aplica allowlist propia en el servidor.
+- D1: borradores, metadatos y auditoría. No guardar tokens ni secretos en tablas.
+- Worker Secrets: secretos de GitHub App y claves privadas, nunca variables del frontend ni repositorio.
+- R2: opcional más adelante para imágenes, con acceso privado y cargas validadas; no se activa en el MVP hasta definir retención y copias.
+- Proyecto y hostname independientes del sitio público; no cambiar DNS ni GitHub Pages de producción durante el prototipo.
+
 ## Decisión de seguridad
 La aplicación de navegador será un cliente público por definición. Toda autorización, validación y operación privilegiada debe ejecutarse en un backend HTTPS separado. El backend será el único componente con acceso de escritura a GitHub.
 
 ## Componentes
 1. Cliente web: interfaz `studio/`; sin secretos ni credenciales persistentes.
 2. Proveedor de identidad: Google OpenID Connect Authorization Code Flow con PKCE.
-3. Backend: Node.js LTS (o runtime equivalente) en un servicio HTTPS que permita variables secretas, logs y despliegues controlados.
-4. Almacenamiento: base de datos privada para borradores y registro de auditoría. Los archivos se guardan en almacenamiento privado, no en el repositorio desde el navegador.
+3. Backend: Cloudflare Worker independiente, protegido por Cloudflare Access.
+4. Almacenamiento: D1 para borradores y registro de auditoría. Las imágenes podrán pasar a R2 privado en una fase posterior; nunca se suben al repositorio desde el navegador.
 5. GitHub: integración de servidor con GitHub App preferida; instalación restringida al repositorio y permisos mínimos.
 
 ## Rutas propuestas
@@ -79,8 +92,18 @@ No se define una ruta de publicación ni de merge automático.
 9. No existe ruta pública de merge/publicación.
 10. Se prueba recuperación de base de datos y borradores.
 
+## Despliegue previsto
+
+1. Crear o utilizar una cuenta Cloudflare bajo control del propietario.
+2. Crear una aplicación Access independiente y conectar Google como IdP; la política debe permitir únicamente la cuenta aprobada.
+3. Crear el Worker y protegerlo directamente con Access (incluidas las URLs de preview).
+4. Configurar validación JWT de Access en el Worker, además de allowlist de identidad; no confiar solo en la protección perimetral.
+5. Crear D1 y aplicar migraciones con permisos mínimos.
+6. Crear secretos del Worker para la GitHub App; no pegar claves en el chat ni guardarlas en Git.
+7. Conectar primero un entorno de prueba y verificar denegación para usuarios no autorizados.
+
 ## Información necesaria para pasar de especificación a backend
-El backend no debe implementarse ni desplegarse con valores inventados. Se requiere seleccionar el proveedor de alojamiento y confirmar que soporta HTTPS, variables secretas, Node.js/runtime, base de datos privada y control de acceso al despliegue. Después se registran los redirect URIs OAuth exactos y se configura la GitHub App. Ninguna clave o token debe compartirse en el chat.
+La plataforma ya está seleccionada. Para activar el entorno real, el propietario debe crear/iniciar sesión en Cloudflare y completar el alta de Google como proveedor de identidad y la política Access. Los identificadores y secretos OAuth se introducen directamente en el panel de Cloudflare, nunca en el chat. Después se registra la GitHub App con permisos mínimos. No se debe pedir ni copiar ninguna contraseña, token o clave privada al chat.
 
 ## Estado actual del repositorio
 - `studio/index.html`: prototipo visual sin autenticación ni persistencia.
