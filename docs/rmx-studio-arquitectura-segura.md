@@ -37,18 +37,23 @@ RMX Studio no reemplaza el sitio público. Es una herramienta administrativa sep
 - La interfaz nunca recibe tokens de GitHub ni secretos de servidor.
 - Controles de sesión, cierre de sesión y protección contra solicitudes falsificadas.
 
-**API/backend privado**
-- Verifica la identidad y autorización en cada solicitud; ocultar botones no cuenta como control de acceso.
+**API/backend privado — Cloudflare Workers**
+- Cloudflare Access protege el Worker antes de aceptar solicitudes.
+- Integración Google como proveedor de identidad y política Allow para cuentas expresamente autorizadas.
+- El Worker valida la aserción JWT de Access y aplica su propia allowlist en cada operación; ocultar botones no cuenta como control de acceso.
 - Valida todos los campos, tipos, tamaños, extensiones y permisos.
 - Aplica límites de frecuencia y registra acciones administrativas.
 - Mantiene los secretos en variables protegidas/secret manager del entorno servidor.
 - Es el único componente autorizado a comunicarse con GitHub.
 
-**Almacenamiento editorial**
-- Base de datos privada para borradores y metadatos.
+**Almacenamiento editorial — Cloudflare D1**
+- Base de datos SQL privada para borradores, metadatos y auditoría.
 - Almacenamiento privado de imágenes; validar tipo real, dimensiones y tamaño, y generar nombres no predecibles.
 - No usar una hoja pública ni enlaces abiertos como base de datos administrativa.
 - Si se elige Google Sheets/Drive, restringir acceso a cuentas autorizadas y tratarlo como almacenamiento de contenido, nunca como almacén de tokens.
+
+**Secretos — Cloudflare Worker Secrets**
+- Claves privadas y credenciales de GitHub App solo como secretos del Worker.
 
 **GitHub**
 - El backend genera cambios únicamente en `universo-inmersivo-v1` durante desarrollo.
@@ -116,7 +121,7 @@ El modelo debe conservar compatibilidad con la estructura actual de `datos.js`:
 
 ## 7. Decisión sobre herramientas
 
-No conectar todavía AppSheet, Apps Script ni un servicio externo con permisos de escritura. Primero se debe validar el flujo OAuth, el backend y el modelo de permisos. AppSheet puede evaluarse como interfaz alternativa, pero no debe tener un token de GitHub ni escribir directamente al repositorio desde el cliente.
+No conectar todavía AppSheet, Apps Script ni un servicio externo con permisos de escritura. Primero se debe validar el flujo OAuth, el backend y el modelo de permisos. AppSheet no forma parte de la arquitectura elegida. El alojamiento elegido es Cloudflare Workers + Access + D1; no se debe poner un token de GitHub en el navegador.
 
 Los dos endpoints de Apps Script ya detectados en la web pública deben auditarse por separado antes de reutilizarlos. Su presencia no demuestra dónde guardan los datos ni que tengan controles suficientes.
 
@@ -142,7 +147,7 @@ Los dos endpoints de Apps Script ya detectados en la web pública deben auditars
 
 ## 10. Próximas etapas
 
-**Etapa A — Diseño y verificación (actual):** validar arquitectura, revisar el esquema real completo y seleccionar alojamiento/backend con autenticación y secretos adecuados.
+**Etapa A — Diseño y verificación:** completada en cuanto a la selección de plataforma: Cloudflare Workers + Access + D1. Falta crear la cuenta/proyecto y configurar el proveedor Google y la política de acceso.
 
 **Etapa B — Prototipo privado:** construir la interfaz móvil sin acceso de escritura a GitHub; usar datos de prueba y validar navegación, formularios y experiencia.
 
