@@ -216,8 +216,6 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
  document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;});
  document.getElementById('closeDockLyrics').addEventListener('click',()=>document.getElementById('dockLyricsPanel').hidden=true);
- document.getElementById('closeLyrics').addEventListener('click',()=>document.getElementById('lyricsDetail').classList.remove('open'));
- document.getElementById('lyricsDetail').addEventListener('click',e=>{if(e.target.id==='lyricsDetail')e.currentTarget.classList.remove('open')});
 
  catalog.addEventListener('click',e=>{const b=e.target.closest('[data-release]');if(b)openRelease(Number(b.dataset.release));});
  detailBody.addEventListener('click',e=>{
