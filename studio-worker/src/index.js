@@ -273,7 +273,9 @@ async function handleAssets(request, env, claims, url) {
   if (request.method === "POST" && url.pathname === "/api/v1/assets") {
     const contentType = String(request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
     const size = Number(request.headers.get("X-File-Size") || request.headers.get("Content-Length") || 0);
-    let filename = String(request.headers.get("X-File-Name") || "archivo");\n    try { filename = decodeURIComponent(filename); } catch {}\n    filename = filename.replace(/[\\\\/\\r\\n\\0]/g, "_").slice(0,180);
+    let filename = String(request.headers.get("X-File-Name") || "archivo");
+    try { filename = decodeURIComponent(filename); } catch {}
+    filename = filename.replace(/[\\/\r\n\0]/g, "_").slice(0,180);
     const category = String(request.headers.get("X-Asset-Category") || "other");
     const relatedTitle = String(request.headers.get("X-Related-Title") || "").trim().slice(0,180);
     const notes = String(request.headers.get("X-Asset-Notes") || "").trim().slice(0,1000);
