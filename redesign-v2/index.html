@@ -385,6 +385,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
     const planet=document.createElement('button');
     planet.type='button';
     planet.className='space-planet';
+    planet.style.animationDelay=(-duration*index/Math.max(list.length,1))+'s';
     planet.setAttribute('aria-label','Explorar '+release.title);
     planet.title=release.title||'Lanzamiento';
     const image=document.createElement('img');
