@@ -352,6 +352,27 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
  @keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(145px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(145px) rotate(-360deg)}}
  .hero-choice-note{margin:8px 0 0!important}
 }
+
+/* Orbitas reales: la traslación ocurre antes del giro inverso del planeta.
+   Así el centro orbital gira alrededor del sol y el texto permanece horizontal. */
+.mini-orbit-node{animation:rmxOrbitPath 36s linear infinite!important}
+.mini-orbit-node button{animation:rmxPlanetUpright 36s linear infinite!important;animation-delay:inherit!important;transform-origin:center!important}
+@keyframes rmxOrbitPath{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rmxPlanetUpright{
+ from{transform:rotate(0deg) translate(-50%,-50%) translateX(174px)}
+ to{transform:rotate(-360deg) translate(-50%,-50%) translateX(174px)}
+}
+.mini-node-one{animation-delay:0s!important}
+.mini-node-two{animation-delay:-12s!important}
+.mini-node-three{animation-delay:-24s!important}
+.mini-node-one button,.mini-node-two button,.mini-node-three button{animation-delay:inherit!important}
+@media(max-width:760px){
+ .mini-orbit-node button{animation-name:rmxPlanetUprightMobile!important}
+ @keyframes rmxPlanetUprightMobile{
+  from{transform:rotate(0deg) translate(-50%,-50%) translateX(145px)}
+  to{transform:rotate(-360deg) translate(-50%,-50%) translateX(145px)}
+ }
+}
 </style>
 </head>
 <body>
