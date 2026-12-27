@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.youtube.com/iframe_api" async></script>
 <style>
 :root{color-scheme:dark;--bg:#09090d;--panel:#12121a;--text:#f7f6fb;--muted:#aaa8b7;--line:#ffffff18;--yellow:#ffd83d;--blue:#477bff;--pink:#f45bb5;--orange:#ff8548;--radius:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;overflow-x:hidden}
@@ -1062,8 +1063,15 @@ header .brand{color:#ffd52f!important}
   const id=videoIdFrom(track.url||'');
   if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id)){
    dockFrame.hidden=false;
-   dockFrame.src='https://www.youtube.com/embed/'+encodeURIComponent(id)+'?enablejsapi=1&autoplay=1&rel=0&playsinline=1'+(location.protocol!=='file:'?'&origin='+encodeURIComponent(location.origin):'');
+   pendingVideoId=id;
+   if(window.YT&&window.YT.Player){
+    if(ytPlayer&&typeof ytPlayer.loadVideoById==='function')ytPlayer.loadVideoById(id);
+    else createYouTubePlayer(id);
+   }else{
+    dockFrame.src='https://www.youtube.com/embed/'+encodeURIComponent(id)+'?enablejsapi=1&autoplay=1&rel=0&playsinline=1'+(location.protocol!=='file:'?'&origin='+encodeURIComponent(location.origin):'');
+   }
   }else{
+   if(ytPlayer&&typeof ytPlayer.stopVideo==='function')ytPlayer.stopVideo();
    dockFrame.hidden=true;dockFrame.removeAttribute('src');
    document.getElementById('dockSubtitle').textContent='Esta pista se escucha desde su plataforma original.';
    if(track.url)window.open(track.url,'_blank','noopener,noreferrer');
@@ -1075,18 +1083,40 @@ header .brand{color:#ffd52f!important}
   const next=currentTrack.trackIndex+delta;
   if(next>=0&&next<list.length)playTrack(currentTrack.releaseIndex,next);
  }
- let isPlaying=true;
+ let isPlaying=true,ytPlayer=null,pendingVideoId=null;
  function setPlayState(playing){isPlaying=playing;const b=document.getElementById('dockPlayPause');b.textContent=playing?'⏸ Pausar':'▶ Reproducir';b.setAttribute('aria-label',playing?'Pausar':'Reproducir');}
+ function createYouTubePlayer(videoId){
+  if(!window.YT||!window.YT.Player||!videoId)return;
+  if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(videoId);return;}
+  ytPlayer=new YT.Player('dockFrame',{
+   videoId,
+   playerVars:{autoplay:1,rel:0,playsinline:1,origin:location.origin},
+   events:{
+    onReady:event=>{if(pendingVideoId&&pendingVideoId!==videoId)event.target.loadVideoById(pendingVideoId);},
+    onStateChange:event=>{
+     if(event.data===YT.PlayerState.PLAYING)setPlayState(true);
+     else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED)setPlayState(false);
+     if(event.data===YT.PlayerState.ENDED)moveTrack(1);
+    },
+    onError:()=>{setPlayState(false);document.getElementById('dockSubtitle').textContent='YouTube no permitió reproducir esta pista. Puedes abrirla en su plataforma.';}
+   }
+  });
+ }
+ window.onYouTubeIframeAPIReady=()=>{if(pendingVideoId)createYouTubePlayer(pendingVideoId);};
  document.getElementById('dockPlayPause').addEventListener('click',()=>{
   if(!currentTrack||dockFrame.hidden)return;
-  dockFrame.contentWindow?.postMessage(JSON.stringify({event:'command',func:isPlaying?'pauseVideo':'playVideo',args:[]}),'*');
-  setPlayState(!isPlaying);
+  if(ytPlayer){
+   if(isPlaying)ytPlayer.pauseVideo();else ytPlayer.playVideo();
+  }else if(dockFrame.contentWindow){
+   dockFrame.contentWindow.postMessage(JSON.stringify({event:'command',func:isPlaying?'pauseVideo':'playVideo',args:[]}), 'https://www.youtube.com');
+   setPlayState(!isPlaying);
+  }
  });
  document.getElementById('dockPrev').addEventListener('click',()=>moveTrack(-1));
  document.getElementById('dockNext').addEventListener('click',()=>moveTrack(1));
  document.getElementById('dockLyrics').addEventListener('click',()=>{if(currentTrack)showLyrics(currentTrack)});
  document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
- document.getElementById('dockClose').addEventListener('click',()=>{setPlayState(false);dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;});
+ document.getElementById('dockClose').addEventListener('click',()=>{setPlayState(false);if(ytPlayer&&typeof ytPlayer.stopVideo==='function')ytPlayer.stopVideo();else dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;pendingVideoId=null;});
  document.getElementById('closeDockLyrics').addEventListener('click',()=>document.getElementById('dockLyricsPanel').hidden=true);
 
  catalog.addEventListener('click',e=>{const b=e.target.closest('[data-release]');if(b)openRelease(Number(b.dataset.release));});
