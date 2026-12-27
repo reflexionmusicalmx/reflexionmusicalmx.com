@@ -65,8 +65,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  let filter='all';
  function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function items(){
-  const a=(Array.isArray(window.albums)?window.albums:[]).map(x=>({...x,kind:'album'}));
-  const s=(Array.isArray(window.singles)?window.singles:[]).map(x=>({...x,kind:'single'}));
+  const a=(typeof albums!=='undefined'&&Array.isArray(albums)?albums:[]).map(x=>({...x,kind:'album'}));
+  const s=(typeof singles!=='undefined'&&Array.isArray(singles)?singles:[]).map(x=>({...x,kind:'single'}));
   return [...a,...s];
  }
  function render(){
