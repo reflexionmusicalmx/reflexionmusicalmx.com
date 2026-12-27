@@ -28,3 +28,10 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 
 ## Regla de publicación
 No fusionar con `main`, cambiar DNS ni publicar en producción sin autorización expresa. El sitio público actual permanece intacto.
+
+
+## Experiencias recuperadas en la siguiente iteración
+- Se añadió una sección de comunidad con acceso a la biografía del proyecto, el buzón de reflexión y formas orgánicas de apoyar/difundir RMX.
+- Los tres paneles abren y cierran con controles accesibles y tecla Escape.
+- El buzón reutiliza el endpoint de Google Apps Script que ya estaba configurado en el sitio original e incluye un campo honeypot.
+- Pendiente: validar el envío real del formulario, revisar el endpoint y sus controles antispam, probar los paneles en móvil/escritorio y migrar por separado las experiencias más complejas (holograma, cometas, bóveda y efectos espaciales).
