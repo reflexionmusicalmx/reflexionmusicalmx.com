@@ -745,7 +745,6 @@ header .brand{color:#ffd52f!important}
  width:0!important;height:0!important;margin:0!important;padding:0!important;
  transform-origin:0 0!important;
  animation:rmxOrbitActual var(--duration,120s) linear infinite!important;
- animation-delay:0s;
  pointer-events:none!important;filter:none!important
 }
 #rmxSpace .planet-counter{
@@ -753,7 +752,7 @@ header .brand{color:#ffd52f!important}
  width:0!important;height:0!important;margin:0!important;padding:0!important;
  transform-origin:0 0!important;
  animation:rmxCounterActual var(--duration,120s) linear infinite!important;
- animation-delay:0s;pointer-events:none!important
+ pointer-events:none!important
 }
 #rmxSpace .space-planet{
  position:absolute!important;left:0!important;top:0!important;
@@ -780,14 +779,14 @@ header .brand{color:#ffd52f!important}
 }
 #rmxSpace .space-planet:hover{filter:brightness(1.18)!important;outline:2px solid #ffd83d!important;outline-offset:3px!important}
 #spaceSun{z-index:5!important}
-#rmxSpace .space-hint{bottom:-3%!important;z-index:7!important}
+#rmxSpace .space-hint{position:absolute!important;left:0!important;right:0!important;bottom:10px!important;width:100%!important;text-align:center!important;white-space:normal!important;z-index:10!important;color:#f1eff8!important;font-size:12px!important;font-weight:800!important;letter-spacing:.12em!important;text-shadow:0 2px 10px #000!important;}
 @keyframes rmxOrbitActual{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes rmxCounterActual{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 @media(max-width:760px){
  .feature-visual.space-visual{min-height:440px!important;padding:6px!important;overflow:visible!important}
  #rmxSpace.space-scene{width:min(100%,430px)!important}
  #rmxSpace .space-planet{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important}
- #rmxSpace .space-hint{font-size:10px!important;bottom:-4%!important}
+ #rmxSpace .space-hint{font-size:10px!important;bottom:8px!important;}
 }
 @media(prefers-reduced-motion:reduce){
  #rmxSpace .orbit-node,#rmxSpace .planet-counter{animation:none!important}
