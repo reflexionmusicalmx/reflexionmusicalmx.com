@@ -34,8 +34,9 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 No fusionar con `main`, cambiar DNS ni publicar en producción sin autorización expresa. El sitio público actual permanece intacto.
 
 
-## Experiencias recuperadas en la siguiente iteración
-- Se añadió una sección de comunidad con acceso a la biografía del proyecto, el buzón de reflexión y formas orgánicas de apoyar/difundir RMX.
-- Los tres paneles abren y cierran con controles accesibles y tecla Escape.
-- El buzón reutiliza el endpoint de Google Apps Script que ya estaba configurado en el sitio original e incluye un campo honeypot.
-- Pendiente: validar el envío real del formulario, revisar el endpoint y sus controles antispam, probar los paneles en móvil/escritorio y migrar por separado las experiencias más complejas (holograma, cometas, bóveda y efectos espaciales).
+## Paneles de comunidad y energía
+- Se añadieron paneles informativos para conocer el proyecto, consultar el espacio de reflexión y descubrir formas de apoyar/difundir RMX.
+- El Centro de Energía y el protocolo de la Bóveda también están disponibles como paneles compactos.
+- Los paneles se abren desde sus controles y pueden cerrarse con el botón correspondiente, el fondo o la tecla Escape.
+- **El buzón de reflexión y el envío de formularios no están implementados en esta versión.** Tampoco hay una conexión activa con Google Apps Script desde esta página.
+- La recuperación de formularios, el endpoint y sus controles antispam queda pendiente de una migración y validación independiente.
