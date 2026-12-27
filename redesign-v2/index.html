@@ -806,6 +806,25 @@ header .brand{color:#ffd52f!important}
  #rmxSpace.space-scene{width:min(100%,430px)!important;max-width:430px!important}
  #rmxSpace .space-hint{bottom:5px!important;font-size:10px!important}
 }
+
+/* Afinación visual: separación entre anillos y leyenda fuera del recorrido */
+#rmxSpace .space-orbit,#rmxSpace #spaceAlbums,#rmxSpace #spaceSingles{
+ border:0!important;border-color:transparent!important;outline:0!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;filter:none!important;
+}
+#rmxSpace .space-orbit::before,#rmxSpace .space-orbit::after,
+#rmxSpace #spaceAlbums::before,#rmxSpace #spaceAlbums::after,
+#rmxSpace #spaceSingles::before,#rmxSpace #spaceSingles::after{
+ display:none!important;content:none!important;opacity:0!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+.feature-visual.space-visual{min-height:680px!important;padding:18px 14px 52px!important;overflow:visible!important}
+#rmxSpace .space-hint{bottom:-30px!important;z-index:30!important;pointer-events:none!important}
+@media(max-width:760px){
+ .feature-visual.space-visual{min-height:530px!important;padding:12px 8px 48px!important}
+ #rmxSpace .space-hint{bottom:-25px!important;font-size:10px!important}
+}
 </style>
 </head>
 <body>
@@ -982,8 +1001,10 @@ header .brand{color:#ffd52f!important}
     orbit.appendChild(node);
    });
   }
-  addWorlds(albumsOrbit,albumList,222,150,0);
-  addWorlds(singlesOrbit,singleList,150,105,-52.5);
+  const outerRadius=Math.max(130,Math.min(205,albumsOrbit.clientWidth/2-42));
+  const innerRadius=Math.round(outerRadius*.55);
+  addWorlds(albumsOrbit,albumList,outerRadius,150,0);
+  addWorlds(singlesOrbit,singleList,innerRadius,105,-52.5);
  }
  document.getElementById('spaceSun')?.addEventListener('click',()=>document.getElementById('musica').scrollIntoView({behavior:'smooth'}));
  const choiceMessages={pensar:'MÚSICA PARA PENSAR · PLAYLIST EN PREPARACIÓN',sentir:'MÚSICA PARA SENTIR · PLAYLIST EN PREPARACIÓN',descubrir:'NUEVOS SONIDOS · SELECCIÓN EN PREPARACIÓN'};
