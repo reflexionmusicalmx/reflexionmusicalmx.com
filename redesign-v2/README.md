@@ -26,6 +26,9 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 - El prototipo no integra todavía todas las experiencias especiales del sitio original (buzón de reflexiones, holograma, bóveda, cometas y otros modales). Su recuperación requiere migración y pruebas por separado.
 - La página no está desplegada en Cloudflare Pages ni conectada al dominio público.
 
+- Centro de energía recuperado en una versión compacta y adaptable: apoyo, compartir RMX y protocolo informativo de la bóveda.
+- La bóveda informa las condiciones de colaboración, pero no recoge datos personales ni envía solicitudes hasta validar un canal seguro de recepción.
+
 ## Regla de publicación
 No fusionar con `main`, cambiar DNS ni publicar en producción sin autorización expresa. El sitio público actual permanece intacto.
 
