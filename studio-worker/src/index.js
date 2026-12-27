@@ -488,7 +488,6 @@ async function handleReleaseLinks(request, env, claims, url) {
 
 async function handleBackup(request,env){
  if(request.method!=="GET")return json({error:"method_not_allowed"},405);
- if(!requireSameOrigin(request,env))return json({error:"origin_not_allowed"},403);
  const names=["releases","tracks","release_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
  const backup={format:"rmx-studio-backup",version:1,created_at:new Date().toISOString(),tables:{}};
  for(const name of names){
