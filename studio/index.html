@@ -63,7 +63,7 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 :root[data-theme="light"] .theme-toggle{background:#fff4bf;color:#594800;border-color:#d2b900}
 :root[data-theme="light"] .toast{background:#fff6c8;color:#514000;border-color:#d2b900}
 @media(max-width:680px){.topright{gap:7px}.theme-toggle{padding:7px 9px;font-size:12px}}
-</style>
+.asset-thumb{width:64px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.asset-filemark{display:inline-flex;width:64px;height:54px;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);font-size:11px;font-weight:800;color:var(--accent)}</style>
 </head>
 <body>
 <div class="shell">
@@ -142,7 +142,7 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
   <p class="muted" id="assetMessage" role="status"></p>
  </div>
  <div class="sectionhead"><h2>Recursos almacenados</h2><div class="toolbar"><select class="search" id="assetFilter"><option value="">Todas las categorías</option><option value="album">Álbum</option><option value="single">Sencillo</option><option value="cover">Portada</option><option value="song_story">Historia</option><option value="reflection">Reflexión</option><option value="release">Lanzamiento</option><option value="news">Noticia</option><option value="other">Otro</option></select><button class="btn" id="assetRefresh">Actualizar</button></div></div>
- <div class="panel tablewrap"><table class="table"><thead><tr><th>Archivo</th><th>Tipo</th><th>Tamaño</th><th>Relacionado</th><th>Fecha</th><th></th></tr></thead><tbody id="assetRows"><tr><td colspan="6" class="empty">Abre esta sección para cargar el archivo.</td></tr></tbody></table></div>
+ <div class="panel tablewrap"><table class="table"><thead><tr><th>Vista</th><th>Archivo</th><th>Tipo</th><th>Tamaño</th><th>Relacionado</th><th>Fecha</th><th></th></tr></thead><tbody id="assetRows"><tr><td colspan="7" class="empty">Abre esta sección para cargar el archivo.</td></tr></tbody></table></div>
 </section>
 <section class="view" id="drafts">
  <div class="sectionhead"><h2>Borradores guardados</h2><div class="toolbar"><button class="btn primary" id="newDraft">＋ Nuevo borrador</button></div></div>
@@ -254,7 +254,7 @@ async function loadAssets(){
   const category=$("assetFilter").value;
   const data=await api("/v1/assets"+(category?"?category="+encodeURIComponent(category):""));
   storedAssets=data.assets||[];
-  $("assetRows").innerHTML=storedAssets.map(a=>'<tr><td><b>'+escapeHtml(a.filename)+'</b></td><td>'+assetLabels[a.category]+'</td><td>'+ (a.size_bytes/1024/1024).toFixed(2)+' MB</td><td>'+escapeHtml(a.related_title||"—")+'</td><td>'+escapeHtml(new Date(a.created_at).toLocaleDateString("es-MX"))+'</td><td><div class="rowactions"><button data-asset-open="'+escapeHtml(a.id)+'">Abrir</button><button data-asset-delete="'+escapeHtml(a.id)+'">Eliminar</button></div></td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay archivos.</td></tr>';
+  $("assetRows").innerHTML=storedAssets.map(a=>{const isImage=a.content_type&&a.content_type.startsWith("image/");const preview=isImage?'<img class="asset-thumb" src="/api/v1/assets/'+encodeURIComponent(a.id)+'" alt="Vista previa de '+escapeHtml(a.filename)+'" loading="lazy">':'<span class="asset-filemark">'+(a.content_type==="application/pdf"?"PDF":"AUDIO")+'</span>';return '<tr><td>'+preview+'</td><td><b>'+escapeHtml(a.filename)+'</b><div class="muted">'+escapeHtml(a.notes||"")+'</div></td><td>'+assetLabels[a.category]+'</td><td>'+ (a.size_bytes/1024/1024).toFixed(2)+' MB</td><td>'+escapeHtml(a.related_title||"—")+'</td><td>'+escapeHtml(new Date(a.created_at).toLocaleDateString("es-MX"))+'</td><td><div class="rowactions"><button data-asset-open="'+escapeHtml(a.id)+'">Abrir</button><button data-asset-delete="'+escapeHtml(a.id)+'">Eliminar</button></div></td></tr>'}).join("")||'<tr><td colspan="7" class="empty">Todavía no hay archivos.</td></tr>';
  }catch(e){$("assetRows").innerHTML='<tr><td colspan="6" class="empty">No se pudo cargar el archivo: '+escapeHtml(e.message)+'</td></tr>'}
 }
 $("assetRefresh").addEventListener("click",loadAssets);
