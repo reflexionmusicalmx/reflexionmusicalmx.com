@@ -48,6 +48,16 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .space-hint{position:absolute;bottom:1%;left:0;right:0;text-align:center;color:#aaa8b7;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:760px){.space-visual{min-height:350px!important}.space-scene{width:min(350px,100%)}.space-planet{width:54px;height:54px;margin:-27px}.space-sun{width:82px;height:82px;font-size:17px}.space-hint{font-size:9px}}
 
+
+/* Reproductor persistente, letras y compartir */
+.player-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100% - 28px));z-index:30;background:#14141e;border:1px solid #ffd83d66;border-radius:18px;box-shadow:0 18px 65px #000b;padding:12px;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.player-dock.visible{display:grid}.dock-info{min-width:0}.dock-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dock-sub{color:#aaa8b7;font-size:11px;margin-top:3px}.dock-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.dock-actions button,.track-tools button{background:#242432;border:1px solid #ffffff20;color:#f7f6fb;border-radius:999px;padding:8px 11px;font-size:11px;cursor:pointer}.dock-actions button:hover,.track-tools button:hover{border-color:var(--yellow);color:var(--yellow)}
+.dock-frame{grid-column:1/-1;width:100%;height:170px;border:0;border-radius:10px;background:#050509}.dock-frame[hidden]{display:none}
+.track-row{gap:12px}.track-row>div{min-width:0;display:flex;align-items:center;gap:10px}.track-tools{display:flex;gap:6px;flex-shrink:0}.track-tools button{padding:7px 9px}
+.lyric-panel{white-space:pre-wrap;line-height:1.75;color:#d9d6e2;background:#0d0d15;border:1px solid #ffffff16;border-radius:14px;padding:16px;margin-top:14px;font-size:13px}.lyric-panel strong{color:var(--yellow)}
+.story-note{border:1px dashed #ffffff30;border-radius:14px;padding:16px;color:#aaa8b7;font-size:12px;line-height:1.6;margin-top:14px}
+@media(max-width:600px){.player-dock{bottom:8px;padding:10px;grid-template-columns:1fr}.dock-actions{justify-content:flex-start}.dock-frame{height:150px}.track-row{align-items:flex-start}.track-tools{flex-wrap:wrap}.track-tools button{font-size:10px;padding:7px}}
+
 </style>
 </head>
 <body>
@@ -75,6 +85,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  <div class="values"><article class="value"><b><i>01 /</i> Reflexionar</b><p>Historias y canciones que ponen sobre la mesa situaciones de la vida cotidiana.</p></article><article class="value"><b><i>02 /</i> Sentir</b><p>Distintos géneros, emociones y formas de contar lo que a veces cuesta expresar.</p></article><article class="value"><b><i>03 /</i> Compartir</b><p>Un espacio para conectar ideas, experiencias y música con otras personas.</p></article></div>
 </section>
 </main>
+<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe></div>
+<div class="detail-backdrop" id="lyricsDetail" role="dialog" aria-modal="true" aria-label="Letra de la canción"><div class="detail"><div class="detail-body"><button class="detail-close" id="closeLyrics" type="button">Cerrar ✕</button><span class="pill">LETRA</span><h3 id="lyricsHeading">Letra de la canción</h3><div class="lyric-panel" id="lyricsContent"></div></div></div></div>
 <div class="detail-backdrop" id="releaseDetail" role="dialog" aria-modal="true" aria-label="Detalle del lanzamiento"><div class="detail"><div class="detail-top" id="detailTop"></div><div class="detail-body" id="detailBody"></div></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
 <script src="../datos.js"></script>
@@ -92,7 +104,9 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  const detail=document.getElementById('releaseDetail'),detailTop=document.getElementById('detailTop'),detailBody=document.getElementById('detailBody');
  function render(){
   const q=search.value.trim().toLocaleLowerCase('es');
-  const all=items();const list=all.filter(x=>(filter==='all'||x.kind===filter)&&String(x.title||'').toLocaleLowerCase('es').includes(q));
+  const all=items();const list=all.filter(x=>(filter==='all'||x.kind===filter)&&(
+   String(x.title||'').toLocaleLowerCase('es').includes(q)||(x.tracks||[]).some(t=>String(t.name||'').toLocaleLowerCase('es').includes(q))
+  ));
   catalog.innerHTML=list.length?list.map(x=>{
    const index=all.indexOf(x),image=String(x.img||'').replace(/"/g,'&quot;');
    return '<article class="release"><button class="release-open" data-release="'+index+'" aria-label="Ver '+safe(x.title)+'"><div class="cover"><img loading="lazy" src="../'+image+'" alt="Portada de '+safe(x.title)+'"></div><h3>'+safe(x.title)+'</h3><small>'+(x.kind==='album'?'Álbum':'Sencillo / EP')+' · '+(Array.isArray(x.tracks)?x.tracks.length:0)+' pistas</small><span class="listen">VER LANZAMIENTO ↗</span></button></article>';
@@ -102,22 +116,60 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   const x=items()[index];if(!x)return;
   const platforms=Object.entries(x.links||{}).map(([key,url])=>'<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(({youtube:'YouTube Music',spotify:'Spotify',amazon:'Amazon Music',apple:'Apple Music',soundcloud:'SoundCloud',audiomack:'Audiomack'}[key]||key))+' ↗</a>').join('');
   detailTop.innerHTML='<img class="detail-cover" src="../'+safe(x.img||'')+'" alt="Portada de '+safe(x.title)+'"><div class="detail-meta"><button class="detail-close" id="closeDetail" aria-label="Cerrar">Cerrar ✕</button><span class="pill">'+(x.kind==='album'?'Álbum':'Sencillo / EP')+'</span><h3>'+safe(x.title)+'</h3><span class="sub">'+(x.tracks||[]).length+' pistas</span><div class="detail-actions">'+platforms+'</div></div>';
-  detailBody.innerHTML='<h4>Lista de reproducción</h4><div class="track-list">'+(x.tracks||[]).map((t,i)=>'<div class="track-row"><div><span class="track-number">'+String(i+1).padStart(2,'0')+'</span><span class="track-name">'+safe(t.name)+'</span></div><button data-track="'+i+'" data-release-index="'+index+'">Reproducir</button></div>').join('')+'</div><div id="playerArea"></div>';
+  detailBody.innerHTML='<h4>Lista de reproducción</h4><div class="track-list">'+(x.tracks||[]).map((t,i)=>'<div class="track-row"><div><span class="track-number">'+String(i+1).padStart(2,'0')+'</span><span class="track-name">'+safe(t.name)+'</span></div><div class="track-tools"><button data-track="'+i+'" data-release-index="'+index+'">▶ Escuchar</button><button data-lyrics="'+i+'" data-release-index="'+index+'">Letra</button><button data-share="'+i+'" data-release-index="'+index+'">Compartir</button></div></div>').join('')+'</div><div class="story-note"><strong>Reflexión de esta canción</strong><br>Estamos preparando este espacio editorial. Pronto podrás conocer historias y reflexiones relacionadas con cada lanzamiento.</div>';
   detail.classList.add('open');document.body.style.overflow='hidden';document.getElementById('closeDetail').focus();
  }
  function closeRelease(){detail.classList.remove('open');document.body.style.overflow='';}
- function playTrack(releaseIndex,trackIndex){
-  const track=items()[releaseIndex]?.tracks?.[trackIndex];if(!track)return;
-  const area=document.getElementById('playerArea');if(!area)return;
-  const url=String(track.url||'');let videoId='';
-  try{const u=new URL(url);videoId=u.hostname.includes('youtu.be')?u.pathname.slice(1):u.searchParams.get('v')||'';if(!videoId&&u.searchParams.get('list')){area.innerHTML='<p class="sub">Esta pista abre una lista de YouTube Music. <a class="listen" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Abrir en YouTube Music ↗</a></p>';return;}}catch{}
-  if(videoId&&/^[A-Za-z0-9_-]{6,20}$/.test(videoId)){area.innerHTML='<iframe class="player-frame" src="https://www.youtube-nocookie.com/embed/'+safe(videoId)+'?autoplay=1&rel=0" title="'+safe(track.name)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';}
-  else area.innerHTML='<p class="sub">Esta pista se abre desde su plataforma original. <a class="listen" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Abrir pista ↗</a></p>';
-  const lyric=typeof letras!=='undefined'?letras[track.name]:null;
-  if(lyric)area.insertAdjacentHTML('beforeend','<div class="lyric-panel"><strong>Letra · '+safe(track.name)+'</strong><br><br>'+safe(lyric)+'</div>');
+ const dock=document.getElementById('playerDock'),dockFrame=document.getElementById('dockFrame');
+ let currentTrack=null;
+ function videoIdFrom(url){
+  try{const u=new URL(url);if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.hostname.includes('youtube.com'))return u.searchParams.get('v')||'';}catch{}
+  return '';
  }
+ function showLyrics(track){
+  const text=typeof letras!=='undefined'?letras[track.name]:null;
+  document.getElementById('lyricsHeading').textContent=track.name;
+  document.getElementById('lyricsContent').textContent=text||'La letra de esta canción todavía no está disponible.';
+  document.getElementById('lyricsDetail').classList.add('open');
+ }
+ function shareTrack(track){
+  const url=track.shareUrl||track.url||location.href;
+  const data={title:track.name,text:'Escucha "'+track.name+'" de Reflexión Musical MX',url};
+  if(navigator.share){navigator.share(data).catch(()=>{});}
+  else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>{document.getElementById('dockSubtitle').textContent='Enlace copiado para compartir';}).catch(()=>{});}
+  else {window.prompt('Copia este enlace para compartir:',url);}
+ }
+ function playTrack(releaseIndex,trackIndex){
+  const release=items()[releaseIndex],track=release?.tracks?.[trackIndex];if(!track)return;
+  currentTrack={...track,releaseTitle:release.title,releaseIndex,trackIndex};
+  document.getElementById('dockTitle').textContent=track.name;
+  document.getElementById('dockSubtitle').textContent=release.title+' · Reflexión Musical MX';
+  dock.classList.add('visible');
+  const id=videoIdFrom(track.url||'');
+  if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id)){
+   dockFrame.hidden=false;
+   dockFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+  }else{
+   dockFrame.hidden=true;dockFrame.removeAttribute('src');
+   document.getElementById('dockSubtitle').textContent='Esta pista se escucha desde su plataforma original.';
+   if(track.url)window.open(track.url,'_blank','noopener,noreferrer');
+  }
+ }
+ document.getElementById('dockLyrics').addEventListener('click',()=>{if(currentTrack)showLyrics(currentTrack)});
+ document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
+ document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;dock.classList.remove('visible');currentTrack=null;});
+ document.getElementById('closeLyrics').addEventListener('click',()=>document.getElementById('lyricsDetail').classList.remove('open'));
+ document.getElementById('lyricsDetail').addEventListener('click',e=>{if(e.target.id==='lyricsDetail')e.currentTarget.classList.remove('open')});
+
  catalog.addEventListener('click',e=>{const b=e.target.closest('[data-release]');if(b)openRelease(Number(b.dataset.release));});
- detailBody.addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(b)playTrack(Number(b.dataset.releaseIndex),Number(b.dataset.track));});
+ detailBody.addEventListener('click',e=>{
+  const b=e.target.closest('[data-track],[data-lyrics],[data-share]');if(!b)return;
+  const ri=Number(b.dataset.releaseIndex),ti=Number(b.dataset.track??b.dataset.lyrics??b.dataset.share);
+  const track=items()[ri]?.tracks?.[ti];if(!track)return;
+  if(b.hasAttribute('data-track'))playTrack(ri,ti);
+  else if(b.hasAttribute('data-lyrics'))showLyrics(track);
+  else shareTrack(track);
+ });
  detail.addEventListener('click',e=>{if(e.target===detail||e.target.closest('#closeDetail'))closeRelease();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detail.classList.contains('open'))closeRelease();});
  document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()}));
