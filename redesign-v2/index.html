@@ -457,6 +457,81 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 @media(prefers-reduced-motion:reduce){
  .mini-orbit-node,.mini-orbit-node button,.mini-system .mini-sun,.mini-system .mini-sun:before{animation:none!important}
 }
+
+/* FIX DEFINITIVO HERO SOLAR: un único núcleo, logo centrado dentro del disco */
+.hero-art .mini-system{
+ position:relative!important;isolation:isolate!important;
+ width:min(500px,96vw)!important;height:440px!important;flex:none!important;
+ margin:0 auto!important;overflow:visible!important
+}
+.hero-art .mini-system .mini-sun{
+ position:absolute!important;display:block!important;
+ left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ width:224px!important;height:224px!important;min-width:224px!important;min-height:224px!important;
+ max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;
+ transform:translate(-50%,-50%)!important;
+ border-radius:50%!important;overflow:hidden!important;
+ background:radial-gradient(circle at 50% 48%,#101008 0%,#050504 68%,#000 100%)!important;
+ border:1px solid #e9bb25!important;
+ box-shadow:0 0 0 5px #e9bb2512,0 0 24px #e9bb2560,0 0 58px #c68d3c55,0 0 100px #a8780033!important;
+ animation:rmxSunGlow 5s ease-in-out infinite!important
+}
+.hero-art .mini-system .mini-sun:before{
+ content:""!important;position:absolute!important;inset:-22px!important;z-index:0!important;
+ display:block!important;border-radius:50%!important;pointer-events:none!important;
+ background:radial-gradient(circle,#f3c84b28 0%,#d7a12b18 48%,transparent 72%)!important;
+ filter:blur(15px)!important;animation:rmxSunHalo 5s ease-in-out infinite!important
+}
+.hero-art .mini-system .mini-sun:after{
+ content:""!important;position:absolute!important;inset:5px!important;z-index:2!important;
+ display:block!important;border-radius:50%!important;pointer-events:none!important;
+ border:1px solid #ffdf6a32!important;box-shadow:inset 0 0 24px #e8b51b20!important
+}
+.hero-art .mini-system .mini-sun .hero-logo{
+ position:absolute!important;display:block!important;
+ left:0!important;top:0!important;right:0!important;bottom:0!important;inset:0!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:50%!important;background:transparent!important;
+ transform:none!important;clip-path:none!important;
+ mix-blend-mode:normal!important;filter:none!important;opacity:1!important;visibility:visible!important;
+ z-index:1!important
+}
+.hero-art .mini-system .mini-orbit-node{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:0!important;height:0!important;margin:0!important;padding:0!important;
+ transform-origin:0 0!important;animation:rmxOrbit 34s linear infinite!important;
+}
+.hero-art .mini-system .mini-orbit-node button{
+ position:absolute!important;left:178px!important;top:0!important;
+ width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
+ margin:0!important;padding:7px!important;
+ transform:translate(-50%,-50%) rotate(0deg)!important;
+ transform-origin:center!important;
+ animation:rmxPlanetCounter 34s linear infinite!important;
+ border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;gap:3px!important
+}
+.hero-art .mini-system .mini-node-one{animation-delay:0s!important}
+.hero-art .mini-system .mini-node-two{animation-delay:-11.333s!important}
+.hero-art .mini-system .mini-node-three{animation-delay:-22.666s!important}
+.hero-art .mini-system .mini-node-one button{animation-delay:0s!important}
+.hero-art .mini-system .mini-node-two button{animation-delay:-11.333s!important}
+.hero-art .mini-system .mini-node-three button{animation-delay:-22.666s!important}
+@keyframes rmxOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rmxPlanetCounter{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes rmxSunGlow{
+ 0%,100%{box-shadow:0 0 0 5px #e9bb2512,0 0 20px #e9bb254b,0 0 48px #c68d3c44,0 0 82px #a8780028}
+ 50%{box-shadow:0 0 0 8px #e9bb2518,0 0 32px #ffdc6380,0 0 72px #d99b0070,0 0 112px #a8780042}
+}
+@keyframes rmxSunHalo{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
+@media(max-width:760px){
+ .hero-art .mini-system{width:min(390px,96vw)!important;height:370px!important}
+ .hero-art .mini-system .mini-sun{width:184px!important;height:184px!important;min-width:184px!important;min-height:184px!important}
+ .hero-art .mini-system .mini-orbit-node button{left:145px!important;width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important}
+}
 </style>
 </head>
 <body>
@@ -468,7 +543,7 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 <main>
 <section class="hero wrap">
  <div class="hero-message"><div class="eyebrow">MÚSICA PARA LA CONCIENCIA</div><h1>CANCIONES QUE<br><span class="accent">TE HACEN CUESTIONAR</span></h1><p>Varios géneros, un mismo propósito: mirar de frente la vida cotidiana y los problemas de nuestra sociedad. Lo que hagas después de escuchar es decisión tuya.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Sol RMX con resplandor dorado"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
+ <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Logotipo RMX integrado en el sol"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
