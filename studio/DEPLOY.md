@@ -1,0 +1,27 @@
+# RMX Studio — despliegue privado de interfaz
+
+La interfaz de esta carpeta se publica como proyecto **Cloudflare Pages** separado del sitio público.
+
+## Configuración requerida
+
+1. Crear un proyecto Pages conectado al repositorio `reflexionmusicalmx/reflexionmusicalmx.com`.
+2. Production branch: `universo-inmersivo-v1`.
+3. Root directory: `studio`.
+4. Build command: dejar vacío (sitio HTML estático).
+5. Build output directory: `/` (la raíz del proyecto).
+6. En Pages → Settings → Functions → Service bindings, crear:
+   - Variable/binding: `RMX_API`
+   - Environment: Production
+   - Service: Worker `rmx-studio`
+7. En Cloudflare Access, añadir el hostname asignado al proyecto Pages como otro hostname de la **misma aplicación Access** que protege `rmx-studio.reflexionmusicalmx.workers.dev`. Mantener la política Allow limitada a `reflexionmusicalmx@gmail.com` y All traffic. Usar la misma aplicación mantiene el mismo AUD para la aserción que el Worker valida.
+8. Configurar `APP_ORIGIN` en el Worker con el origen exacto Pages, por ejemplo `https://NOMBRE.pages.dev` (sin barra final). No cambiar `ACCESS_AUD` si ambos hostnames pertenecen a la misma aplicación Access.
+9. Desplegar Pages y verificar primero el inicio de sesión y la lectura de borradores.
+
+## Seguridad y límites
+
+- El navegador solo llama rutas relativas `/api/*` en el mismo origen Pages.
+- `functions/api/[[path]].js` reenvía esas solicitudes mediante el Service Binding `RMX_API`; no hay CORS abierto.
+- El Worker valida de nuevo el JWT de Access, la allowlist y el encabezado Origin.
+- El Worker continúa protegido con Access para todo el tráfico directo.
+- No configurar DNS del dominio público, no modificar `main`, no habilitar GitHub App ni publicar cambios desde esta interfaz.
+- Discografía, portadas y plataformas permanecen como prototipo. En esta fase solo sesión y borradores usan el backend real.
