@@ -136,6 +136,49 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .detail-actions a[data-platform="amazon"]{background:linear-gradient(135deg,#232f3e,#146eb4);border:1px solid #35a8ed}
 .detail-actions a[data-platform="audiomack"]{background:#ffa200;color:#17100a}
 @media(max-width:650px){.hero-art{min-height:340px}.orb{width:min(270px,70vw)}.suggestion{width:60px;height:60px;font-size:8px}.toolbar{align-items:stretch;flex-direction:column}.filters{order:0}.search{order:1;width:100%}.detail{width:calc(100vw - 18px);max-height:calc(100vh - 18px)}.detail-top{grid-template-columns:90px 1fr;padding:14px}.player-dock{width:calc(100vw - 12px);bottom:6px;max-height:calc(100vh - 12px)}.dock-media{grid-template-columns:1fr}.dock-frame{height:210px;min-height:210px}.dock-lyrics{max-height:200px}.dock-lyrics .lyric-panel{max-height:120px}}
+
+/* Ajustes de revisión 3: sol integrado, órbitas separadas y controles */
+.hero-art .orb{background:radial-gradient(circle at 32% 25%,#fff9c8 0 2%,#ffe65b 4% 18%,#ffd12e 43%,#e9a900 76%,#8f4b00 100%);box-shadow:inset -28px -30px 48px #8d4b0055,inset 15px 12px 25px #fff7,0 0 75px #ffc92855,0 0 130px #ffc92820;overflow:visible}
+.hero-art .orb:before{inset:-5%;border-color:#ffe77b80;transform:rotate(-22deg) scaleY(.28)}
+.hero-art .orb:after{inset:-11%;border-color:#ffd83d55;transform:rotate(24deg) scaleY(.18)}
+.hero-logo{width:48%;height:48%;top:25%;left:26%;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 5px 8px #4b260077);opacity:.97}
+.suggestion{background:linear-gradient(145deg,#ffe77b,#e3a900);color:#251600;border:1px solid #fff0a8;box-shadow:inset -8px -8px 15px #9a5b0040,inset 5px 5px 10px #fff9,0 12px 25px #0008;font-weight:900}
+.suggestion-a{background:linear-gradient(145deg,#fff08b,#f0b400)}
+.suggestion-b{background:linear-gradient(145deg,#ffdc62,#ef8b16)}
+.suggestion-c{background:linear-gradient(145deg,#ffe878,#d99b00)}
+.hero-preference{margin-top:3px}
+.space-visual{min-height:600px!important;overflow:visible}
+.space-scene{width:min(620px,100%);max-width:100%;aspect-ratio:1}
+.space-orbit:before{display:none}
+.space-orbit{border:0!important}
+.space-sun{width:clamp(125px,18vw,166px);height:clamp(125px,18vw,166px);background:radial-gradient(circle at 30% 23%,#fffbd0 0 3%,#ffe95d 13%,#ffd000 44%,#e6a900 72%,#9b5d00 100%);box-shadow:inset -18px -18px 26px #7e430080,inset 10px 10px 18px #fff9,0 0 40px #ffd83dcc,0 0 110px #ffb80066;border:2px solid #ffed9b;overflow:hidden}
+.space-sun img{width:100%;height:100%;padding:0;object-fit:cover;mix-blend-mode:normal;filter:none;border-radius:50%}
+.orbit-node{animation:orbitSpin var(--duration,50s) linear infinite}
+.orbit-node .space-planet{width:clamp(58px,7vw,76px);height:clamp(58px,7vw,76px);left:var(--radius);top:0;margin:0;padding:0;overflow:hidden;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) rotateX(var(--tilt-x,0deg));animation:none}
+.orbit-node .space-planet img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;transform:none}
+.orbit-node .space-planet:after{background:radial-gradient(circle at 28% 22%,#ffffff45,transparent 34%),linear-gradient(135deg,transparent 48%,#0008 100%);box-shadow:inset -9px -10px 15px #0008,inset 5px 5px 9px #fff3}
+.space-planet:hover:before,.space-planet:focus-visible:before{content:attr(title);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:7px 10px;background:#11111b;border:1px solid #ffd83d88;border-radius:9px;color:#fff;font-size:11px;white-space:nowrap;z-index:10;box-shadow:0 8px 22px #000b}
+.space-hint{bottom:-3%}
+.detail-backdrop{padding:0;align-items:stretch;justify-content:stretch}
+.detail{width:100vw;height:100vh;max-height:100vh;border-radius:0;border:0;display:flex;flex-direction:column}
+.detail-top{flex:0 0 auto;grid-template-columns:220px minmax(0,1fr)}
+.detail-body{flex:1;overflow:auto}
+.detail-backdrop.open{cursor:default}
+.detail-backdrop.open .detail{cursor:auto}
+.dock-actions{gap:8px}
+.dock-actions button{font-size:12px;font-weight:800;letter-spacing:.01em;padding:9px 12px;min-height:38px}
+.dock-actions button#dockPrev,.dock-actions button#dockNext{font-size:15px;min-width:40px}
+.dock-actions button#dockPlayPause{font-size:12px;font-weight:900;min-width:94px}
+.track-tools button{font-weight:800}
+.detail-actions a{font-weight:800}
+.detail-actions a[data-platform="youtube"]{background:linear-gradient(120deg,#ff0033,#c9002b);color:white;border:0}
+.detail-actions a[data-platform="spotify"]{background:linear-gradient(120deg,#1ed760,#138c43);color:#071b0d;border:0}
+.detail-actions a[data-platform="amazon"]{background:linear-gradient(120deg,#00a8e8,#1765a8);color:white;border:0}
+.detail-actions a[data-platform="apple"]{background:linear-gradient(120deg,#fa243c,#a64dff);color:white;border:0}
+.detail-actions a[data-platform="soundcloud"]{background:linear-gradient(120deg,#ff7700,#ff3b00);color:white;border:0}
+.detail-actions a[data-platform="audiomack"]{background:linear-gradient(120deg,#ffc400,#ff7900);color:#201400;border:0}
+@media(max-width:760px){.space-visual{min-height:430px!important}.space-scene{width:min(410px,100%)}.detail-top{grid-template-columns:110px minmax(0,1fr);padding:16px}.detail-actions{gap:6px}.detail-actions a{font-size:10px;padding:7px 9px}}
+@media(max-width:600px){.player-dock{width:calc(100vw - 12px);bottom:6px}.dock-actions{gap:5px}.dock-actions button{font-size:11px;padding:8px 9px;min-height:36px}.detail{width:100vw;height:100dvh}}
 </style>
 </head>
 <body>
@@ -163,7 +206,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  <div class="values"><article class="value"><b><i>01 /</i> Reflexionar</b><p>Historias y canciones que ponen sobre la mesa situaciones de la vida cotidiana.</p></article><article class="value"><b><i>02 /</i> Sentir</b><p>Distintos géneros, emociones y formas de contar lo que a veces cuesta expresar.</p></article><article class="value"><b><i>03 /</i> Compartir</b><p>Un espacio para conectar ideas, experiencias y música con otras personas.</p></article></div>
 </section>
 </main>
-<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockPlayPause" type="button" aria-label="Reproducir o pausar">Ⅱ Pausar</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><div class="dock-media"><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe><aside class="dock-lyrics" id="dockLyricsPanel" hidden><span class="pill">LETRA</span><button class="lyrics-x" id="closeDockLyrics" type="button" aria-label="Cerrar letra">×</button><h3 id="dockLyricsHeading"></h3><div class="lyric-panel" id="dockLyricsContent"></div></aside></div></div>
+<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockPlayPause" type="button" aria-label="Reproducir o pausar">Ⅱ Pausar</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><div class="dock-media"><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe><aside class="dock-lyrics" id="dockLyricsPanel" hidden><span class="pill">LETRA</span><button class="lyrics-x" id="closeDockLyrics" type="button" aria-label="Cerrar letra">×</button><h3 id="dockLyricsHeading"></h3><div class="lyric-panel" id="dockLyricsContent"></div></aside></div></div>
 
 <div class="detail-backdrop" id="releaseDetail" role="dialog" aria-modal="true" aria-label="Detalle del lanzamiento"><div class="detail"><div class="detail-top" id="detailTop"></div><div class="detail-body" id="detailBody"></div></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
@@ -228,7 +271,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   const id=videoIdFrom(track.url||'');
   if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id)){
    dockFrame.hidden=false;
-   dockFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?enablejsapi=1&autoplay=1&rel=0&playsinline=1'+(location.protocol!=='file:'?'&origin='+encodeURIComponent(location.origin):'');
+   dockFrame.src='https://www.youtube.com/embed/'+encodeURIComponent(id)+'?enablejsapi=1&autoplay=1&rel=0&playsinline=1'+(location.protocol!=='file:'?'&origin='+encodeURIComponent(location.origin):'');
   }else{
    dockFrame.hidden=true;dockFrame.removeAttribute('src');
    document.getElementById('dockSubtitle').textContent='Esta pista se escucha desde su plataforma original.';
