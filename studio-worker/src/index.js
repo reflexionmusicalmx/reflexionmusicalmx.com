@@ -247,7 +247,7 @@ async function handleEditorial(request, env, claims, url) {
     const now = new Date().toISOString();
     const results = await env.DB.batch([
       env.DB.prepare("DELETE FROM editorial_items WHERE id=? AND version=?").bind(idMatch[1],version),
-      env.DB.prepare("INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, 'editorial.delete', 'editorial', ?, ?, 'success')").bind(crypto.randomUUID(),claims.email,idMatch[1],now)
+      env.DB.prepare("INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) SELECT ?, ?, 'editorial.delete', 'editorial', ?, ?, CASE WHEN changes() > 0 THEN 'success' ELSE 'conflict' END").bind(crypto.randomUUID(),claims.email,idMatch[1],now)
     ]);
     if (!results[0]?.meta?.changes) return json({ error: "version_conflict_or_not_found" }, 409);
     return json({ deleted: true });
