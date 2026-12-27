@@ -99,3 +99,12 @@ Después de aplicar la migración:
 La API comprueba el host para Spotify, YouTube, YouTube Music, Apple Music, Amazon Music, SoundCloud, Deezer y Tidal. La opción "Otra" acepta HTTPS sin credenciales incrustadas. Los recursos siguen siendo privados y no se publica ningún cambio en el sitio público.
 
 **Orden importante:** primero migración 0006; después Worker; finalmente Pages. No se requiere cambiar bindings, DNS, Access, secretos ni la rama de producción.
+
+
+## Asociación de letras a pistas y respaldo de metadatos
+
+La interfaz ahora permite asociar una letra tanto a un lanzamiento como a una pista concreta de ese lanzamiento. No requiere una migración adicional: utiliza los campos `release_id` y `track_id` ya incluidos en `0005_lyrics.sql`.
+
+También se incorpora la exportación autenticada `GET /api/v1/backup`, disponible desde Resumen → Exportar respaldo JSON. El archivo incluye tablas de metadatos de D1 (catálogo, pistas, enlaces, letras e historial, contenido editorial, borradores, recursos y auditoría). **No contiene los archivos binarios guardados en R2**; estos requieren una estrategia de copia del bucket por separado.
+
+Para activar el respaldo, desplegar y activar la versión actualizada del Worker después de aplicar 0006. No requiere bindings, secretos ni permisos adicionales.
