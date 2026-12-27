@@ -50,3 +50,15 @@ La API nueva requiere sesión Access válida, correo autorizado, mismo origen y 
 5. Esperar el despliegue de Pages de la misma rama y probar una subida privada de imagen.
 
 La API permite listar, subir (máximo 10 MB), abrir mediante sesión autenticada y eliminar recursos. Tipos permitidos: JPEG, PNG, WebP, AVIF, PDF, MP3, WAV y MP4 audio. No se habilita dominio público ni acceso anónimo a R2.
+
+
+## Discografía privada (nueva fase)
+
+La discografía ahora cuenta con una API privada para registrar álbumes, sencillos y EP, además de administrar sus pistas. Antes de activar esta fase:
+
+1. Aplicar en D1 `rmx-studio-db` el SQL completo de `studio-worker/migrations/0004_catalog.sql`.
+2. Actualizar el Worker `rmx-studio` con el contenido actual de `studio-worker/src/index.js` desde la rama `universo-inmersivo-v1` y desplegarlo.
+3. Esperar el despliegue automático de Pages de la rama `universo-inmersivo-v1`.
+4. En RMX Studio → Discografía, registrar un lanzamiento de prueba y una pista; verificar que ambos permanezcan después de actualizar la página.
+
+La eliminación de un lanzamiento elimina también sus pistas asociadas. Esta fase no publica información en el sitio público y no importa automáticamente el inventario histórico: los títulos de álbumes y pistas deben cargarse desde una fuente verificada.
