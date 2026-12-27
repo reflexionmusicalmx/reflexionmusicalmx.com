@@ -402,6 +402,51 @@ async function handleCatalog(request, env, claims, url) {
   return json({error:"not_found"},404);
 }
 
+
+const LYRIC_STATUSES = new Set(["draft","review","final"]);
+async function handleLyrics(request, env, claims, url) {
+ if(!env.DB)return json({error:"storage_not_configured"},503);
+ const idMatch=url.pathname.match(/^\/api\/v1\/lyrics\/([a-f0-9-]{36})$/i);
+ const versionsMatch=url.pathname.match(/^\/api\/v1\/lyrics\/([a-f0-9-]{36})\/versions$/i);
+ if(request.method==="GET"&&url.pathname==="/api/v1/lyrics"){
+  const result=await env.DB.prepare("SELECT id,title,release_id,track_id,status,notes,version,created_at,updated_at,length(body) AS body_length FROM lyrics ORDER BY updated_at DESC LIMIT 300").all();
+  return json({lyrics:result.results||[]});
+ }
+ if(request.method==="GET"&&idMatch){
+  const row=await env.DB.prepare("SELECT id,title,release_id,track_id,status,body,notes,version,created_at,updated_at FROM lyrics WHERE id=?").bind(idMatch[1]).first();
+  return row?json({lyric:row}):json({error:"lyric_not_found"},404);
+ }
+ if(request.method==="GET"&&versionsMatch){
+  const result=await env.DB.prepare("SELECT id,lyric_id,version,title,status,body,notes,created_at,created_by FROM lyric_versions WHERE lyric_id=? ORDER BY version DESC LIMIT 100").bind(versionsMatch[1]).all();
+  return json({versions:result.results||[]});
+ }
+ if(!requireSameOrigin(request,env))return json({error:"origin_not_allowed"},403);
+ if(request.method==="POST"&&url.pathname==="/api/v1/lyrics"){
+  const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
+  const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",body=typeof v.body==="string"?v.body:"",status=String(v.status||"draft"),notes=typeof v.notes==="string"?v.notes.slice(0,5000):"",releaseId=typeof v.release_id==="string"&&v.release_id?v.release_id:null,trackId=typeof v.track_id==="string"&&v.track_id?v.track_id:null;
+  if(!title||title.length>180||body.length>50000||!LYRIC_STATUSES.has(status))return json({error:"invalid_lyric"},422);
+  const id=crypto.randomUUID(),now=new Date().toISOString();
+  await env.DB.batch([
+   env.DB.prepare("INSERT INTO lyrics (id,title,release_id,track_id,status,body,notes,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,releaseId,trackId,status,body,notes,now,now,claims.email,claims.email),
+   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) VALUES (?,?,1,?,?,?,?,?,?)").bind(crypto.randomUUID(),id,title,status,body,notes,now,claims.email)
+  ]);
+  return json({id,title,release_id:releaseId,track_id:trackId,status,body,notes,version:1,created_at:now,updated_at:now},201);
+ }
+ if(request.method==="PUT"&&idMatch){
+  const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
+  const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",body=typeof v.body==="string"?v.body:"",status=String(v.status||"draft"),notes=typeof v.notes==="string"?v.notes.slice(0,5000):"",releaseId=typeof v.release_id==="string"&&v.release_id?v.release_id:null,trackId=typeof v.track_id==="string"&&v.track_id?v.track_id:null,version=Number(v.version);
+  if(!title||title.length>180||body.length>50000||!LYRIC_STATUSES.has(status)||!Number.isInteger(version)||version<1)return json({error:"invalid_lyric"},422);
+  const now=new Date().toISOString(),next=version+1;
+  const result=await env.DB.batch([
+   env.DB.prepare("UPDATE lyrics SET title=?,release_id=?,track_id=?,status=?,body=?,notes=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,releaseId,trackId,status,body,notes,now,claims.email,idMatch[1],version),
+   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) SELECT ?,id,?, ?,?,?,?, ?,? FROM lyrics WHERE id=? AND version=?").bind(crypto.randomUUID(),next,title,status,body,notes,now,claims.email,idMatch[1],next)
+  ]);
+  if(!result[0]?.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+  return json({id:idMatch[1],title,release_id:releaseId,track_id:trackId,status,body,notes,version:next,updated_at:now});
+ }
+ return json({error:"not_found"},404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -421,6 +466,10 @@ export default {
     }
     if (url.pathname === "/api/v1/editorial" || /^\/api\/v1\/editorial\//.test(url.pathname)) {
       try { return await handleEditorial(request, env, claims, url); }
+      catch { return json({ error: "internal_error" }, 500); }
+    }
+    if (url.pathname === "/api/v1/lyrics" || /^\/api\/v1\/lyrics\//.test(url.pathname)) {
+      try { return await handleLyrics(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
     }
     if (url.pathname === "/api/v1/catalog" || /^\/api\/v1\/catalog\//.test(url.pathname)) {
