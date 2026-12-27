@@ -76,7 +76,7 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
   <button data-view="lyrics"><span class="ico">≋</span>Letras</button>
   <button data-view="covers"><span class="ico">▧</span>Portadas</button>
   <button data-view="platforms"><span class="ico">↗</span>Plataformas</button>
-  <button data-view="editorial"><span class="ico">✦</span>Contenido editorial</button><button data-view="drafts"><span class="ico">◷</span>Borradores</button>
+  <button data-view="editorial"><span class="ico">✦</span>Contenido editorial</button><button data-view="assets"><span class="ico">▣</span>Archivo de recursos</button><button data-view="drafts"><span class="ico">◷</span>Borradores</button>
  </nav>
  <div class="sidefoot"><b style="color:#8bd5aa">Conexión privada</b><br>Sesión protegida por Cloudflare Access. Los borradores se guardan en D1.</div>
 </aside>
@@ -129,6 +129,21 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
  <div class="sectionhead"><h2>Biblioteca editorial</h2><div class="toolbar"><select class="search" id="editorialFilter"><option value="">Todo</option><option value="song_story">Historias</option><option value="reflection">Reflexiones</option><option value="release">Lanzamientos</option><option value="news">Noticias</option></select><button class="btn" id="editorialRefresh">Actualizar</button></div></div>
  <div class="panel tablewrap"><table class="table"><thead><tr><th>Título</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th>Versión</th><th></th></tr></thead><tbody id="editorialRows"><tr><td colspan="6" class="empty">Cargando…</td></tr></tbody></table></div>
 </section>
+<section class="view" id="assets">
+ <div class="sectionhead"><div><h2>Archivo de recursos</h2><p class="muted">Biblioteca privada de imágenes, documentos y audio. Máximo 10 MB por archivo.</p></div></div>
+ <div class="panel">
+  <div class="formgrid">
+   <div class="field"><label>Archivo</label><input id="assetFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,application/pdf,audio/mpeg,audio/wav,audio/mp4"></div>
+   <div class="field"><label>Clasificación</label><select id="assetCategory"><option value="album">Álbum</option><option value="single">Sencillo</option><option value="cover">Portada</option><option value="song_story">Historia de canción</option><option value="reflection">Reflexión</option><option value="release">Lanzamiento</option><option value="news">Noticia</option><option value="other">Otro</option></select></div>
+   <div class="field"><label>Relacionado con</label><input id="assetRelated" maxlength="180" placeholder="Nombre del álbum, canción o publicación"></div>
+   <div class="field"><label>Notas</label><input id="assetNotes" maxlength="1000" placeholder="Descripción opcional"></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="assetUpload">Subir al archivo privado</button></div>
+  <p class="muted" id="assetMessage" role="status"></p>
+ </div>
+ <div class="sectionhead"><h2>Recursos almacenados</h2><div class="toolbar"><select class="search" id="assetFilter"><option value="">Todas las categorías</option><option value="album">Álbum</option><option value="single">Sencillo</option><option value="cover">Portada</option><option value="song_story">Historia</option><option value="reflection">Reflexión</option><option value="release">Lanzamiento</option><option value="news">Noticia</option><option value="other">Otro</option></select><button class="btn" id="assetRefresh">Actualizar</button></div></div>
+ <div class="panel tablewrap"><table class="table"><thead><tr><th>Archivo</th><th>Tipo</th><th>Tamaño</th><th>Relacionado</th><th>Fecha</th><th></th></tr></thead><tbody id="assetRows"><tr><td colspan="6" class="empty">Abre esta sección para cargar el archivo.</td></tr></tbody></table></div>
+</section>
 <section class="view" id="drafts">
  <div class="sectionhead"><h2>Borradores guardados</h2><div class="toolbar"><button class="btn primary" id="newDraft">＋ Nuevo borrador</button></div></div>
  <div class="panel">
@@ -144,17 +159,17 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 </section>
 </main>
 </div>
-<nav class="mobilebar" id="mobileNav"><button class="active" data-view="home"><span>⌂</span>Inicio</button><button data-view="catalog"><span>◈</span>Catálogo</button><button data-view="lyrics"><span>≋</span>Letras</button><button data-view="covers"><span>▧</span>Portadas</button><button data-view="editorial"><span>✦</span>Editorial</button><button data-view="drafts"><span>◷</span>Borradores</button></nav>
+<nav class="mobilebar" id="mobileNav"><button class="active" data-view="home"><span>⌂</span>Inicio</button><button data-view="catalog"><span>◈</span>Catálogo</button><button data-view="lyrics"><span>≋</span>Letras</button><button data-view="covers"><span>▧</span>Portadas</button><button data-view="editorial"><span>✦</span>Editorial</button><button data-view="assets"><span>▣</span>Archivo</button><button data-view="drafts"><span>◷</span>Borradores</button></nav>
 <div class="toast" id="toast"></div>
 <script>
-const titles={home:"Resumen general",catalog:"Discografía",lyrics:"Editor de letras",covers:"Portadas",platforms:"Plataformas",editorial:"Contenido editorial",drafts:"Borradores"};
+const titles={home:"Resumen general",catalog:"Discografía",lyrics:"Editor de letras",covers:"Portadas",platforms:"Plataformas",editorial:"Contenido editorial",assets:"Archivo de recursos",drafts:"Borradores"};
 let releases=[{title:"Voces de Cambio 1",type:"Álbum",tracks:15},{title:"Voces de Cambio 2",type:"Álbum",tracks:15},{title:"Estado contra Estado",type:"Álbum",tracks:17},{title:"Luz entre las sombras",type:"Álbum",tracks:16},{title:"We rise as one",type:"Sencillo",tracks:1},{title:"Gracias 2025",type:"Sencillo",tracks:1}];
 const $=id=>document.getElementById(id);
 const themeRoot=document.documentElement;
 function applyTheme(theme){themeRoot.dataset.theme=theme;const light=theme==="light";$("themeToggle").textContent=light?"☾ Modo oscuro":"☀ Modo claro";$("themeToggle").setAttribute("aria-label",light?"Cambiar a modo oscuro":"Cambiar a modo claro");try{localStorage.setItem("rmx-studio-theme",theme)}catch(e){}}
 let savedTheme="dark";try{savedTheme=localStorage.getItem("rmx-studio-theme")||"dark"}catch(e){}applyTheme(savedTheme);
 $("themeToggle").addEventListener("click",()=>applyTheme(themeRoot.dataset.theme==="dark"?"light":"dark"));
-function show(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("pageTitle").textContent=titles[view]||"RMX Studio";if(view==="catalog")renderRows();if(view==="editorial")loadEditorial()}
+function show(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("pageTitle").textContent=titles[view]||"RMX Studio";if(view==="catalog")renderRows();if(view==="editorial")loadEditorial();if(view==="assets")loadAssets()}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
 function renderRows(){const q=($("search").value||"").toLowerCase();$("releaseRows").innerHTML=releases.filter(r=>r.title.toLowerCase().includes(q)).map((r,i)=>'<tr><td><b>'+escapeHtml(r.title)+'</b></td><td>'+r.type+'</td><td>'+r.tracks+'</td><td><span class="tag">Ejemplo</span></td><td><div class="rowactions"><button data-edit="'+i+'">Editar</button><button data-remove="'+i+'">Quitar</button></div></td></tr>').join("")||'<tr><td colspan="5" class="empty">No hay coincidencias.</td></tr>'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -229,6 +244,42 @@ $("editorialSave").addEventListener("click",async()=>{const p={kind:$("editorial
 $("editorialRows").addEventListener("click",async e=>{const edit=e.target.dataset.editorialEdit,del=e.target.dataset.editorialDelete;if(edit){const x=editorialItems.find(y=>y.id===edit);if(!x)return;editingEditorial=x;$("editorialKind").value=x.kind;$("editorialKind").disabled=true;$("editorialStatus").value=x.status;$("editorialTitle").value=x.title;$("editorialSong").value=x.related_song||"";$("editorialDate").value=x.publish_at?x.publish_at.slice(0,16):"";$("editorialBody").value=x.body;$("editorialSave").textContent="Guardar cambios";editorialMsg("Editando versión "+x.version);$("editorialTitle").focus()}if(del){const x=editorialItems.find(y=>y.id===del);if(!x||!confirm("¿Eliminar este registro editorial privado?"))return;try{await api("/v1/editorial/"+x.id,{method:"DELETE",body:JSON.stringify({version:x.version})});await loadEditorial();toast("Registro eliminado.")}catch(e){toast("No se pudo eliminar: "+e.message)}}});
 
 $("coverFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){$("fileInfo").textContent="Archivo mayor a 5 MB; selección rechazada en la demostración.";e.target.value="";return}if(!["image/png","image/jpeg","image/webp"].includes(f.type)){$("fileInfo").textContent="Formato no permitido.";e.target.value="";return}$("fileInfo").textContent=f.name+" · "+(f.size/1024/1024).toFixed(2)+" MB · vista local temporal";const url=URL.createObjectURL(f);$("coverPreview").style.backgroundImage='url("'+url+'")';$("coverPreview").style.backgroundSize="cover";$("coverPreview").textContent=""});
+
+const assetLabels={album:"Álbum",single:"Sencillo",cover:"Portada",song_story:"Historia",reflection:"Reflexión",release:"Lanzamiento",news:"Noticia",other:"Otro"};
+let storedAssets=[];
+function assetMsg(message,bad=false){$("assetMessage").textContent=message;$("assetMessage").style.color=bad?"#ff9b9b":"#8bd5aa"}
+async function loadAssets(){
+ $("assetRows").innerHTML='<tr><td colspan="6" class="empty">Cargando…</td></tr>';
+ try{
+  const category=$("assetFilter").value;
+  const data=await api("/v1/assets"+(category?"?category="+encodeURIComponent(category):""));
+  storedAssets=data.assets||[];
+  $("assetRows").innerHTML=storedAssets.map(a=>'<tr><td><b>'+escapeHtml(a.filename)+'</b></td><td>'+assetLabels[a.category]+'</td><td>'+ (a.size_bytes/1024/1024).toFixed(2)+' MB</td><td>'+escapeHtml(a.related_title||"—")+'</td><td>'+escapeHtml(new Date(a.created_at).toLocaleDateString("es-MX"))+'</td><td><div class="rowactions"><button data-asset-open="'+escapeHtml(a.id)+'">Abrir</button><button data-asset-delete="'+escapeHtml(a.id)+'">Eliminar</button></div></td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay archivos.</td></tr>';
+ }catch(e){$("assetRows").innerHTML='<tr><td colspan="6" class="empty">No se pudo cargar el archivo: '+escapeHtml(e.message)+'</td></tr>'}
+}
+$("assetRefresh").addEventListener("click",loadAssets);
+$("assetFilter").addEventListener("change",loadAssets);
+$("assetUpload").addEventListener("click",async()=>{
+ const file=$("assetFile").files[0];
+ if(!file){assetMsg("Selecciona un archivo.",true);return}
+ if(file.size<1||file.size>10*1024*1024){assetMsg("El archivo debe pesar entre 1 byte y 10 MB.",true);return}
+ $("assetUpload").disabled=true;
+ try{
+  const response=await fetch("/api/v1/assets",{method:"POST",headers:{"Content-Type":file.type,"X-File-Name":encodeURIComponent(file.name),"X-File-Size":String(file.size),"X-Asset-Category":$("assetCategory").value,"X-Related-Title":$("assetRelated").value,"X-Asset-Notes":$("assetNotes").value},body:file});
+  const data=await response.json().catch(()=>({error:"invalid_response"}));
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  $("assetFile").value="";$("assetRelated").value="";$("assetNotes").value="";
+  assetMsg("Archivo almacenado de forma privada en R2.");
+  await loadAssets();
+ }catch(e){assetMsg("No se pudo subir: "+e.message,true)}
+ finally{$("assetUpload").disabled=false}
+});
+$("assetRows").addEventListener("click",async e=>{
+ const open=e.target.dataset.assetOpen,del=e.target.dataset.assetDelete;
+ if(open){window.open("/api/v1/assets/"+encodeURIComponent(open),"_blank","noopener");}
+ if(del){if(!confirm("¿Eliminar permanentemente este archivo privado?"))return;try{const r=await fetch("/api/v1/assets/"+encodeURIComponent(del),{method:"DELETE",headers:{"Content-Type":"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error");await loadAssets();assetMsg("Archivo eliminado.")}catch(err){assetMsg("No se pudo eliminar: "+err.message,true)}}
+});
+
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
 renderRows();
 </script>
