@@ -327,6 +327,10 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/v1/session") {
       return json({ authenticated: true, user: { email: claims.email, name: claims.name || "" } });
     }
+    if (url.pathname === "/api/v1/assets" || /^\/api\/v1\/assets\//.test(url.pathname)) {
+      try { return await handleAssets(request, env, claims, url); }
+      catch { return json({ error: "internal_error" }, 500); }
+    }
     if (url.pathname === "/api/v1/editorial" || /^\/api\/v1\/editorial\//.test(url.pathname)) {
       try { return await handleEditorial(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
