@@ -272,7 +272,7 @@ async function handleAssets(request, env, claims, url) {
   }
   if (request.method === "POST" && url.pathname === "/api/v1/assets") {
     const contentType = String(request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-    const size = Number(request.headers.get("Content-Length") || 0);
+    const size = Number(request.headers.get("X-File-Size") || request.headers.get("Content-Length") || 0);
     const filename = String(request.headers.get("X-File-Name") || "archivo").replace(/[\\\\/\\r\\n\\0]/g, "_").slice(0,180);
     const category = String(request.headers.get("X-Asset-Category") || "other");
     const relatedTitle = String(request.headers.get("X-Related-Title") || "").trim().slice(0,180);
@@ -290,7 +290,7 @@ async function handleAssets(request, env, claims, url) {
     await writeAudit(env,{actor:claims.email,action:"asset.upload",entityId:id,outcome:"success"});
     return json({id,filename,content_type:contentType,size_bytes:bytes.byteLength,category,related_title:relatedTitle,notes,created_at:now},201);
   }
-  const match=url.pathname.match(/^\\/api\\/v1\\/assets\\/([a-f0-9-]{36})$/i);
+  const match=url.pathname.match(/^\/api\/v1\/assets\/([a-f0-9-]{36})$/i);
   if (!match) return json({error:"not_found"},404);
   const record=await env.DB.prepare("SELECT id,object_key,filename,content_type,size_bytes FROM assets WHERE id=?").bind(match[1]).first();
   if (!record) return json({error:"not_found"},404);
