@@ -76,3 +76,26 @@ Activación:
 5. Crear una letra de prueba, editarla y comprobar que el historial muestra las versiones anteriores.
 
 Las letras se almacenan en privado. Cada guardado de una letra existente crea una versión histórica inmutable. Esta fase no importa letras de ejemplo ni altera el catálogo existente.
+
+
+## Portadas y enlaces de plataformas (fase agrupada)
+
+La rama de trabajo incorpora gestión de portadas y enlaces externos por lanzamiento.
+
+### Cambios de base de datos
+Aplicar una sola vez en D1 `rmx-studio-db` el archivo:
+- `studio-worker/migrations/0006_release_links.sql`
+
+La migración crea `release_links`, con una relación por lanzamiento y plataforma. No modifica los datos existentes.
+
+### Actualización de servicios
+Después de aplicar la migración:
+1. Desplegar el contenido actualizado de `studio-worker/src/index.js` en el Worker `rmx-studio`.
+2. En Deployments, activar la versión recién desplegada si no queda activa automáticamente.
+3. Esperar a que Pages publique la rama `universo-inmersivo-v1`.
+4. Probar en RMX Studio → Portadas: subir una imagen JPEG/PNG/WebP de prueba y asignarla a un lanzamiento existente.
+5. Probar en RMX Studio → Plataformas: guardar un enlace HTTPS válido y eliminarlo.
+
+La API comprueba el host para Spotify, YouTube, YouTube Music, Apple Music, Amazon Music, SoundCloud, Deezer y Tidal. La opción "Otra" acepta HTTPS sin credenciales incrustadas. Los recursos siguen siendo privados y no se publica ningún cambio en el sitio público.
+
+**Orden importante:** primero migración 0006; después Worker; finalmente Pages. No se requiere cambiar bindings, DNS, Access, secretos ni la rama de producción.
