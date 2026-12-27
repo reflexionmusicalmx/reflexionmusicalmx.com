@@ -301,6 +301,25 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 @keyframes rmxSunShimmer{0%,100%{opacity:.42;transform:rotate(-8deg) scale(.98)}50%{opacity:.9;transform:rotate(8deg) scale(1.04)}}
 @keyframes rmxSunCorona{0%,100%{opacity:.42;transform:scale(.96)}50%{opacity:.9;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.mini-system .mini-sun,.mini-system .mini-sun:before,.mini-system .mini-sun:after{animation:none!important}}
+
+/* Ajuste de escala y energía del sol: espacio visible para los planetas */
+.mini-system{width:min(460px,94vw)!important;height:460px!important}
+.mini-system .mini-sun{width:min(250px,58vw)!important;height:min(250px,58vw)!important}
+.mini-orbit-node button{transform:translate(-50%,-50%) translateX(208px)!important}
+@keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(208px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(208px) rotate(-360deg)}}
+.mini-system .mini-sun{animation:rmxSunPulsePro 4.2s ease-in-out infinite!important}
+.mini-system .mini-sun:before{inset:-5%!important;background:radial-gradient(ellipse at 28% 20%,#fffbdc 0%,#fff4a277 12%,#fff06a33 30%,transparent 62%),conic-gradient(from 0deg,transparent 0 8%,#fff3a322 12%,transparent 18% 34%,#fff7c533 39%,transparent 45% 66%,#ffe36b22 72%,transparent 78%)!important;filter:blur(2px);animation:rmxSunSurface 8s linear infinite!important}
+.mini-system .mini-sun:after{inset:-25%!important;background:radial-gradient(circle,#fff4a955 0%,#ffd21a44 34%,#ffae0022 55%,transparent 72%)!important;filter:blur(19px)!important;animation:rmxSunFlare 4.2s ease-in-out infinite!important}
+@keyframes rmxSunPulsePro{0%,100%{transform:scale(.985);filter:saturate(1.02) brightness(1);box-shadow:inset 0 0 0 1px #ffe17a,inset -24px -25px 38px #8c520055,0 0 42px #ffc00055,0 0 80px #ffb80024}50%{transform:scale(1.035);filter:saturate(1.28) brightness(1.12);box-shadow:inset 0 0 0 2px #fff4b5,inset -15px -18px 30px #8c520033,0 0 78px #ffc000bb,0 0 145px #ffb80066}}
+@keyframes rmxSunSurface{from{transform:rotate(0deg) scale(.98);opacity:.48}50%{opacity:.95}to{transform:rotate(360deg) scale(1.04);opacity:.48}}
+@keyframes rmxSunFlare{0%,100%{transform:scale(.92);opacity:.42}50%{transform:scale(1.12);opacity:1}}
+@media(max-width:760px){
+ .mini-system{width:min(390px,96vw)!important;height:390px!important}
+ .mini-system .mini-sun{width:min(195px,50vw)!important;height:min(195px,50vw)!important}
+ .mini-orbit-node button{width:72px;height:72px;transform:translate(-50%,-50%) translateX(166px)!important}
+ @keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(166px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(166px) rotate(-360deg)}}
+}
+@media(prefers-reduced-motion:reduce){.mini-system .mini-sun,.mini-system .mini-sun:before,.mini-system .mini-sun:after{animation:none!important}}
 </style>
 </head>
 <body>
