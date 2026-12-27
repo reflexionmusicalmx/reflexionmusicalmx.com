@@ -25,3 +25,16 @@ La interfaz de esta carpeta se publica como proyecto **Cloudflare Pages** separa
 - El Worker continúa protegido con Access para todo el tráfico directo.
 - No configurar DNS del dominio público, no modificar `main`, no habilitar GitHub App ni publicar cambios desde esta interfaz.
 - Discografía, portadas y plataformas permanecen como prototipo. En esta fase solo sesión y borradores usan el backend real.
+
+## Módulo editorial (nueva fase)
+
+La interfaz incorpora historias de canciones, reflexiones, próximos lanzamientos y noticias. Los registros son privados y se guardan en D1; el estado "Publicado (registro)" es solo metadato y **no publica** en el sitio público.
+
+Antes de usar el módulo editorial:
+
+1. Aplicar en D1 `rmx-studio-db` el SQL completo de `studio-worker/migrations/0002_editorial_items.sql`.
+2. Actualizar el Worker `rmx-studio` con el contenido actual de `studio-worker/src/index.js` desde la rama `universo-inmersivo-v1`, y desplegarlo.
+3. Esperar a que el despliegue automático de Pages de esta rama termine.
+4. Probar crear, editar y eliminar un registro de prueba en Contenido editorial.
+
+La API nueva requiere sesión Access válida, correo autorizado, mismo origen y control de versión optimista. No se debe desplegar el Worker antes de aplicar la migración D1, para evitar errores de tabla inexistente.
