@@ -825,6 +825,17 @@ header .brand{color:#ffd52f!important}
  .feature-visual.space-visual{min-height:530px!important;padding:12px 8px 48px!important}
  #rmxSpace .space-hint{bottom:-25px!important;font-size:10px!important}
 }
+
+/* Eliminación definitiva de las elipses: nacían en los pseudo-elementos del PANEL,
+   no en los nodos orbitales. */
+.feature-visual.space-visual:before,
+.feature-visual.space-visual:after{
+ content:none!important;
+ display:none!important;
+ border:0!important;
+ background:none!important;
+ box-shadow:none!important;
+}
 </style>
 </head>
 <body>
