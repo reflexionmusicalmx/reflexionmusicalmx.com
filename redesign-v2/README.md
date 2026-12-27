@@ -11,6 +11,7 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 - Catálogo conectado a `datos.js`, con filtros por álbumes y sencillos/EP.
 - Búsqueda por título del lanzamiento y nombre de pista.
 - Universo solar 3D con el logotipo oficial como sol central y álbumes/sencillos esféricos orbitando; cada mundo abre su ficha.
+- Efectos espaciales ligeros en el universo: dos cometas, destellos y un satélite que abre el centro de energía; incluyen ajustes para móvil y respeto a `prefers-reduced-motion`.
 - Portadas del catálogo y fichas con tratamiento esférico tridimensional; botones de plataformas con colores identificables, incluido Audiomack cuando el lanzamiento tenga ese enlace.
 - Ficha de lanzamiento con portada, lista de pistas y enlaces de plataformas.
 - Reproductor persistente inferior con controles de pista anterior/siguiente y compartir; las letras se muestran en un panel lateral junto al reproductor, sin quedar detrás de la ficha.
