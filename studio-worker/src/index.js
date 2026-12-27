@@ -80,6 +80,7 @@ async function verifyAccessJwt(request, env) {
     if (claims.iss !== issuer || !aud.includes(audience)) return null;
     if (typeof claims.exp !== "number" || claims.exp <= now) return null;
     if (typeof claims.nbf === "number" && claims.nbf > now + 60) return null;
+    if (typeof claims.iat === "number" && claims.iat > now + 60) return null;
     if (typeof claims.email !== "string" || claims.email_verified === false) return null;
     return claims;
   } catch {
@@ -102,6 +103,8 @@ function requireSameOrigin(request, env) {
 }
 
 async function readJson(request, maxBytes = 60_000) {
+  const contentType = String(request.headers.get("Content-Type") || "").toLowerCase();
+  if (!contentType.startsWith("application/json")) return { error: "unsupported_media_type" };
   const declared = Number(request.headers.get("Content-Length") || 0);
   if (declared > maxBytes) return { error: "payload_too_large" };
   const text = await request.text();
@@ -111,6 +114,12 @@ async function readJson(request, maxBytes = 60_000) {
   } catch {
     return { error: "invalid_json" };
   }
+}
+
+async function writeAudit(env, { actor, action, entityId, outcome }) {
+  await env.DB.prepare(
+    "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, ?, 'draft', ?, ?, ?)",
+  ).bind(crypto.randomUUID(), actor, action, entityId || null, new Date().toISOString(), outcome).run();
 }
 
 async function handleDrafts(request, env, claims, url) {
@@ -125,16 +134,24 @@ async function handleDrafts(request, env, claims, url) {
   if (request.method === "POST" && url.pathname === "/api/v1/drafts") {
     if (!requireSameOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
     const parsed = await readJson(request);
-    if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+    if (parsed.error) {
+      const status = parsed.error === "payload_too_large" ? 413 : parsed.error === "unsupported_media_type" ? 415 : 400;
+      return json({ error: parsed.error }, status);
+    }
     const title = typeof parsed.value?.title === "string" ? parsed.value.title.trim() : "";
     const body = typeof parsed.value?.body === "string" ? parsed.value.body : "";
     if (!title || title.length > 160 || body.length > 50_000) return json({ error: "invalid_draft" }, 422);
 
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
-    await env.DB.prepare(
-      "INSERT INTO drafts (id, title, body, version, created_at, updated_at, created_by, updated_by) VALUES (?, ?, ?, 1, ?, ?, ?, ?)",
-    ).bind(id, title, body, now, now, claims.email, claims.email).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO drafts (id, title, body, version, created_at, updated_at, created_by, updated_by) VALUES (?, ?, ?, 1, ?, ?, ?, ?)",
+      ).bind(id, title, body, now, now, claims.email, claims.email),
+      env.DB.prepare(
+        "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, 'draft.create', 'draft', ?, ?, 'success')",
+      ).bind(crypto.randomUUID(), claims.email, id, now),
+    ]);
     return json({ id, title, body, version: 1, created_at: now, updated_at: now }, 201);
   }
 
@@ -142,7 +159,10 @@ async function handleDrafts(request, env, claims, url) {
   if (request.method === "PUT" && match) {
     if (!requireSameOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
     const parsed = await readJson(request);
-    if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+    if (parsed.error) {
+      const status = parsed.error === "payload_too_large" ? 413 : parsed.error === "unsupported_media_type" ? 415 : 400;
+      return json({ error: parsed.error }, status);
+    }
     const title = typeof parsed.value?.title === "string" ? parsed.value.title.trim() : "";
     const body = typeof parsed.value?.body === "string" ? parsed.value.body : "";
     const version = Number(parsed.value?.version);
@@ -151,10 +171,14 @@ async function handleDrafts(request, env, claims, url) {
     }
 
     const now = new Date().toISOString();
-    const result = await env.DB.prepare(
+    const update = env.DB.prepare(
       "UPDATE drafts SET title = ?, body = ?, version = version + 1, updated_at = ?, updated_by = ? WHERE id = ? AND version = ?",
-    ).bind(title, body, now, claims.email, match[1], version).run();
-    if (!result.meta?.changes) return json({ error: "version_conflict_or_not_found" }, 409);
+    ).bind(title, body, now, claims.email, match[1], version);
+    const audit = env.DB.prepare(
+      "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) SELECT ?, ?, 'draft.update', 'draft', ?, ?, CASE WHEN EXISTS (SELECT 1 FROM drafts WHERE id = ? AND version = ?) THEN 'success' ELSE 'conflict' END",
+    ).bind(crypto.randomUUID(), claims.email, match[1], now, match[1], version + 1);
+    const results = await env.DB.batch([update, audit]);
+    if (!results[0]?.meta?.changes) return json({ error: "version_conflict_or_not_found" }, 409);
     return json({ id: match[1], title, body, version: version + 1, updated_at: now });
   }
 
@@ -164,10 +188,9 @@ async function handleDrafts(request, env, claims, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
-    }
 
+    // No unauthenticated OPTIONS shortcut: the Worker is private and Access
+    // must protect every request. The UI will use same-origin requests.
     const claims = await verifyAccessJwt(request, env);
     if (!claims) return json({ error: "unauthorized" }, 401);
     if (!isAllowedEmail(claims.email, env)) return json({ error: "forbidden" }, 403);
