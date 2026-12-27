@@ -318,6 +318,90 @@ async function handleAssets(request, env, claims, url) {
   return json({error:"method_not_allowed"},405);
 }
 
+
+const RELEASE_TYPES = new Set(["album","single","ep"]);
+const RELEASE_STATUSES = new Set(["draft","preparing","scheduled","released","archived"]);
+const TRACK_STATUSES = new Set(["draft","review","final"]);
+
+async function handleCatalog(request, env, claims, url) {
+  if (!env.DB) return json({error:"storage_not_configured"},503);
+  const path = url.pathname;
+  const releaseMatch = path.match(/^\/api\/v1\/catalog\/([a-f0-9-]{36})$/i);
+  const tracksMatch = path.match(/^\/api\/v1\/catalog\/([a-f0-9-]{36})\/tracks$/i);
+  const trackMatch = path.match(/^\/api\/v1\/catalog\/([a-f0-9-]{36})\/tracks\/([a-f0-9-]{36})$/i);
+
+  if (request.method === "GET" && path === "/api/v1/catalog") {
+    const result = await env.DB.prepare(
+      "SELECT r.id,r.title,r.release_type,r.status,r.release_date,r.description,r.cover_asset_id,r.version,r.created_at,r.updated_at,COUNT(t.id) AS track_count FROM releases r LEFT JOIN tracks t ON t.release_id=r.id GROUP BY r.id ORDER BY COALESCE(r.release_date,r.updated_at) DESC"
+    ).all();
+    return json({releases:result.results||[]});
+  }
+  if (request.method === "GET" && tracksMatch) {
+    const result = await env.DB.prepare("SELECT id,release_id,track_number,title,duration_seconds,status,notes,created_at,updated_at FROM tracks WHERE release_id=? ORDER BY track_number").bind(tracksMatch[1]).all();
+    return json({tracks:result.results||[]});
+  }
+  if (!requireSameOrigin(request,env)) return json({error:"origin_not_allowed"},403);
+
+  if (request.method === "POST" && path === "/api/v1/catalog") {
+    const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
+    const v=parsed.value||{}, title=typeof v.title==="string"?v.title.trim():"";
+    const type=String(v.release_type||""), status=String(v.status||"draft");
+    const date=typeof v.release_date==="string"&&v.release_date?v.release_date:null;
+    const description=typeof v.description==="string"?v.description.slice(0,5000):"";
+    if(!title||title.length>180||!RELEASE_TYPES.has(type)||!RELEASE_STATUSES.has(status))return json({error:"invalid_release"},422);
+    if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))))return json({error:"invalid_release_date"},422);
+    const id=crypto.randomUUID(),now=new Date().toISOString();
+    await env.DB.prepare("INSERT INTO releases (id,title,release_type,status,release_date,description,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,type,status,date,description,now,now,claims.email,claims.email).run();
+    await writeAudit(env,{actor:claims.email,action:"release.create",entityId:id,outcome:"success"});
+    return json({id,title,release_type:type,status,release_date:date,description,track_count:0,version:1,created_at:now,updated_at:now},201);
+  }
+  if (request.method === "PUT" && releaseMatch) {
+    const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
+    const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",type=String(v.release_type||""),status=String(v.status||"draft"),version=Number(v.version);
+    const date=typeof v.release_date==="string"&&v.release_date?v.release_date:null,description=typeof v.description==="string"?v.description.slice(0,5000):"";
+    if(!title||title.length>180||!RELEASE_TYPES.has(type)||!RELEASE_STATUSES.has(status)||!Number.isInteger(version)||version<1)return json({error:"invalid_release"},422);
+    if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))))return json({error:"invalid_release_date"},422);
+    const now=new Date().toISOString();
+    const result=await env.DB.prepare("UPDATE releases SET title=?,release_type=?,status=?,release_date=?,description=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,type,status,date,description,now,claims.email,releaseMatch[1],version).run();
+    if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+    return json({id:releaseMatch[1],title,release_type:type,status,release_date:date,description,version:version+1,updated_at:now});
+  }
+  if (request.method === "DELETE" && releaseMatch) {
+    const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
+    const version=Number(parsed.value?.version); if(!Number.isInteger(version)||version<1)return json({error:"invalid_version"},422);
+    const result=await env.DB.prepare("DELETE FROM releases WHERE id=? AND version=?").bind(releaseMatch[1],version).run();
+    if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+    await writeAudit(env,{actor:claims.email,action:"release.delete",entityId:releaseMatch[1],outcome:"success"});
+    return json({deleted:true});
+  }
+  if (request.method === "POST" && tracksMatch) {
+    const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
+    const v=parsed.value||{},number=Number(v.track_number),title=typeof v.title==="string"?v.title.trim():"",status=String(v.status||"draft");
+    const duration=v.duration_seconds==null||v.duration_seconds===""?null:Number(v.duration_seconds),notes=typeof v.notes==="string"?v.notes.slice(0,2000):"";
+    if(!Number.isInteger(number)||number<1||number>999||!title||title.length>180||!TRACK_STATUSES.has(status)||(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>7200)))return json({error:"invalid_track"},422);
+    const id=crypto.randomUUID(),now=new Date().toISOString();
+    try{await env.DB.prepare("INSERT INTO tracks (id,release_id,track_number,title,duration_seconds,status,notes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,tracksMatch[1],number,title,duration,status,notes,now,now).run();}
+    catch{return json({error:"track_number_conflict_or_release_missing"},409);}
+    return json({id,release_id:tracksMatch[1],track_number:number,title,duration_seconds:duration,status,notes,created_at:now,updated_at:now},201);
+  }
+  if (request.method === "PUT" && trackMatch) {
+    const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
+    const v=parsed.value||{},number=Number(v.track_number),title=typeof v.title==="string"?v.title.trim():"",status=String(v.status||"draft");
+    const duration=v.duration_seconds==null||v.duration_seconds===""?null:Number(v.duration_seconds),notes=typeof v.notes==="string"?v.notes.slice(0,2000):"";
+    if(!Number.isInteger(number)||number<1||number>999||!title||title.length>180||!TRACK_STATUSES.has(status)||(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>7200)))return json({error:"invalid_track"},422);
+    const now=new Date().toISOString();
+    try{const result=await env.DB.prepare("UPDATE tracks SET track_number=?,title=?,duration_seconds=?,status=?,notes=?,updated_at=? WHERE id=? AND release_id=?").bind(number,title,duration,status,notes,now,trackMatch[2],trackMatch[1]).run();if(!result.meta?.changes)return json({error:"track_not_found"},404);}
+    catch{return json({error:"track_number_conflict"},409);}
+    return json({id:trackMatch[2],release_id:trackMatch[1],track_number:number,title,duration_seconds:duration,status,notes,updated_at:now});
+  }
+  if (request.method === "DELETE" && trackMatch) {
+    const result=await env.DB.prepare("DELETE FROM tracks WHERE id=? AND release_id=?").bind(trackMatch[2],trackMatch[1]).run();
+    if(!result.meta?.changes)return json({error:"track_not_found"},404);
+    return json({deleted:true});
+  }
+  return json({error:"not_found"},404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -339,8 +423,9 @@ export default {
       try { return await handleEditorial(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
     }
-    if (url.pathname === "/api/v1/catalog") {
-      return json({ error: "catalog_not_connected", message: "El catálogo real se conectará después de validar D1 y el flujo de borradores." }, 501);
+    if (url.pathname === "/api/v1/catalog" || /^\/api\/v1\/catalog\//.test(url.pathname)) {
+      try { return await handleCatalog(request, env, claims, url); }
+      catch { return json({ error: "internal_error" }, 500); }
     }
     if (url.pathname === "/api/v1/drafts" || /^\/api\/v1\/drafts\//.test(url.pathname)) {
       try {
