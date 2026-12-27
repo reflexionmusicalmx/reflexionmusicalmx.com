@@ -105,6 +105,37 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .player-dock.visible{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:650px){.space-visual{min-height:390px!important}.space-scene{width:min(360px,100%)}.dock-media{grid-template-columns:1fr}.dock-frame{min-height:160px}.dock-lyrics{max-height:210px}.suggestion{font-size:9px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.orbit-node,.space-sun,.suggestion,.orb{animation:none!important}}
+
+/* Refinamiento solicitado en revisión visual 27-12 */
+.hero-art{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:470px;padding:16px 8px}
+.hero-question{font:700 clamp(18px,2.1vw,25px) "Space Grotesk";text-align:center;color:#f7f6fb;letter-spacing:-.035em;max-width:360px}
+.orb{width:min(390px,76vw);flex:none}
+.hero-logo{width:62%;height:62%;top:15%;left:19%;object-fit:contain}
+.orb-core{top:auto;bottom:9%;height:auto;inset:auto;display:block;font-size:0}
+.orb-core small{display:none}
+.hero-preference{font-size:9px;letter-spacing:.28em;font-weight:800;color:var(--yellow);text-align:center;margin-top:0}
+.suggestion{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:10px;font-size:10px;line-height:1.2;background:radial-gradient(circle at 30% 25%,#44445c,#151522 72%);border:1px solid #ffffff55;box-shadow:inset -9px -9px 18px #0009,inset 5px 5px 12px #fff2,0 10px 25px #0009}
+.suggestion-a{top:2%;left:-5%}.suggestion-b{right:-7%;top:36%}.suggestion-c{bottom:3%;left:0}.suggestion-d{bottom:0;right:-7%;animation-delay:-2s}
+.space-sun{background:radial-gradient(circle at 32% 28%,#fff7b4,#ffd83d 45%,#d99a00 82%);border:3px solid #ffe98a;box-shadow:0 0 35px #ffd83dbb,0 0 100px #ffb80066,inset -12px -12px 20px #a85b0080}
+.space-sun img{mix-blend-mode:multiply;object-fit:contain;padding:10px}
+.space-planet{transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) rotateX(var(--tilt-x,0deg));}
+.space-planet img{object-fit:cover;object-position:center;border-radius:50%;transform:none}
+.space-planet small{display:none}
+.space-planet:hover:before,.space-planet:focus-visible:before{content:attr(title);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:7px 10px;background:#11111b;border:1px solid #ffd83d88;border-radius:9px;color:#fff;font-size:11px;white-space:nowrap;z-index:10;box-shadow:0 8px 22px #000b}
+.toolbar{display:flex;align-items:center;gap:14px}
+.filters{order:0;flex:0 0 auto}
+.search{order:1;flex:1}
+.detail{width:min(1120px,calc(100vw - 36px));max-height:calc(100vh - 36px)}
+.detail-top{grid-template-columns:220px 1fr;padding:22px 26px}
+.player-dock{width:min(1120px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;bottom:14px;padding:16px;grid-template-columns:minmax(0,1fr) auto}
+.dock-media{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+.dock-frame{height:clamp(220px,32vh,360px);min-height:220px}
+.dock-lyrics{max-height:clamp(220px,32vh,360px);position:relative;padding:14px}
+.dock-lyrics .lyric-panel{max-height:calc(clamp(220px,32vh,360px) - 78px);overflow:auto}
+.lyrics-x{position:absolute;right:12px;top:10px;border:1px solid #ffd83d88;background:#242432;color:var(--yellow);width:28px;height:28px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.detail-actions a[data-platform="amazon"]{background:linear-gradient(135deg,#232f3e,#146eb4);border:1px solid #35a8ed}
+.detail-actions a[data-platform="audiomack"]{background:#ffa200;color:#17100a}
+@media(max-width:650px){.hero-art{min-height:340px}.orb{width:min(270px,70vw)}.suggestion{width:60px;height:60px;font-size:8px}.toolbar{align-items:stretch;flex-direction:column}.filters{order:0}.search{order:1;width:100%}.detail{width:calc(100vw - 18px);max-height:calc(100vh - 18px)}.detail-top{grid-template-columns:90px 1fr;padding:14px}.player-dock{width:calc(100vw - 12px);bottom:6px;max-height:calc(100vh - 12px)}.dock-media{grid-template-columns:1fr}.dock-frame{height:210px;min-height:210px}.dock-lyrics{max-height:200px}.dock-lyrics .lyric-panel{max-height:120px}}
 </style>
 </head>
 <body>
@@ -116,7 +147,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 <main>
 <section class="hero wrap">
  <div><div class="eyebrow">Música que deja algo</div><h1>Eres lo que<br><span class="accent">escuchas.</span></h1><p>Hay canciones que acompañan. Otras que despiertan preguntas. Explora sonidos e historias que invitan a mirar la vida desde otra perspectiva.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Universo abstracto de luz y color"><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo Reflexión Musical MX"><div class="orb-core">¿Qué quieres<br>escuchar hoy?<small>ELIGE TU FRECUENCIA</small></div><span class="suggestion suggestion-a">✦ Reflexionar</span><span class="suggestion suggestion-b">♡ Sentir</span><span class="suggestion suggestion-c">♫ Descubrir</span></div><div class="float-tag tag-one">✦ Música para pensar</div><div class="float-tag tag-two">Sonidos · Ideas · Emociones</div></div>
+ <div class="hero-art" aria-label="Universo de Reflexión Musical MX"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo Reflexión Musical MX"><span class="suggestion suggestion-a">✦ Música para pensar</span><span class="suggestion suggestion-b">♡ Sentir</span><span class="suggestion suggestion-c">♫ Descubrir</span><span class="suggestion suggestion-d">Sonidos · Ideas · Emociones</span></div><div class="hero-preference">ELIGE TU FRECUENCIA</div></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
@@ -124,7 +155,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 </section>
 <section class="section wrap" id="musica">
  <div class="section-head"><div><div class="kicker">Catálogo musical</div><h2>Encuentra tu próxima canción.</h2><p class="sub">Busca por título y explora los lanzamientos de Reflexión Musical MX.</p></div></div>
- <div class="toolbar"><input id="search" class="search" type="search" placeholder="Buscar álbum o sencillo…" aria-label="Buscar música"><div class="filters"><button class="filter active" data-filter="all">Todo</button><button class="filter" data-filter="album">Álbumes</button><button class="filter" data-filter="single">Sencillos y EP</button></div></div>
+ <div class="toolbar"><div class="filters"><button class="filter active" data-filter="all">Todo</button><button class="filter" data-filter="album">Álbumes</button><button class="filter" data-filter="single">Sencillos</button></div><input id="search" class="search" type="search" placeholder="Buscar álbum o sencillo…" aria-label="Buscar música"></div>
  <div class="grid" id="catalog"><div class="empty">Cargando discografía…</div></div>
 </section>
 <section class="section wrap" id="proposito">
@@ -132,7 +163,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  <div class="values"><article class="value"><b><i>01 /</i> Reflexionar</b><p>Historias y canciones que ponen sobre la mesa situaciones de la vida cotidiana.</p></article><article class="value"><b><i>02 /</i> Sentir</b><p>Distintos géneros, emociones y formas de contar lo que a veces cuesta expresar.</p></article><article class="value"><b><i>03 /</i> Compartir</b><p>Un espacio para conectar ideas, experiencias y música con otras personas.</p></article></div>
 </section>
 </main>
-<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><div class="dock-media"><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe><aside class="dock-lyrics" id="dockLyricsPanel" hidden><button class="detail-close" id="closeDockLyrics" type="button">Cerrar letra ✕</button><span class="pill">LETRA</span><h3 id="dockLyricsHeading"></h3><div class="lyric-panel" id="dockLyricsContent"></div></aside></div></div>
+<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockPlayPause" type="button" aria-label="Reproducir o pausar">Ⅱ Pausar</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><div class="dock-media"><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe><aside class="dock-lyrics" id="dockLyricsPanel" hidden><span class="pill">LETRA</span><button class="lyrics-x" id="closeDockLyrics" type="button" aria-label="Cerrar letra">×</button><h3 id="dockLyricsHeading"></h3><div class="lyric-panel" id="dockLyricsContent"></div></aside></div></div>
 
 <div class="detail-backdrop" id="releaseDetail" role="dialog" aria-modal="true" aria-label="Detalle del lanzamiento"><div class="detail"><div class="detail-top" id="detailTop"></div><div class="detail-body" id="detailBody"></div></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
@@ -190,14 +221,14 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  function playTrack(releaseIndex,trackIndex){
   const release=items()[releaseIndex],track=release?.tracks?.[trackIndex];if(!track)return;
   document.getElementById('dockLyricsPanel').hidden=true;
-  currentTrack={...track,releaseTitle:release.title,releaseIndex,trackIndex};
+  currentTrack={...track,releaseTitle:release.title,releaseIndex,trackIndex};setPlayState(true);
   document.getElementById('dockTitle').textContent=track.name;
   document.getElementById('dockSubtitle').textContent=release.title+' · Reflexión Musical MX';
   dock.classList.add('visible');
   const id=videoIdFrom(track.url||'');
   if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id)){
    dockFrame.hidden=false;
-   dockFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&playsinline=1';
+   dockFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?enablejsapi=1&autoplay=1&rel=0&playsinline=1'+(location.protocol!=='file:'?'&origin='+encodeURIComponent(location.origin):'');
   }else{
    dockFrame.hidden=true;dockFrame.removeAttribute('src');
    document.getElementById('dockSubtitle').textContent='Esta pista se escucha desde su plataforma original.';
@@ -210,11 +241,18 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   const next=currentTrack.trackIndex+delta;
   if(next>=0&&next<list.length)playTrack(currentTrack.releaseIndex,next);
  }
+ let isPlaying=true;
+ function setPlayState(playing){isPlaying=playing;const b=document.getElementById('dockPlayPause');b.textContent=playing?'Ⅱ Pausar':'▶ Reproducir';b.setAttribute('aria-label',playing?'Pausar':'Reproducir');}
+ document.getElementById('dockPlayPause').addEventListener('click',()=>{
+  if(!currentTrack||dockFrame.hidden)return;
+  dockFrame.contentWindow?.postMessage(JSON.stringify({event:'command',func:isPlaying?'pauseVideo':'playVideo',args:[]}),'*');
+  setPlayState(!isPlaying);
+ });
  document.getElementById('dockPrev').addEventListener('click',()=>moveTrack(-1));
  document.getElementById('dockNext').addEventListener('click',()=>moveTrack(1));
  document.getElementById('dockLyrics').addEventListener('click',()=>{if(currentTrack)showLyrics(currentTrack)});
  document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
- document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;});
+ document.getElementById('dockClose').addEventListener('click',()=>{setPlayState(false);dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;});
  document.getElementById('closeDockLyrics').addEventListener('click',()=>document.getElementById('dockLyricsPanel').hidden=true);
 
  catalog.addEventListener('click',e=>{const b=e.target.closest('[data-release]');if(b)openRelease(Number(b.dataset.release));});
@@ -247,7 +285,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
     const img=document.createElement('img');img.loading='lazy';img.src='../'+String(release.img||'');img.alt='';
     const label=document.createElement('small');label.textContent=release.title||'Lanzamiento';
     button.append(img,label);button.addEventListener('click',()=>openRelease(all.indexOf(release)));
-    holder.appendChild(button);node.appendChild(holder);
+    button.title=release.title||'Lanzamiento';button.style.setProperty('--tilt',((i*37)%65-32)+'deg');button.style.setProperty('--tilt-x',((i*19)%36-18)+'deg');holder.appendChild(button);node.appendChild(holder);
    });
   }
   addWorlds(albumsNode,'album',165,110);
