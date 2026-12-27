@@ -255,6 +255,63 @@ async function handleEditorial(request, env, claims, url) {
   return json({ error: "not_found" }, 404);
 }
 
+
+const ASSET_CATEGORIES = new Set(["album","single","cover","song_story","reflection","release","news","other"]);
+const ASSET_TYPES = new Set(["image/jpeg","image/png","image/webp","image/avif","application/pdf","audio/mpeg","audio/wav","audio/mp4"]);
+const MAX_ASSET_BYTES = 10 * 1024 * 1024;
+async function handleAssets(request, env, claims, url) {
+  if (!env.DB || !env.ASSETS) return json({ error: "asset_storage_not_configured" }, 503);
+  if (!requireSameOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
+  if (request.method === "GET" && url.pathname === "/api/v1/assets") {
+    const category = url.searchParams.get("category");
+    if (category && !ASSET_CATEGORIES.has(category)) return json({ error: "invalid_category" }, 400);
+    const result = category
+      ? await env.DB.prepare("SELECT id, filename, content_type, size_bytes, category, related_title, notes, created_at FROM assets WHERE category=? ORDER BY created_at DESC LIMIT 300").bind(category).all()
+      : await env.DB.prepare("SELECT id, filename, content_type, size_bytes, category, related_title, notes, created_at FROM assets ORDER BY created_at DESC LIMIT 300").all();
+    return json({ assets: result.results || [] });
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/assets") {
+    const contentType = String(request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    const size = Number(request.headers.get("Content-Length") || 0);
+    const filename = String(request.headers.get("X-File-Name") || "archivo").replace(/[\\\\/\\r\\n\\0]/g, "_").slice(0,180);
+    const category = String(request.headers.get("X-Asset-Category") || "other");
+    const relatedTitle = String(request.headers.get("X-Related-Title") || "").trim().slice(0,180);
+    const notes = String(request.headers.get("X-Asset-Notes") || "").trim().slice(0,1000);
+    if (!ASSET_TYPES.has(contentType)) return json({ error: "unsupported_file_type" }, 415);
+    if (!Number.isInteger(size) || size < 1 || size > MAX_ASSET_BYTES) return json({ error: "invalid_file_size" }, 413);
+    if (!ASSET_CATEGORIES.has(category)) return json({ error: "invalid_category" }, 400);
+    const bytes = await request.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength !== size || bytes.byteLength > MAX_ASSET_BYTES) return json({ error: "invalid_file_size" }, 413);
+    const id=crypto.randomUUID(), key="private/"+id, now=new Date().toISOString();
+    await env.ASSETS.put(key,bytes,{httpMetadata:{contentType},customMetadata:{filename,category,uploadedBy:claims.email}});
+    try {
+      await env.DB.prepare("INSERT INTO assets (id,object_key,filename,content_type,size_bytes,category,related_title,notes,created_at,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,key,filename,contentType,bytes.byteLength,category,relatedTitle,notes,now,claims.email).run();
+    } catch(e) { await env.ASSETS.delete(key); throw e; }
+    await writeAudit(env,{actor:claims.email,action:"asset.upload",entityId:id,outcome:"success"});
+    return json({id,filename,content_type:contentType,size_bytes:bytes.byteLength,category,related_title:relatedTitle,notes,created_at:now},201);
+  }
+  const match=url.pathname.match(/^\\/api\\/v1\\/assets\\/([a-f0-9-]{36})$/i);
+  if (!match) return json({error:"not_found"},404);
+  const record=await env.DB.prepare("SELECT id,object_key,filename,content_type,size_bytes FROM assets WHERE id=?").bind(match[1]).first();
+  if (!record) return json({error:"not_found"},404);
+  if (request.method==="GET") {
+    const object=await env.ASSETS.get(record.object_key);
+    if (!object) return json({error:"asset_object_missing"},404);
+    const headers=new Headers(); object.writeHttpMetadata(headers);
+    headers.set("Content-Type",record.content_type); headers.set("Content-Length",String(record.size_bytes));
+    headers.set("Content-Disposition","inline; filename*=UTF-8''"+encodeURIComponent(record.filename));
+    headers.set("Cache-Control","private, no-store"); headers.set("X-Content-Type-Options","nosniff");
+    return new Response(object.body,{headers});
+  }
+  if (request.method==="DELETE") {
+    await env.ASSETS.delete(record.object_key);
+    await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1]).run();
+    await writeAudit(env,{actor:claims.email,action:"asset.delete",entityId:match[1],outcome:"success"});
+    return json({deleted:true});
+  }
+  return json({error:"method_not_allowed"},405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
