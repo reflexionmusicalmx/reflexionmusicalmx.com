@@ -38,3 +38,15 @@ Antes de usar el módulo editorial:
 4. Probar crear, editar y eliminar un registro de prueba en Contenido editorial.
 
 La API nueva requiere sesión Access válida, correo autorizado, mismo origen y control de versión optimista. No se debe desplegar el Worker antes de aplicar la migración D1, para evitar errores de tabla inexistente.
+
+## Archivo privado de recursos (R2)
+
+1. Crear bucket R2 privado llamado `rmx-studio-assets` (sin habilitar acceso público).
+2. En Worker `rmx-studio` → Settings → Bindings → Add → R2 bucket:
+   - Variable name: `ASSETS`
+   - Bucket: `rmx-studio-assets`
+3. Aplicar en D1 `rmx-studio-db` la migración `studio-worker/migrations/0003_assets.sql`.
+4. Actualizar el Worker con `studio-worker/src/index.js` desde la rama `universo-inmersivo-v1` y desplegarlo.
+5. Esperar el despliegue de Pages de la misma rama y probar una subida privada de imagen.
+
+La API permite listar, subir (máximo 10 MB), abrir mediante sesión autenticada y eliminar recursos. Tipos permitidos: JPEG, PNG, WebP, AVIF, PDF, MP3, WAV y MP4 audio. No se habilita dominio público ni acceso anónimo a R2.
