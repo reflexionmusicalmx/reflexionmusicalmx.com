@@ -191,6 +191,25 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .orbit-node{filter:drop-shadow(0 6px 8px #0008)}
 .dock-actions button#dockPlayPause{font-size:12px;font-weight:900}
 @media(max-width:760px){.space-visual{min-height:500px!important}.space-scene{width:min(500px,100%)}}
+
+/* Revisión visual 4: una sola acción clara y esferas estables */
+.hero-art{gap:15px;min-height:510px}
+.hero-art .orb{width:min(430px,82vw);background:radial-gradient(circle at 32% 24%,#fff9cf 0 2%,#ffe75b 13%,#ffd21c 45%,#efb300 76%,#a86600 100%);box-shadow:inset -34px -34px 55px #85500070,inset 18px 14px 26px #fff8,0 0 85px #ffc92855;overflow:hidden}
+.hero-art .orb:before,.hero-art .orb:after{display:none}
+.hero-logo{position:absolute;inset:0;width:100%;height:100%;padding:9%;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 5px 7px #4b260066);opacity:1}
+.hero-explore{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border-radius:999px;background:var(--yellow);color:#17120a;font-size:11px;font-weight:900;letter-spacing:.09em;box-shadow:0 8px 25px #0007}
+.hero-explore:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.space-orbit:before,.space-orbit:after{display:none!important;content:none!important}
+.space-visual{min-height:650px!important}
+.space-scene{width:min(640px,100%);aspect-ratio:1}
+.space-sun{width:164px;height:164px;background:#ffd21c;border:2px solid #fff0a6;box-shadow:inset -22px -22px 32px #8e510088,inset 12px 12px 22px #fff9,0 0 42px #ffd83dcc,0 0 100px #ffb80066;overflow:hidden}
+.space-sun img{width:100%;height:100%;padding:0;object-fit:cover;object-position:center;mix-blend-mode:normal;filter:none;border-radius:50%}
+.orbit-node .space-planet{width:70px;height:70px;transform:translate(-50%,-50%);animation:counterSpin var(--duration,50s) linear infinite}
+.orbit-node .space-planet img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
+@keyframes counterSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.detail-actions a[data-platform="spotify"]{color:#071b0d!important}
+.detail-actions a[data-platform="spotify"] *{color:#071b0d!important}
+@media(max-width:760px){.hero-art{min-height:410px}.hero-art .orb{width:min(330px,78vw)}.space-visual{min-height:500px!important}.space-scene{width:min(500px,100%)}.space-sun{width:126px;height:126px}.orbit-node .space-planet{width:56px;height:56px}}
 </style>
 </head>
 <body>
@@ -202,7 +221,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 <main>
 <section class="hero wrap">
  <div><div class="eyebrow">Música que deja algo</div><h1>Eres lo que<br><span class="accent">escuchas.</span></h1><p>Hay canciones que acompañan. Otras que despiertan preguntas. Explora sonidos e historias que invitan a mirar la vida desde otra perspectiva.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Universo de Reflexión Musical MX"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo Reflexión Musical MX"><span class="suggestion suggestion-a">✦ Música para pensar</span><span class="suggestion suggestion-b">♡ Sentir</span><span class="suggestion suggestion-c">♫ Descubrir</span><span class="suggestion suggestion-d">Sonidos · Ideas · Emociones</span></div><div class="hero-preference">ELIGE TU FRECUENCIA</div></div>
+ <div class="hero-art" aria-label="Explora la música de Reflexión Musical MX"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Logotipo de Reflexión Musical MX"></div><a class="hero-explore" href="#musica">EXPLORAR MÚSICA ↗</a></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
@@ -340,7 +359,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
     const img=document.createElement('img');img.loading='lazy';img.src='../'+String(release.img||'');img.alt='';
     const label=document.createElement('small');label.textContent=release.title||'Lanzamiento';
     button.append(img,label);button.addEventListener('click',()=>openRelease(all.indexOf(release)));
-    button.title=release.title||'Lanzamiento';button.style.setProperty('--tilt',((i*37)%65-32)+'deg');button.style.setProperty('--tilt-x',((i*19)%36-18)+'deg');holder.appendChild(button);node.appendChild(holder);
+    button.title=release.title||'Lanzamiento';holder.appendChild(button);node.appendChild(holder);
    });
   }
   addWorlds(albumsNode,'album',225,130);
