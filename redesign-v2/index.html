@@ -867,6 +867,51 @@ header .brand{color:#ffd52f!important}
  .feature-visual.space-visual:after{display:none!important}
  .feature{background:linear-gradient(180deg,#1b1930 0%,#171625 46%,#11111b 100%)!important}
 }
+
+/* Universo como una sola composición continua: desaparecen los dos paneles */
+.feature{
+ position:relative!important;display:block!important;
+ min-height:690px!important;overflow:hidden!important;
+ border:1px solid #ffffff18!important;border-radius:26px!important;
+ background:
+  radial-gradient(ellipse at 24% 50%,#34335e70 0%,#25233e44 32%,transparent 58%),
+  radial-gradient(ellipse at 85% 45%,#291a3440 0%,transparent 48%),
+  linear-gradient(112deg,#19182a 0%,#151421 48%,#11111b 100%)!important;
+}
+.feature-visual.space-visual{
+ position:absolute!important;inset:0 auto 0 0!important;
+ width:57%!important;height:100%!important;min-height:0!important;
+ display:grid!important;place-items:center!important;
+ padding:0!important;overflow:visible!important;
+ background:transparent!important;
+}
+.feature-visual.space-visual:before,
+.feature-visual.space-visual:after{display:none!important;content:none!important}
+.feature-visual.space-visual:after{display:none!important}
+#rmxSpace.space-scene{
+ width:min(100%,600px)!important;max-width:600px!important;
+ aspect-ratio:1/1!important;height:auto!important;
+ margin:0!important;overflow:visible!important;
+}
+.feature-copy{
+ position:relative!important;z-index:4!important;
+ width:43%!important;min-height:690px!important;
+ margin-left:auto!important;padding:clamp(32px,4.5vw,68px)!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.feature-copy p{color:#e7e4ef!important}
+#rmxSpace .space-planet img{filter:brightness(1.3) saturate(1.28) contrast(1.1)!important}
+@media(max-width:760px){
+ .feature{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+ .feature-visual.space-visual{
+  position:relative!important;inset:auto!important;width:100%!important;height:auto!important;
+  min-height:440px!important;padding:12px 8px 44px!important;
+  background:transparent!important
+ }
+ #rmxSpace.space-scene{width:min(100%,430px)!important;max-width:430px!important;margin:auto!important}
+ .feature-copy{width:100%!important;min-height:0!important;margin:0!important;padding:26px 28px 34px!important}
+}
 </style>
 </head>
 <body>
