@@ -210,6 +210,32 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .detail-actions a[data-platform="spotify"]{color:#071b0d!important}
 .detail-actions a[data-platform="spotify"] *{color:#071b0d!important}
 @media(max-width:760px){.hero-art{min-height:410px}.hero-art .orb{width:min(330px,78vw)}.space-visual{min-height:500px!important}.space-scene{width:min(500px,100%)}.space-sun{width:126px;height:126px}.orbit-node .space-planet{width:56px;height:56px}}
+
+/* Reconstrucción limpia de las dos esferas y el sistema orbital */
+.hero-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:520px;padding:20px}
+.hero-question{position:relative;z-index:2;margin:0 auto 2px;text-align:center;font:700 clamp(20px,2.4vw,29px)/1.15 "Space Grotesk";letter-spacing:-.035em}
+.hero-art .orb{width:min(390px,76vw);aspect-ratio:1;flex:none;position:relative;isolation:isolate;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 34% 27%,#fffbd0 0 2%,#ffe75c 10%,#ffd21a 46%,#e8a900 75%,#a96300 100%);box-shadow:inset -30px -32px 48px #79460070,inset 14px 13px 24px #fff9,0 0 55px #ffc92855,0 0 100px #ffb80025;animation:none}
+.hero-art .orb:before,.hero-art .orb:after{display:none!important}
+.hero-art .hero-logo{position:absolute;inset:0;width:100%;height:100%;padding:0;object-fit:cover;object-position:center;transform:scale(1.2);mix-blend-mode:multiply;filter:drop-shadow(0 4px 7px #56330066);opacity:1}
+.hero-explore{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 21px;border-radius:999px;background:var(--yellow);color:#17120a;font-size:11px;font-weight:900;letter-spacing:.09em;box-shadow:0 8px 24px #0007;transition:transform .2s ease,filter .2s ease}
+.hero-explore:hover{transform:translateY(-2px);filter:brightness(1.06)}
+/* Las capas orbitales no dibujan elipses decorativas: contienen solo los planetas */
+#rmxSpace{position:relative;isolation:isolate;overflow:visible}
+#spaceAlbums,#spaceSingles{position:absolute;inset:0;width:100%;height:100%;border:0!important;border-radius:0;background:none;pointer-events:none;animation:none!important;transform:none!important}
+#spaceAlbums:before,#spaceAlbums:after,#spaceSingles:before,#spaceSingles:after{display:none!important;content:none!important}
+.orbit-node{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(0deg);animation:rmxOrbit var(--duration) linear infinite;animation-delay:0s;pointer-events:none;will-change:transform}
+.orbit-node .space-planet{position:absolute;left:var(--radius);top:0;width:clamp(58px,7vw,76px);height:clamp(58px,7vw,76px);margin:0;padding:0;display:block;overflow:hidden;transform:translate(-50%,-50%);transform-origin:center;border-radius:50%;border:1px solid #ffffff80;background:#08080d;box-shadow:inset -11px -12px 18px #0009,inset 5px 5px 10px #fff3,0 8px 22px #000a,0 0 14px #ffd83d22;pointer-events:auto;animation:rmxPlanetKeepUpright var(--duration) linear infinite;animation-delay:0s;backface-visibility:hidden}
+.orbit-node .space-planet img{display:block;width:100%;height:100%;margin:0;border-radius:50%;object-fit:cover;object-position:center;transform:none;animation:none;filter:none}
+.orbit-node .space-planet:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 28% 20%,#ffffff55,transparent 38%),linear-gradient(135deg,transparent 48%,#0009 100%);box-shadow:inset -10px -11px 17px #0008,inset 5px 5px 10px #fff3}
+.orbit-node .space-planet:hover{z-index:8;box-shadow:inset -11px -12px 18px #0009,inset 5px 5px 10px #fff3,0 0 0 2px #ffd83d,0 12px 28px #000b}
+@keyframes rmxOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rmxPlanetKeepUpright{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.space-sun{width:clamp(132px,18vw,166px);height:clamp(132px,18vw,166px);padding:0;overflow:hidden;border:2px solid #fff0a6;border-radius:50%;background:radial-gradient(circle at 28% 22%,#fffbd0 0 3%,#ffe65a 14%,#ffd21a 47%,#e8a900 78%,#a96300 100%);box-shadow:inset -20px -22px 30px #79460080,inset 11px 11px 20px #fff9,0 0 42px #ffd83dcc,0 0 100px #ffb80066;animation:none;z-index:2}
+.space-sun img{display:block;width:100%;height:100%;padding:0;object-fit:cover;object-position:center;transform:scale(1.12);mix-blend-mode:multiply;filter:drop-shadow(0 3px 6px #56330055);border-radius:50%}
+.detail-actions a[data-platform="spotify"]{color:#fff!important}
+.detail-actions a[data-platform="spotify"] *{color:#fff!important}
+@media(max-width:760px){.hero-art{min-height:420px;gap:14px}.hero-art .orb{width:min(320px,78vw)}.space-visual{min-height:500px!important}.space-scene{width:min(500px,100%)}.space-sun{width:126px;height:126px}.orbit-node .space-planet{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.orbit-node,.orbit-node .space-planet,.hero-art .orb{animation:none!important}}
 </style>
 </head>
 <body>
@@ -221,7 +247,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 <main>
 <section class="hero wrap">
  <div><div class="eyebrow">Música que deja algo</div><h1>Eres lo que<br><span class="accent">escuchas.</span></h1><p>Hay canciones que acompañan. Otras que despiertan preguntas. Explora sonidos e historias que invitan a mirar la vida desde otra perspectiva.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Explora la música de Reflexión Musical MX"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Logotipo de Reflexión Musical MX"></div><a class="hero-explore" href="#musica">EXPLORAR MÚSICA ↗</a></div>
+ <div class="hero-art" aria-label="Explora la música de Reflexión Musical MX"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Logotipo de Reflexión Musical MX"></div><a class="hero-explore" href="#musica">DESCUBRIR MÚSICA ↗</a></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
@@ -344,26 +370,35 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  search.addEventListener('input',render);
 
  function renderSpace(){
-  const albumsNode=document.getElementById('spaceAlbums'),singlesNode=document.getElementById('spaceSingles');
-  if(!albumsNode||!singlesNode)return;
+  const albumsOrbit=document.getElementById('spaceAlbums'),singlesOrbit=document.getElementById('spaceSingles');
+  if(!albumsOrbit||!singlesOrbit)return;
   const all=items();
-  function addWorlds(node,kind,radius,duration){
-   const list=all.filter(x=>x.kind===kind);
-   list.forEach((release,i)=>{
-    const holder=document.createElement('div');holder.className='orbit-node';
-    holder.style.setProperty('--radius',radius+'px');
-    holder.style.setProperty('--duration',duration+'s');
-    holder.style.setProperty('--start',(360*i/Math.max(list.length,1))+'deg');
-    const button=document.createElement('button');button.type='button';button.className='space-planet';
-    button.setAttribute('aria-label','Explorar '+release.title);
-    const img=document.createElement('img');img.loading='lazy';img.src='../'+String(release.img||'');img.alt='';
-    const label=document.createElement('small');label.textContent=release.title||'Lanzamiento';
-    button.append(img,label);button.addEventListener('click',()=>openRelease(all.indexOf(release)));
-    button.title=release.title||'Lanzamiento';holder.appendChild(button);node.appendChild(holder);
+  function addWorlds(orbit,kind,radius,duration){
+   orbit.replaceChildren();
+   const list=all.filter(item=>item.kind===kind);
+   list.forEach((release,index)=>{
+    const node=document.createElement('div');
+    node.className='orbit-node';
+    node.style.setProperty('--radius',radius+'px');
+    node.style.setProperty('--duration',duration+'s');
+    node.style.animationDelay=(-duration*index/Math.max(list.length,1))+'s';
+    const planet=document.createElement('button');
+    planet.type='button';
+    planet.className='space-planet';
+    planet.setAttribute('aria-label','Explorar '+release.title);
+    planet.title=release.title||'Lanzamiento';
+    const image=document.createElement('img');
+    image.loading='lazy';
+    image.src='../'+String(release.img||'');
+    image.alt=release.title||'Portada';
+    planet.appendChild(image);
+    planet.addEventListener('click',()=>openRelease(all.indexOf(release)));
+    node.appendChild(planet);
+    orbit.appendChild(node);
    });
   }
-  addWorlds(albumsNode,'album',225,130);
-  addWorlds(singlesNode,'single',125,88);
+  addWorlds(albumsOrbit,'album',238,150);
+  addWorlds(singlesOrbit,'single',142,92);
  }
  document.getElementById('spaceSun')?.addEventListener('click',()=>document.getElementById('musica').scrollIntoView({behavior:'smooth'}));
 
