@@ -58,22 +58,69 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
 .story-note{border:1px dashed #ffffff30;border-radius:14px;padding:16px;color:#aaa8b7;font-size:12px;line-height:1.6;margin-top:14px}
 @media(max-width:600px){.player-dock{bottom:8px;padding:10px;grid-template-columns:1fr}.dock-actions{justify-content:flex-start}.dock-frame{height:150px}.track-row{align-items:flex-start}.track-tools{flex-wrap:wrap}.track-tools button{font-size:10px;padding:7px}}
 
+
+/* Ajustes de identidad esférica y universo orbital */
+.brand-mark{padding:0;overflow:hidden;border-radius:50%;background:#08080d;box-shadow:0 0 24px #ffd83d55}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.hero-art{justify-items:center;align-items:center;padding:20px;overflow:visible}
+.orb{display:grid;place-items:center;width:min(390px,78vw);isolation:isolate}
+.hero-logo{position:absolute;width:43%;height:43%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 25px #ffd83d99);z-index:1}
+.orb-core{z-index:2;margin-top:54%;font-size:clamp(16px,2vw,23px);line-height:1.05}
+.orb-core small{font-size:8px}
+.suggestion{position:absolute;z-index:3;padding:9px 13px;border:1px solid #ffffff38;border-radius:999px;background:#10101bdc;backdrop-filter:blur(10px);font-size:11px;font-weight:800;box-shadow:0 8px 25px #0008;animation:float 5s ease-in-out infinite}
+.suggestion-a{top:7%;left:-3%}.suggestion-b{right:-5%;top:40%;animation-delay:-1.6s}.suggestion-c{bottom:5%;left:8%;animation-delay:-3s}
+.space-visual{min-height:520px!important}
+.space-scene{width:min(500px,100%);max-width:100%;overflow:visible}
+.space-orbit{inset:0;border:0;pointer-events:none}
+.space-orbit:before{content:"";position:absolute;left:50%;top:50%;width:var(--orbit-size,70%);height:var(--orbit-size,70%);transform:translate(-50%,-50%) rotateX(66deg);border:1px solid #ffffff38;border-radius:50%;box-shadow:0 0 18px #477bff14}
+.orbit-inner:before{--orbit-size:48%;border-color:#ffd83d65}
+.orbit-outer:before{--orbit-size:88%}
+.space-sun{width:clamp(105px,18vw,145px);height:clamp(105px,18vw,145px);padding:0;overflow:hidden;background:#09090d;border:2px solid #ffd83d99;box-shadow:0 0 28px #ffd83d77,0 0 85px #ff854855, inset 0 0 20px #fff3;border-radius:50%;animation:sunPulse 5s ease-in-out infinite}
+.space-sun img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+@keyframes sunPulse{50%{box-shadow:0 0 45px #ffd83dbb,0 0 115px #ff854877,inset 0 0 25px #fff5;transform:scale(1.035)}}
+.orbit-node{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbitSpin var(--duration,50s) linear infinite;transform:rotate(var(--start,0deg))}
+.orbit-node .space-planet{position:absolute;left:var(--radius);top:0;width:clamp(52px,8vw,76px);height:clamp(52px,8vw,76px);margin:0;transform:translate(-50%,-50%);border-radius:50%;padding:0;overflow:visible;background:#111;border:1px solid #ffffff80;box-shadow:inset -9px -8px 15px #000b, inset 5px 4px 12px #fff3,0 9px 25px #000b,0 0 18px #477bff33;animation:counterSpin var(--duration,50s) linear infinite}
+.space-planet:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(125deg,#ffffff55,transparent 35% 65%,#0009)}
+.space-planet img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.space-planet small{top:calc(100% + 8px);max-width:130px;font-size:10px;text-align:center}
+@keyframes orbitSpin{to{transform:rotate(calc(var(--start,0deg) + 360deg))}}
+@keyframes counterSpin{to{transform:rotate(-360deg)}}
+.cover{border-radius:50%;aspect-ratio:1;box-shadow:inset -12px -12px 24px #0009,inset 5px 5px 15px #fff2,0 14px 30px #0008;overflow:hidden}
+.cover img{border-radius:50%;filter:saturate(.94)}
+.release:hover .cover{box-shadow:inset -12px -12px 24px #0009,inset 5px 5px 15px #fff3,0 0 0 2px #ffd83d66,0 18px 38px #000b}
+.detail-cover{border-radius:50%;box-shadow:inset -10px -10px 20px #0009,0 12px 30px #0008}
+.detail-actions a{border:0;color:#fff;font-weight:800}
+.detail-actions a[data-platform="spotify"]{background:#1DB954;color:#071b0d}
+.detail-actions a[data-platform="youtube"]{background:#ff0033}
+.detail-actions a[data-platform="amazon"]{background:#232f3e;border:1px solid #ff9900}
+.detail-actions a[data-platform="apple"]{background:linear-gradient(120deg,#fa243c,#a64dff)}
+.detail-actions a[data-platform="soundcloud"]{background:#ff5500}
+.detail-actions a[data-platform="audiomack"]{background:#ffa200;color:#17100a}
+.dock-media{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:12px;align-items:start}
+.dock-frame{grid-column:auto;margin:0;min-height:190px}
+.dock-lyrics{min-width:0;max-height:240px;overflow:auto;padding:14px;background:#090910;border:1px solid #ffffff20;border-radius:12px}
+.dock-lyrics h3{font:700 16px "Space Grotesk";margin:10px 0;color:var(--yellow)}
+.dock-lyrics .lyric-panel{margin:0;max-height:145px;overflow:auto}
+.dock-lyrics[hidden]{display:none}
+.player-dock.visible{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:650px){.space-visual{min-height:390px!important}.space-scene{width:min(360px,100%)}.dock-media{grid-template-columns:1fr}.dock-frame{min-height:160px}.dock-lyrics{max-height:210px}.suggestion{font-size:9px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.orbit-node,.space-sun,.suggestion,.orb{animation:none!important}}
 </style>
 </head>
 <body>
 <header class="wrap">
- <a class="brand" href="#"><span class="brand-mark">R</span><span>REFLEXIÓN<br>MUSICAL MX</span></a>
+ <a class="brand" href="#"><span class="brand-mark"><img src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt=""></span><span>REFLEXIÓN<br>MUSICAL MX</span></a>
  <nav><a href="#musica">Música</a><a href="#universo">El universo</a><a href="#proposito">Nuestra esencia</a></nav>
  <a class="nav-cta" href="#musica">Explorar música ↗</a>
 </header>
 <main>
 <section class="hero wrap">
  <div><div class="eyebrow">Música que deja algo</div><h1>Eres lo que<br><span class="accent">escuchas.</span></h1><p>Hay canciones que acompañan. Otras que despiertan preguntas. Explora sonidos e historias que invitan a mirar la vida desde otra perspectiva.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Universo abstracto de luz y color"><div class="orb"><div class="orb-core">¿Qué quieres<br>escuchar hoy?<small>REFLEXIÓN MUSICAL MX</small></div></div><div class="float-tag tag-one">✦ Música para pensar</div><div class="float-tag tag-two">Sonidos · Ideas · Emociones</div></div>
+ <div class="hero-art" aria-label="Universo abstracto de luz y color"><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo Reflexión Musical MX"><div class="orb-core">¿Qué quieres<br>escuchar hoy?<small>ELIGE TU FRECUENCIA</small></div><span class="suggestion suggestion-a">✦ Reflexionar</span><span class="suggestion suggestion-b">♡ Sentir</span><span class="suggestion suggestion-c">♫ Descubrir</span></div><div class="float-tag tag-one">✦ Música para pensar</div><div class="float-tag tag-two">Sonidos · Ideas · Emociones</div></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
- <div class="feature"><div class="feature-visual space-visual"><div class="space-scene" id="rmxSpace" aria-label="Mapa interactivo de lanzamientos"><div class="space-orbit orbit-outer" id="spaceAlbums"></div><div class="space-orbit orbit-inner" id="spaceSingles"></div><button class="space-sun" id="spaceSun" type="button" aria-label="Ir al catálogo">RMX<span>✳</span></button><div class="space-hint">Selecciona un mundo para explorar</div></div></div><div class="feature-copy"><span class="pill">Explora sin prisa</span><h3>Un universo.<br><span style="color:var(--yellow)">Muchas historias.</span></h3><p>Cada lanzamiento es un mundo por descubrir. Selecciona un planeta para abrir su música, conocer sus pistas y entrar a escuchar.</p><a class="listen" href="#musica">VER TODA LA DISCOGRAFÍA ↗</a></div></div>
+ <div class="feature"><div class="feature-visual space-visual"><div class="space-scene" id="rmxSpace" aria-label="Mapa interactivo de lanzamientos"><div class="space-orbit orbit-outer" id="spaceAlbums"></div><div class="space-orbit orbit-inner" id="spaceSingles"></div><button class="space-sun" id="spaceSun" type="button" aria-label="Ir al catálogo"><img src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo RMX"></button><div class="space-hint">Selecciona un mundo para explorar</div></div></div><div class="feature-copy"><span class="pill">Explora sin prisa</span><h3>Un universo.<br><span style="color:var(--yellow)">Muchas historias.</span></h3><p>Cada lanzamiento es un mundo por descubrir. Selecciona un planeta para abrir su música, conocer sus pistas y entrar a escuchar.</p><a class="listen" href="#musica">VER TODA LA DISCOGRAFÍA ↗</a></div></div>
 </section>
 <section class="section wrap" id="musica">
  <div class="section-head"><div><div class="kicker">Catálogo musical</div><h2>Encuentra tu próxima canción.</h2><p class="sub">Busca por título y explora los lanzamientos de Reflexión Musical MX.</p></div></div>
@@ -85,8 +132,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  <div class="values"><article class="value"><b><i>01 /</i> Reflexionar</b><p>Historias y canciones que ponen sobre la mesa situaciones de la vida cotidiana.</p></article><article class="value"><b><i>02 /</i> Sentir</b><p>Distintos géneros, emociones y formas de contar lo que a veces cuesta expresar.</p></article><article class="value"><b><i>03 /</i> Compartir</b><p>Un espacio para conectar ideas, experiencias y música con otras personas.</p></article></div>
 </section>
 </main>
-<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe></div>
-<div class="detail-backdrop" id="lyricsDetail" role="dialog" aria-modal="true" aria-label="Letra de la canción"><div class="detail"><div class="detail-body"><button class="detail-close" id="closeLyrics" type="button">Cerrar ✕</button><span class="pill">LETRA</span><h3 id="lyricsHeading">Letra de la canción</h3><div class="lyric-panel" id="lyricsContent"></div></div></div></div>
+<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><div class="dock-media"><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe><aside class="dock-lyrics" id="dockLyricsPanel" hidden><button class="detail-close" id="closeDockLyrics" type="button">Cerrar letra ✕</button><span class="pill">LETRA</span><h3 id="dockLyricsHeading"></h3><div class="lyric-panel" id="dockLyricsContent"></div></aside></div></div>
+
 <div class="detail-backdrop" id="releaseDetail" role="dialog" aria-modal="true" aria-label="Detalle del lanzamiento"><div class="detail"><div class="detail-top" id="detailTop"></div><div class="detail-body" id="detailBody"></div></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
 <script src="../datos.js"></script>
@@ -114,7 +161,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  }
  function openRelease(index){
   const x=items()[index];if(!x)return;
-  const platforms=Object.entries(x.links||{}).map(([key,url])=>'<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(({youtube:'YouTube Music',spotify:'Spotify',amazon:'Amazon Music',apple:'Apple Music',soundcloud:'SoundCloud',audiomack:'Audiomack'}[key]||key))+' ↗</a>').join('');
+  const platforms=Object.entries(x.links||{}).map(([key,url])=>'<a data-platform="'+safe(key)+'" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(({youtube:'YouTube Music',spotify:'Spotify',amazon:'Amazon Music',apple:'Apple Music',soundcloud:'SoundCloud',audiomack:'Audiomack'}[key]||key))+' ↗</a>').join('');
   detailTop.innerHTML='<img class="detail-cover" src="../'+safe(x.img||'')+'" alt="Portada de '+safe(x.title)+'"><div class="detail-meta"><button class="detail-close" id="closeDetail" aria-label="Cerrar">Cerrar ✕</button><span class="pill">'+(x.kind==='album'?'Álbum':'Sencillo / EP')+'</span><h3>'+safe(x.title)+'</h3><span class="sub">'+(x.tracks||[]).length+' pistas</span><div class="detail-actions">'+platforms+'</div></div>';
   detailBody.innerHTML='<h4>Lista de reproducción</h4><div class="track-list">'+(x.tracks||[]).map((t,i)=>'<div class="track-row"><div><span class="track-number">'+String(i+1).padStart(2,'0')+'</span><span class="track-name">'+safe(t.name)+'</span></div><div class="track-tools"><button data-track="'+i+'" data-release-index="'+index+'">▶ Escuchar</button><button data-lyrics="'+i+'" data-release-index="'+index+'">Letra</button><button data-share="'+i+'" data-release-index="'+index+'">Compartir</button></div></div>').join('')+'</div><div class="story-note"><strong>Reflexión de esta canción</strong><br>Estamos preparando este espacio editorial. Pronto podrás conocer historias y reflexiones relacionadas con cada lanzamiento.</div>';
   detail.classList.add('open');document.body.style.overflow='hidden';document.getElementById('closeDetail').focus();
@@ -127,10 +174,11 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   return '';
  }
  function showLyrics(track){
+  const panel=document.getElementById('dockLyricsPanel');
+  document.getElementById('dockLyricsHeading').textContent=track.name;
   const text=typeof letras!=='undefined'?letras[track.name]:null;
-  document.getElementById('lyricsHeading').textContent=track.name;
-  document.getElementById('lyricsContent').textContent=text||'La letra de esta canción todavía no está disponible.';
-  document.getElementById('lyricsDetail').classList.add('open');
+  document.getElementById('dockLyricsContent').textContent=text||'La letra de esta canción todavía no está disponible.';
+  panel.hidden=false;dock.classList.add('visible');
  }
  function shareTrack(track){
   const url=track.shareUrl||track.url||location.href;
@@ -141,6 +189,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  }
  function playTrack(releaseIndex,trackIndex){
   const release=items()[releaseIndex],track=release?.tracks?.[trackIndex];if(!track)return;
+  document.getElementById('dockLyricsPanel').hidden=true;
   currentTrack={...track,releaseTitle:release.title,releaseIndex,trackIndex};
   document.getElementById('dockTitle').textContent=track.name;
   document.getElementById('dockSubtitle').textContent=release.title+' · Reflexión Musical MX';
@@ -165,7 +214,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  document.getElementById('dockNext').addEventListener('click',()=>moveTrack(1));
  document.getElementById('dockLyrics').addEventListener('click',()=>{if(currentTrack)showLyrics(currentTrack)});
  document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
- document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;dock.classList.remove('visible');currentTrack=null;});
+ document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;document.getElementById('dockLyricsPanel').hidden=true;dock.classList.remove('visible');currentTrack=null;});
+ document.getElementById('closeDockLyrics').addEventListener('click',()=>document.getElementById('dockLyricsPanel').hidden=true);
  document.getElementById('closeLyrics').addEventListener('click',()=>document.getElementById('lyricsDetail').classList.remove('open'));
  document.getElementById('lyricsDetail').addEventListener('click',e=>{if(e.target.id==='lyricsDetail')e.currentTarget.classList.remove('open')});
 
@@ -175,7 +225,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   const ri=Number(b.dataset.releaseIndex),ti=Number(b.dataset.track??b.dataset.lyrics??b.dataset.share);
   const track=items()[ri]?.tracks?.[ti];if(!track)return;
   if(b.hasAttribute('data-track'))playTrack(ri,ti);
-  else if(b.hasAttribute('data-lyrics'))showLyrics(track);
+  else if(b.hasAttribute('data-lyrics')){currentTrack={...track,releaseTitle:items()[ri].title,releaseIndex:ri,trackIndex:ti};document.getElementById('dockTitle').textContent=track.name;document.getElementById('dockSubtitle').textContent=items()[ri].title+' · Letra';dock.classList.add('visible');showLyrics(track);}
   else shareTrack(track);
  });
  detail.addEventListener('click',e=>{if(e.target===detail||e.target.closest('#closeDetail'))closeRelease();});
@@ -187,20 +237,23 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
   const albumsNode=document.getElementById('spaceAlbums'),singlesNode=document.getElementById('spaceSingles');
   if(!albumsNode||!singlesNode)return;
   const all=items();
-  function addWorlds(node,kind,radius){
-   const list=all.map((x,index)=>({x,index})).filter(o=>o.x.kind===kind);
-   list.forEach((o,i)=>{
-    const angle=(Math.PI*2*i/Math.max(list.length,1))-(Math.PI/2);
+  function addWorlds(node,kind,radius,duration){
+   const list=all.filter(x=>x.kind===kind);
+   list.forEach((release,i)=>{
+    const holder=document.createElement('div');holder.className='orbit-node';
+    holder.style.setProperty('--radius',radius+'px');
+    holder.style.setProperty('--duration',duration+'s');
+    holder.style.setProperty('--start',(360*i/Math.max(list.length,1))+'deg');
     const button=document.createElement('button');button.type='button';button.className='space-planet';
-    button.style.setProperty('--x',(Math.cos(angle)*radius)+'px');
-    button.style.setProperty('--y',(Math.sin(angle)*radius)+'px');
-    button.setAttribute('aria-label','Explorar '+o.x.title);
-    const img=document.createElement('img');img.loading='lazy';img.src='../'+String(o.x.img||'');img.alt='';
-    const label=document.createElement('small');label.textContent=o.x.title||'Lanzamiento';
-    button.append(img,label);button.addEventListener('click',()=>openRelease(o.index));node.appendChild(button);
+    button.setAttribute('aria-label','Explorar '+release.title);
+    const img=document.createElement('img');img.loading='lazy';img.src='../'+String(release.img||'');img.alt='';
+    const label=document.createElement('small');label.textContent=release.title||'Lanzamiento';
+    button.append(img,label);button.addEventListener('click',()=>openRelease(all.indexOf(release)));
+    holder.appendChild(button);node.appendChild(holder);
    });
   }
-  addWorlds(albumsNode,'album',118);addWorlds(singlesNode,'single',68);
+  addWorlds(albumsNode,'album',165,110);
+  addWorlds(singlesNode,'single',91,68);
  }
  document.getElementById('spaceSun')?.addEventListener('click',()=>document.getElementById('musica').scrollIntoView({behavior:'smooth'}));
 
