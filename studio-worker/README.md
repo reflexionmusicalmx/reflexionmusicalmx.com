@@ -8,6 +8,8 @@ Este directorio contiene la primera base del backend. **No es todavía el backen
 - Comprueba issuer, audience, expiración, firma y allowlist de correo en el servidor.
 - Expone `GET /api/v1/session`.
 - Incluye operaciones iniciales de borradores con D1 y control optimista de versión.
+- Registra creación, actualización y conflictos de versión en `audit_log` mediante operaciones D1 agrupadas.
+- Rechaza peticiones JSON que no declaren `Content-Type: application/json` y no ofrece un atajo OPTIONS sin autenticación.
 - No conecta GitHub, no importa el catálogo real, no recibe portadas y no publica cambios.
 - El frontend `studio/index.html` aún no está conectado a esta API.
 
@@ -33,6 +35,8 @@ Aplicar `migrations/0001_initial.sql` a una base D1 nueva. El binding debe llama
 - `GET /api/v1/drafts` — últimos 100 borradores.
 - `POST /api/v1/drafts` — crea borrador; requiere Origin exacto.
 - `PUT /api/v1/drafts/:id` — actualiza con control de versión; requiere Origin exacto.
+
+Las operaciones de creación y actualización registran actor, acción, entidad, fecha y resultado en `audit_log`. Los logs no guardan el contenido de los borradores.
 - `GET /api/v1/catalog` — responde 501 hasta implementar una importación validada.
 
 Todas las rutas requieren JWT válido de Access y correo presente en `ALLOWED_EMAILS`. El perímetro de Access debe seguir habilitado para todo el tráfico.
