@@ -99,7 +99,11 @@ function isAllowedEmail(email, env) {
 function requireSameOrigin(request, env) {
   const expected = String(env.APP_ORIGIN || "").trim().replace(/\/$/, "");
   const origin = request.headers.get("Origin");
-  return Boolean(expected && origin && origin.replace(/\/$/, "") === expected);
+  if (!expected) return false;
+  // Browsers commonly omit Origin on same-origin GET/HEAD requests.
+  // Keep strict origin validation for every state-changing request.
+  if (!origin) return request.method === "GET" || request.method === "HEAD";
+  return origin.replace(/\/$/, "") === expected;
 }
 
 async function readJson(request, maxBytes = 60_000) {
