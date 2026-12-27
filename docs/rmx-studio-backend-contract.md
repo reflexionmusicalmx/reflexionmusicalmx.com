@@ -1,7 +1,7 @@
 # RMX Studio — contrato del backend privado (v0)
 
 ## Estado
-Especificación de implementación. No hay backend desplegado, OAuth configurado ni endpoints operativos. El repositorio actual es un sitio estático (HTML/JS y recursos); GitHub Pages no ejecuta un servidor privado. Por eso no se simula autenticación ni se colocan secretos en `studio/`.
+Especificación de implementación con una primera base de Worker ya preparada en `studio-worker/`. No hay backend desplegado, D1 conectado ni endpoints operativos en producción. La integración Google de Cloudflare Access y la política Allow inicial se configuraron en el panel; todavía falta asociar el Worker y verificar sus variables y binding. El repositorio público sigue siendo un sitio estático; no se colocan secretos en `studio/`.
 
 ## Plataforma seleccionada
 
@@ -94,18 +94,21 @@ No se define una ruta de publicación ni de merge automático.
 
 ## Despliegue previsto
 
-1. Crear o utilizar una cuenta Cloudflare bajo control del propietario.
-2. Crear una aplicación Access independiente y conectar Google como IdP; la política debe permitir únicamente la cuenta aprobada.
-3. Crear el Worker y protegerlo directamente con Access (incluidas las URLs de preview).
+1. Cuenta Cloudflare creada y Zero Trust inicializado.
+2. Google configurado como IdP y prueba de conexión correcta; política Allow `RMX Studio - Acceso autorizado` creada para la cuenta Gmail elegida.
+3. Preparar el Worker; falta crearlo/desplegarlo y protegerlo con Access para All traffic.
 4. Configurar validación JWT de Access en el Worker, además de allowlist de identidad; no confiar solo en la protección perimetral.
 5. Crear D1 y aplicar migraciones con permisos mínimos.
 6. Crear secretos del Worker para la GitHub App; no pegar claves en el chat ni guardarlas en Git.
 7. Conectar primero un entorno de prueba y verificar denegación para usuarios no autorizados.
 
 ## Información necesaria para pasar de especificación a backend
-La plataforma ya está seleccionada. Para activar el entorno real, el propietario debe crear/iniciar sesión en Cloudflare y completar el alta de Google como proveedor de identidad y la política Access. Los identificadores y secretos OAuth se introducen directamente en el panel de Cloudflare, nunca en el chat. Después se registra la GitHub App con permisos mínimos. No se debe pedir ni copiar ninguna contraseña, token o clave privada al chat.
+La plataforma ya está seleccionada. La cuenta Cloudflare, el proveedor Google y la política Allow inicial ya se configuraron manualmente. Para activar el entorno real faltan el hostname y AUD exactos de Access, D1, variables del Worker, origen de la interfaz, pruebas y posterior GitHub App de mínimo privilegio. Los identificadores y secretos OAuth se introducen directamente en Cloudflare, nunca en el chat. No se debe pedir ni copiar ninguna contraseña, token o clave privada al chat.
 
 ## Estado actual del repositorio
+- `studio-worker/src/index.js`: base de API privada con validación de JWT de Access, allowlist de correo y rutas iniciales de borradores; pendiente de configuración y pruebas en Cloudflare.
+- `studio-worker/migrations/0001_initial.sql`: esquema D1 inicial para borradores y auditoría.
+- `studio-worker/README.md`: configuración pendiente y puertas de seguridad antes de desplegar.
 - `studio/index.html`: prototipo visual sin autenticación ni persistencia.
 - `studio/README.md`: límites del prototipo.
 - `docs/rmx-studio-arquitectura-segura.md`: arquitectura general.
