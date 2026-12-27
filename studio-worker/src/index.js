@@ -485,6 +485,19 @@ async function handleReleaseLinks(request, env, claims, url) {
  return json({error:"method_not_allowed"},405);
 }
 
+
+async function handleBackup(request,env){
+ if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+ if(!requireSameOrigin(request,env))return json({error:"origin_not_allowed"},403);
+ const names=["releases","tracks","release_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
+ const backup={format:"rmx-studio-backup",version:1,created_at:new Date().toISOString(),tables:{}};
+ for(const name of names){
+  try{const result=await env.DB.prepare("SELECT * FROM "+name).all();backup.tables[name]=result.results||[]}
+  catch(e){if(name==="release_links")backup.tables[name]=[];else throw e}
+ }
+ return new Response(JSON.stringify(backup,null,2),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Content-Disposition":"attachment; filename=rmx-studio-backup.json","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -495,6 +508,10 @@ export default {
     if (!claims) return json({ error: "unauthorized" }, 401);
     if (!isAllowedEmail(claims.email, env)) return json({ error: "forbidden" }, 403);
 
+    if (url.pathname === "/api/v1/backup") {
+      try { return await handleBackup(request, env); }
+      catch { return json({ error: "backup_failed" }, 500); }
+    }
     if (request.method === "GET" && url.pathname === "/api/v1/session") {
       return json({ authenticated: true, user: { email: claims.email, name: claims.name || "" } });
     }
