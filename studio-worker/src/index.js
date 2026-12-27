@@ -185,6 +185,76 @@ async function handleDrafts(request, env, claims, url) {
   return json({ error: "not_found" }, 404);
 }
 
+
+const EDITORIAL_KINDS = new Set(["song_story", "reflection", "release", "news"]);
+const EDITORIAL_STATUSES = new Set(["draft", "review", "scheduled", "published", "archived"]);
+
+async function handleEditorial(request, env, claims, url) {
+  if (!env.DB) return json({ error: "storage_not_configured" }, 503);
+  const idMatch = url.pathname.match(/^\/api\/v1\/editorial\/([a-f0-9-]{36})$/i);
+  if (request.method === "GET" && url.pathname === "/api/v1/editorial") {
+    const kind = url.searchParams.get("kind");
+    if (kind && !EDITORIAL_KINDS.has(kind)) return json({ error: "invalid_kind" }, 400);
+    const result = kind
+      ? await env.DB.prepare("SELECT id, kind, title, related_song, status, publish_at, body, version, created_at, updated_at FROM editorial_items WHERE kind = ? ORDER BY COALESCE(publish_at, updated_at) DESC LIMIT 200").bind(kind).all()
+      : await env.DB.prepare("SELECT id, kind, title, related_song, status, publish_at, body, version, created_at, updated_at FROM editorial_items ORDER BY updated_at DESC LIMIT 200").all();
+    return json({ items: result.results || [] });
+  }
+  if (!requireSameOrigin(request, env)) return json({ error: "origin_not_allowed" }, 403);
+  if (request.method === "POST" && url.pathname === "/api/v1/editorial") {
+    const parsed = await readJson(request);
+    if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+    const v = parsed.value || {};
+    const kind = String(v.kind || "");
+    const title = typeof v.title === "string" ? v.title.trim() : "";
+    const body = typeof v.body === "string" ? v.body : "";
+    const status = String(v.status || "draft");
+    const relatedSong = typeof v.related_song === "string" ? v.related_song.trim().slice(0,180) : "";
+    const publishAt = typeof v.publish_at === "string" && v.publish_at ? v.publish_at : null;
+    if (!EDITORIAL_KINDS.has(kind) || !EDITORIAL_STATUSES.has(status) || !title || title.length > 180 || body.length > 50000) return json({ error: "invalid_editorial_item" }, 422);
+    if (publishAt && (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(publishAt) || Number.isNaN(Date.parse(publishAt)))) return json({ error: "invalid_publish_at" }, 422);
+    const id = crypto.randomUUID(), now = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO editorial_items (id, kind, title, related_song, status, publish_at, body, version, created_at, updated_at, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)").bind(id, kind, title, relatedSong, status, publishAt, body, now, now, claims.email, claims.email),
+      env.DB.prepare("INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, 'editorial.create', 'editorial', ?, ?, 'success')").bind(crypto.randomUUID(), claims.email, id, now)
+    ]);
+    return json({ id, kind, title, related_song: relatedSong, status, publish_at: publishAt, body, version: 1, created_at: now, updated_at: now }, 201);
+  }
+  if (request.method === "PUT" && idMatch) {
+    const parsed = await readJson(request);
+    if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+    const v = parsed.value || {};
+    const kind = String(v.kind || ""), title = typeof v.title === "string" ? v.title.trim() : "";
+    const body = typeof v.body === "string" ? v.body : "", status = String(v.status || "draft");
+    const relatedSong = typeof v.related_song === "string" ? v.related_song.trim().slice(0,180) : "";
+    const publishAt = typeof v.publish_at === "string" && v.publish_at ? v.publish_at : null;
+    const version = Number(v.version);
+    if (!EDITORIAL_KINDS.has(kind) || !EDITORIAL_STATUSES.has(status) || !title || title.length > 180 || body.length > 50000 || !Number.isInteger(version) || version < 1) return json({ error: "invalid_editorial_item" }, 422);
+    if (publishAt && (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(publishAt) || Number.isNaN(Date.parse(publishAt)))) return json({ error: "invalid_publish_at" }, 422);
+    const now = new Date().toISOString();
+    const results = await env.DB.batch([
+      env.DB.prepare("UPDATE editorial_items SET kind=?, title=?, related_song=?, status=?, publish_at=?, body=?, version=version+1, updated_at=?, updated_by=? WHERE id=? AND version=?").bind(kind,title,relatedSong,status,publishAt,body,now,claims.email,idMatch[1],version),
+      env.DB.prepare("INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) SELECT ?, ?, 'editorial.update', 'editorial', ?, ?, CASE WHEN EXISTS (SELECT 1 FROM editorial_items WHERE id=? AND version=?) THEN 'success' ELSE 'conflict' END").bind(crypto.randomUUID(),claims.email,idMatch[1],now,idMatch[1],version+1)
+    ]);
+    if (!results[0]?.meta?.changes) return json({ error: "version_conflict_or_not_found" }, 409);
+    return json({ id:idMatch[1], kind, title, related_song:relatedSong, status, publish_at:publishAt, body, version:version+1, updated_at:now });
+  }
+  if (request.method === "DELETE" && idMatch) {
+    const parsed = await readJson(request);
+    if (parsed.error) return json({ error: parsed.error }, 400);
+    const version = Number(parsed.value?.version);
+    if (!Number.isInteger(version) || version < 1) return json({ error: "invalid_version" }, 422);
+    const now = new Date().toISOString();
+    const results = await env.DB.batch([
+      env.DB.prepare("DELETE FROM editorial_items WHERE id=? AND version=?").bind(idMatch[1],version),
+      env.DB.prepare("INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, 'editorial.delete', 'editorial', ?, ?, 'success')").bind(crypto.randomUUID(),claims.email,idMatch[1],now)
+    ]);
+    if (!results[0]?.meta?.changes) return json({ error: "version_conflict_or_not_found" }, 409);
+    return json({ deleted: true });
+  }
+  return json({ error: "not_found" }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -197,6 +267,10 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/api/v1/session") {
       return json({ authenticated: true, user: { email: claims.email, name: claims.name || "" } });
+    }
+    if (url.pathname === "/api/v1/editorial" || /^\/api\/v1\/editorial\//.test(url.pathname)) {
+      try { return await handleEditorial(request, env, claims, url); }
+      catch { return json({ error: "internal_error" }, 500); }
     }
     if (url.pathname === "/api/v1/catalog") {
       return json({ error: "catalog_not_connected", message: "El catálogo real se conectará después de validar D1 y el flujo de borradores." }, 501);
