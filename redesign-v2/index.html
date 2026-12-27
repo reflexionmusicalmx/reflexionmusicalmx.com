@@ -77,9 +77,9 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  const detail=document.getElementById('releaseDetail'),detailTop=document.getElementById('detailTop'),detailBody=document.getElementById('detailBody');
  function render(){
   const q=search.value.trim().toLocaleLowerCase('es');
-  const list=items().filter(x=>(filter==='all'||x.kind===filter)&&String(x.title||'').toLocaleLowerCase('es').includes(q));
+  const all=items();const list=all.filter(x=>(filter==='all'||x.kind===filter)&&String(x.title||'').toLocaleLowerCase('es').includes(q));
   catalog.innerHTML=list.length?list.map(x=>{
-   const index=items().indexOf(x),image=String(x.img||'').replace(/"/g,'&quot;');
+   const index=all.indexOf(x),image=String(x.img||'').replace(/"/g,'&quot;');
    return '<article class="release"><button class="release-open" data-release="'+index+'" aria-label="Ver '+safe(x.title)+'"><div class="cover"><img loading="lazy" src="../'+image+'" alt="Portada de '+safe(x.title)+'"></div><h3>'+safe(x.title)+'</h3><small>'+(x.kind==='album'?'Álbum':'Sencillo / EP')+' · '+(Array.isArray(x.tracks)?x.tracks.length:0)+' pistas</small><span class="listen">VER LANZAMIENTO ↗</span></button></article>';
   }).join(''):'<div class="empty">No encontramos lanzamientos con esa búsqueda.</div>';
  }
