@@ -62,3 +62,17 @@ La discografía ahora cuenta con una API privada para registrar álbumes, sencil
 4. En RMX Studio → Discografía, registrar un lanzamiento de prueba y una pista; verificar que ambos permanezcan después de actualizar la página.
 
 La eliminación de un lanzamiento elimina también sus pistas asociadas. Esta fase no publica información en el sitio público y no importa automáticamente el inventario histórico: los títulos de álbumes y pistas deben cargarse desde una fuente verificada.
+
+
+## Editor de letras con historial (nueva fase)
+
+La fase de letras añade las tablas `lyrics` y `lyric_versions` mediante `studio-worker/migrations/0005_lyrics.sql`.
+
+Activación:
+1. Aplicar el SQL de `studio-worker/migrations/0005_lyrics.sql` en D1 `rmx-studio-db`.
+2. Actualizar y desplegar `studio-worker/src/index.js` desde la rama `universo-inmersivo-v1`.
+3. Activar la última versión del Worker en Deployments si queda como versión pendiente.
+4. Esperar el despliegue de Pages y abrir RMX Studio → Editor de letras.
+5. Crear una letra de prueba, editarla y comprobar que el historial muestra las versiones anteriores.
+
+Las letras se almacenan en privado. Cada guardado de una letra existente crea una versión histórica inmutable. Esta fase no importa letras de ejemplo ni altera el catálogo existente.
