@@ -957,7 +957,7 @@ header .brand{color:#ffd52f!important}
 .legacy-note{font-size:11px!important;color:var(--muted)!important}
 @media(max-width:700px){.community-grid{grid-template-columns:1fr}.community-card p{min-height:0}}
 
-</style>
+.energy-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.energy-actions article{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035)}.energy-actions strong{display:block;color:var(--yellow);font-size:14px}.energy-actions p{font-size:13px;line-height:1.55;color:var(--muted)}.energy-actions button{font:inherit;cursor:pointer}@media(max-width:650px){.energy-actions{grid-template-columns:1fr}.energy-actions article{padding:13px}}</style>
 </head>
 <body>
 <header class="wrap">
@@ -989,7 +989,7 @@ header .brand{color:#ffd52f!important}
  <div class="community-grid">
   <article class="community-card"><div class="community-icon">✦</div><h3>Conoce nuestra historia</h3><p>Por qué nació Reflexión Musical MX y qué buscamos transmitir con nuestras canciones.</p><button type="button" data-legacy-open="about">Conocer RMX ↗</button></article>
   <article class="community-card"><div class="community-icon">✉</div><h3>El buzón de reflexión</h3><p>Un espacio para compartir una idea, una experiencia o una pregunta que te dejó una canción.</p><button type="button" data-legacy-open="reflection">Compartir reflexión ↗</button></article>
-  <article class="community-card"><div class="community-icon">⚡</div><h3>Amplifica la señal</h3><p>Escucha, guarda y comparte el catálogo. Cada recomendación ayuda a sostener este proyecto independiente.</p><button type="button" data-legacy-open="support">Apoyar el proyecto ↗</button></article>
+  <article class="community-card"><div class="community-icon">⚡</div><h3>Amplifica la señal</h3><p>Escucha, guarda y comparte el catálogo. Cada recomendación ayuda a sostener este proyecto independiente.</p><button type="button" data-legacy-open="hologram">Abrir centro de energía ↗</button></article>
  </div>
 </section>
 </main>
@@ -1001,6 +1001,8 @@ header .brand{color:#ffd52f!important}
 <div class="legacy-modal" id="legacyReflection" role="dialog" aria-modal="true" aria-labelledby="legacyReflectionTitle"><div class="legacy-dialog"><button class="legacy-close" type="button" data-legacy-close aria-label="Cerrar">×</button><h3 id="legacyReflectionTitle">Buzón de reflexión</h3><p>El universo se detiene para escucharte. Comparte tu mensaje; evita incluir datos personales o información privada.</p><form action="https://script.google.com/macros/s/AKfycbw-iMGBj0r8nZbhZPfwniPA1KzOC_elObAC5kN14EFeUaK0Dx7ZzD2bCOJcYw_o3xWhHQ/exec" method="POST"><textarea name="mensaje" required maxlength="3000" placeholder="¿Qué reflexión quieres compartir?"></textarea><input type="text" name="miel_trampa" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px"><button class="legacy-submit" type="submit">Enviar reflexión</button></form><p class="legacy-note">El envío utiliza el formulario de participación que ya estaba configurado en el sitio original.</p></div></div>
 <div class="legacy-modal" id="legacySupport" role="dialog" aria-modal="true" aria-labelledby="legacySupportTitle"><div class="legacy-dialog"><button class="legacy-close" type="button" data-legacy-close aria-label="Cerrar">×</button><h3 id="legacySupportTitle">Amplifica la señal</h3><p>Este proyecto es independiente. Puedes ayudar de formas sencillas y sin costo:</p><ul><li>Guarda canciones y crea listas de reproducción.</li><li>Comparte el enlace de una canción que te haya dejado pensando.</li><li>Suscríbete, comenta y recomienda el proyecto.</li></ul><p><a class="primary" href="https://open.spotify.com/intl-es/artist/35BPnnmePmVfFPm1FiR75c" target="_blank" rel="noopener noreferrer">Escuchar en Spotify ↗</a></p></div></div>
 
+<div class="legacy-modal" id="legacyHologram" role="dialog" aria-modal="true" aria-labelledby="legacyHologramTitle"><div class="legacy-dialog"><button class="legacy-close" type="button" data-legacy-close aria-label="Cerrar">×</button><span class="pill">CENTRO DE ENERGÍA</span><h3 id="legacyHologramTitle">La señal crece contigo</h3><p>Reflexión Musical MX es un proyecto independiente. Puedes ayudar a que sus canciones y mensajes lleguen más lejos.</p><div class="energy-actions"><article><strong>⚡ Apoyar el proyecto</strong><p>Escucha, guarda canciones y comparte las que conecten contigo.</p><button class="primary" type="button" data-legacy-open="support">Ver cómo apoyar</button></article><article><strong>📡 Compartir la señal</strong><p>Recomienda una canción, comparte su enlace y menciona a Reflexión Musical MX.</p><button class="primary" type="button" data-energy-share>Compartir RMX</button></article><article><strong>🗝️ Bóveda de creadores</strong><p>El material de colaboración se entrega con autorización y para una canción específica.</p><button class="primary" type="button" data-legacy-open="vault">Consultar protocolo</button></article></div></div></div>
+<div class="legacy-modal" id="legacyVault" role="dialog" aria-modal="true" aria-labelledby="legacyVaultTitle"><div class="legacy-dialog"><button class="legacy-close" type="button" data-legacy-close aria-label="Cerrar">×</button><span class="pill">ACCESO PARA CREADORES</span><h3 id="legacyVaultTitle">Bóveda de datos</h3><p>El acceso se evalúa por canción y tipo de colaboración. El material disponible puede incluir:</p><ul><li>Pista oficial, instrumental, acapella y letra de la canción autorizada.</li><li>Logotipos oficiales para identificar correctamente el proyecto.</li><li>Material adicional para colaboradores verificados, cuando exista autorización.</li></ul><p><strong>Reglas de uso:</strong> mencionar a Reflexión Musical MX, respetar la integridad del material y no utilizarlo en discursos de odio ni monetizarlo sin autorización.</p><p>La solicitud y la verificación manual se habilitarán cuando el canal seguro de recepción esté validado. No envíes datos personales mediante enlaces no confirmados.</p><button class="primary" type="button" data-legacy-close>Entendido</button></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
 <script src="../datos.js"></script>
 <script src="../letras.js"></script>
@@ -1191,7 +1193,7 @@ header .brand{color:#ffd52f!important}
 
 
  // Experiencias de comunidad recuperadas de la versión original.
- const legacyModals={about:document.getElementById('legacyAbout'),reflection:document.getElementById('legacyReflection'),support:document.getElementById('legacySupport')};
+ const legacyModals={about:document.getElementById('legacyAbout'),reflection:document.getElementById('legacyReflection'),support:document.getElementById('legacySupport'),hologram:document.getElementById('legacyHologram'),vault:document.getElementById('legacyVault')};
  function closeLegacy(){Object.values(legacyModals).forEach(m=>m?.classList.remove('open'));document.body.style.overflow='';}
  document.addEventListener('click',e=>{
   const open=e.target.closest('[data-legacy-open]');
@@ -1199,6 +1201,15 @@ header .brand{color:#ffd52f!important}
   if(e.target.closest('[data-legacy-close]')||e.target.classList.contains('legacy-modal'))closeLegacy();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLegacy();});
+ document.addEventListener('click',e=>{
+  const share=e.target.closest('[data-energy-share]');
+  if(!share)return;
+  const data={title:'Reflexión Musical MX',text:'Conoce Reflexión Musical MX: música para escuchar y reflexionar.',url:location.origin+location.pathname};
+  if(navigator.share)navigator.share(data).catch(()=>{});
+  else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(data.url).then(()=>{share.textContent='Enlace copiado';}).catch(()=>{});
+  else window.prompt('Copia el enlace de RMX:',data.url);
+ });
+
 
  render();renderSpace();
 })();
