@@ -21,8 +21,8 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 
 ## Pendiente de integración y validación
 - Las historias/reflexiones por canción necesitan contenido editorial aprobado; por ahora se muestra un aviso de preparación.
-- El reproductor usa el iframe de YouTube sin la API de control avanzada. El navegador o YouTube pueden impedir autoplay y ciertas pistas/listas pueden requerir abrir la plataforma original.
-- No se ha realizado todavía una prueba visual completa en navegadores reales ni una revisión de accesibilidad con lector de pantalla.
+- El reproductor integrado usa YouTube IFrame Player API para reproducir, pausar, detectar el final de una pista y avanzar a la siguiente. El navegador o YouTube pueden impedir autoplay y ciertas pistas/listas pueden requerir abrir la plataforma original.
+- No se ha realizado todavía una prueba visual completa en navegadores reales ni una revisión de accesibilidad con lector de pantalla. La API de YouTube está integrada en el código, pero necesita validación en navegador con una pista real.
 - El prototipo no integra todavía todas las experiencias especiales del sitio original (buzón de reflexiones, holograma, bóveda, cometas y otros modales). Su recuperación requiere migración y pruebas por separado.
 - La página no está desplegada en Cloudflare Pages ni conectada al dominio público.
 
