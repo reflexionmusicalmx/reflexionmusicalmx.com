@@ -25,11 +25,11 @@
   <button data-view="platforms"><span class="ico">↗</span>Plataformas</button>
   <button data-view="drafts"><span class="ico">◷</span>Borradores</button>
  </nav>
- <div class="sidefoot"> <b style="color:#e9c77d">Modo demostración</b><br>Los cambios son temporales y se pierden al recargar. Aún no hay conexión ni acceso real.</div>
+ <div class="sidefoot"><b style="color:#8bd5aa">Conexión privada</b><br>Sesión protegida por Cloudflare Access. Los borradores se guardan en D1.</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">Centro de control editorial</div><h1 id="pageTitle">Resumen general</h1></div><div class="topright"><span class="demo">● PROTOTIPO · SIN CONEXIÓN</span><div class="avatar">R</div></div></header>
-<div class="notice"><b>Prototipo visual, no es todavía un panel privado.</b> No introduzcas información sensible. Esta versión no inicia sesión, no guarda datos en la nube y no modifica GitHub ni tu página pública.</div>
+<header class="top"><div><div class="eyebrow">Centro de control editorial</div><h1 id="pageTitle">Resumen general</h1></div><div class="topright"><span class="demo" id="connectionStatus">● CONECTANDO…</span><div class="avatar" id="userAvatar">R</div></div></header>
+<div class="notice"><b>Espacio administrativo privado.</b> Los borradores se guardan en Cloudflare D1. Las secciones de catálogo, portadas y plataformas siguen en modo de demostración; guardar un borrador no publica cambios.</div>
 <section class="view active" id="home">
  <div class="grid">
   <div class="stat"><span>Álbumes registrados</span><strong>12</strong><small>Catálogo auditado</small></div>
@@ -64,8 +64,17 @@
  <div class="panel"><p>Los enlaces se administrarán por lanzamiento. Esta vista muestra los servicios contemplados, no enlaces editables todavía.</p><div class="cards"><div class="release"><div class="cover">▶</div><div><h3>YouTube / YouTube Music</h3><p>Reproducción y enlaces</p></div></div><div class="release"><div class="cover">S</div><div><h3>Spotify</h3><p>Enlaces de lanzamiento</p></div></div><div class="release"><div class="cover">♫</div><div><h3>Apple Music</h3><p>Enlaces de lanzamiento</p></div></div><div class="release"><div class="cover">A</div><div><h3>Amazon Music</h3><p>Enlaces de lanzamiento</p></div></div><div class="release"><div class="cover">SC</div><div><h3>SoundCloud</h3><p>Conservar enlaces externos</p></div></div></div></div>
 </section>
 <section class="view" id="drafts">
- <div class="sectionhead"><h2>Borradores de demostración</h2></div>
- <div class="panel"><div class="empty">Aún no hay borradores en esta sesión.<br><small>Los cambios del prototipo no se sincronizan ni sobreviven al recargar.</small></div></div>
+ <div class="sectionhead"><h2>Borradores guardados</h2><div class="toolbar"><button class="btn primary" id="newDraft">＋ Nuevo borrador</button></div></div>
+ <div class="panel">
+  <div class="formgrid">
+   <div class="field full"><label for="draftTitle">Título</label><input id="draftTitle" maxlength="160" placeholder="Título del borrador"></div>
+   <div class="field full"><label for="draftBody">Contenido</label><textarea id="draftBody" maxlength="50000" placeholder="Escribe aquí tu borrador…"></textarea></div>
+  </div>
+  <div class="actions"><button class="btn" id="clearDraft">Limpiar</button><button class="btn primary" id="saveDraft">Guardar en D1</button></div>
+  <p class="muted" id="draftMessage" role="status"></p>
+ </div>
+ <div class="sectionhead"><h2>Contenido guardado</h2><button class="btn" id="refreshDrafts">Actualizar lista</button></div>
+ <div class="panel tablewrap"><table class="table"><thead><tr><th>Título</th><th>Actualizado</th><th>Versión</th><th></th></tr></thead><tbody id="draftRows"><tr><td colspan="4" class="empty">Cargando borradores…</td></tr></tbody></table></div>
 </section>
 </main>
 </div>
@@ -82,7 +91,63 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 $("search").addEventListener("input",renderRows);
 $("addRelease").addEventListener("click",()=>{const title=prompt("Título del lanzamiento de prueba:");if(!title||!title.trim())return;releases.push({title:title.trim(),type:"Borrador",tracks:0});renderRows();toast("Añadido solo a esta demostración.")});
 $("releaseRows").addEventListener("click",e=>{const edit=e.target.dataset.edit,remove=e.target.dataset.remove;if(edit!==undefined){const r=releases[+edit],v=prompt("Editar título de prueba:",r.title);if(v&&v.trim()){r.title=v.trim();renderRows();toast("Cambio temporal actualizado.")}}if(remove!==undefined&&confirm("¿Quitar este ejemplo de la vista?")){releases.splice(+remove,1);renderRows();toast("Ejemplo quitado de la sesión.")}});
-$("saveLyric").addEventListener("click",()=>toast("Borrador simulado. No se ha guardado en ningún servidor."));$("clearLyric").addEventListener("click",()=>$("lyricText").value="");
+
+// API privada: Pages Function reenvía /api/* al Worker mediante Service Binding.
+let currentDrafts=[];
+let editingDraft=null;
+async function api(path,options={}){
+ const response=await fetch("/api"+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const data=await response.json().catch(()=>({error:"invalid_response"}));
+ if(!response.ok)throw new Error(data.message||data.error||("HTTP "+response.status));
+ return data;
+}
+function setDraftMessage(message,isError=false){$("draftMessage").textContent=message;$("draftMessage").style.color=isError?"#ff9b9b":"#8bd5aa"}
+function resetDraftForm(){editingDraft=null;$("draftTitle").value="";$("draftBody").value="";$("saveDraft").textContent="Guardar en D1";setDraftMessage("")}
+async function loadDrafts(){
+ $("draftRows").innerHTML='<tr><td colspan="4" class="empty">Cargando…</td></tr>';
+ try{
+  const data=await api("/v1/drafts");currentDrafts=data.drafts||[];
+  $("draftRows").innerHTML=currentDrafts.map(d=>'<tr><td><b>'+escapeHtml(d.title)+'</b></td><td>'+escapeHtml(new Date(d.updated_at).toLocaleString("es-MX"))+'</td><td><span class="tag">v'+d.version+'</span></td><td><div class="rowactions"><button data-draft-edit="'+escapeHtml(d.id)+'">Editar</button></div></td></tr>').join("")||'<tr><td colspan="4" class="empty">Todavía no hay borradores guardados.</td></tr>';
+ }catch(error){$("draftRows").innerHTML='<tr><td colspan="4" class="empty">No se pudieron cargar los borradores: '+escapeHtml(error.message)+'</td></tr>'}
+}
+$("newDraft").addEventListener("click",()=>{resetDraftForm();$("draftTitle").focus()});
+$("clearDraft").addEventListener("click",resetDraftForm);
+$("refreshDrafts").addEventListener("click",loadDrafts);
+$("saveDraft").addEventListener("click",async()=>{
+ const title=$("draftTitle").value.trim(),body=$("draftBody").value;
+ if(!title){setDraftMessage("Escribe un título antes de guardar.",true);return}
+ $("saveDraft").disabled=true;
+ try{
+  if(editingDraft){
+   await api("/v1/drafts/"+editingDraft.id,{method:"PUT",body:JSON.stringify({title,body,version:editingDraft.version})});
+   setDraftMessage("Borrador actualizado correctamente en D1.");
+  }else{
+   await api("/v1/drafts",{method:"POST",body:JSON.stringify({title,body})});
+   setDraftMessage("Borrador guardado correctamente en D1.");
+  }
+  resetDraftForm();await loadDrafts();
+ }catch(error){setDraftMessage("No se pudo guardar: "+error.message,true)}
+ finally{$("saveDraft").disabled=false}
+});
+$("draftRows").addEventListener("click",e=>{
+ const id=e.target.dataset.draftEdit;if(!id)return;
+ const draft=currentDrafts.find(item=>item.id===id);if(!draft)return;
+ editingDraft=draft;$("draftTitle").value=draft.title;$("draftBody").value=draft.body;
+ $("saveDraft").textContent="Guardar cambios";setDraftMessage("Editando versión "+draft.version+".");
+ $("draftTitle").focus();
+});
+$("saveLyric").addEventListener("click",async()=>{
+ const title=$("lyricSong").value.trim(),body=$("lyricText").value;
+ if(!body.trim()){toast("Escribe la letra antes de guardar.");return}
+ try{await api("/v1/drafts",{method:"POST",body:JSON.stringify({title:"Letra · "+title,body})});toast("Letra guardada como borrador en D1.");await loadDrafts()}
+ catch(error){toast("No se pudo guardar: "+error.message)}
+});
+$("clearLyric").addEventListener("click",()=>$("lyricText").value="");
+(async()=>{
+ try{const session=await api("/v1/session");$("connectionStatus").textContent="● CONECTADO";$("userAvatar").textContent=(session.user.email||"R").charAt(0).toUpperCase();$("connectionStatus").title=session.user.email||"";await loadDrafts()}
+ catch(error){$("connectionStatus").textContent="● SIN CONEXIÓN";$("connectionStatus").title=error.message}
+})();
+
 $("coverFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){$("fileInfo").textContent="Archivo mayor a 5 MB; selección rechazada en la demostración.";e.target.value="";return}if(!["image/png","image/jpeg","image/webp"].includes(f.type)){$("fileInfo").textContent="Formato no permitido.";e.target.value="";return}$("fileInfo").textContent=f.name+" · "+(f.size/1024/1024).toFixed(2)+" MB · vista local temporal";const url=URL.createObjectURL(f);$("coverPreview").style.backgroundImage='url("'+url+'")';$("coverPreview").style.backgroundSize="cover";$("coverPreview").textContent=""});
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
 renderRows();
