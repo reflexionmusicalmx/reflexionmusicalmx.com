@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
  <div class="values"><article class="value"><b><i>01 /</i> Reflexionar</b><p>Historias y canciones que ponen sobre la mesa situaciones de la vida cotidiana.</p></article><article class="value"><b><i>02 /</i> Sentir</b><p>Distintos géneros, emociones y formas de contar lo que a veces cuesta expresar.</p></article><article class="value"><b><i>03 /</i> Compartir</b><p>Un espacio para conectar ideas, experiencias y música con otras personas.</p></article></div>
 </section>
 </main>
-<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe></div>
+<div class="player-dock" id="playerDock" aria-live="polite"><div class="dock-info"><div class="dock-title" id="dockTitle">Nada se está reproduciendo</div><div class="dock-sub" id="dockSubtitle">Selecciona una pista para escucharla</div></div><div class="dock-actions"><button id="dockPrev" type="button" aria-label="Pista anterior">⏮</button><button id="dockLyrics" type="button">Letra</button><button id="dockShare" type="button">Compartir</button><button id="dockNext" type="button" aria-label="Pista siguiente">⏭</button><button id="dockClose" type="button" aria-label="Cerrar reproductor">✕</button></div><iframe class="dock-frame" id="dockFrame" title="Reproductor de Reflexión Musical MX" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe></div>
 <div class="detail-backdrop" id="lyricsDetail" role="dialog" aria-modal="true" aria-label="Letra de la canción"><div class="detail"><div class="detail-body"><button class="detail-close" id="closeLyrics" type="button">Cerrar ✕</button><span class="pill">LETRA</span><h3 id="lyricsHeading">Letra de la canción</h3><div class="lyric-panel" id="lyricsContent"></div></div></div></div>
 <div class="detail-backdrop" id="releaseDetail" role="dialog" aria-modal="true" aria-label="Detalle del lanzamiento"><div class="detail"><div class="detail-top" id="detailTop"></div><div class="detail-body" id="detailBody"></div></div></div>
 <footer><div class="wrap foot"><span>© Reflexión Musical MX</span><span>Una canción puede entretener. Una idea puede acompañarte mucho más.</span></div></footer>
@@ -155,6 +155,14 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-s
    if(track.url)window.open(track.url,'_blank','noopener,noreferrer');
   }
  }
+ function moveTrack(delta){
+  if(!currentTrack)return;
+  const list=items()[currentTrack.releaseIndex]?.tracks||[];
+  const next=currentTrack.trackIndex+delta;
+  if(next>=0&&next<list.length)playTrack(currentTrack.releaseIndex,next);
+ }
+ document.getElementById('dockPrev').addEventListener('click',()=>moveTrack(-1));
+ document.getElementById('dockNext').addEventListener('click',()=>moveTrack(1));
  document.getElementById('dockLyrics').addEventListener('click',()=>{if(currentTrack)showLyrics(currentTrack)});
  document.getElementById('dockShare').addEventListener('click',()=>{if(currentTrack)shareTrack(currentTrack)});
  document.getElementById('dockClose').addEventListener('click',()=>{dockFrame.removeAttribute('src');dockFrame.hidden=true;dock.classList.remove('visible');currentTrack=null;});
