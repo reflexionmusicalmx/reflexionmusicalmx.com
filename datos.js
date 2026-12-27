@@ -29,7 +29,7 @@ const singles = [
         }
     },
     {
-        img: "images/Adultos TRASTORNADOS.webp",
+        img: "images/Adultos TRASTORNADOS - Sencillo.webp",
         title: "Adultos TRASTORNADOS (Sencillo)",
         tracks: [
             { name: "Adultos TRASTORNADOS", url: "https://music.youtube.com/playlist?list=OLAK5uy_k1huRyG7m9Zmd9ZUUgtTYbZpf2hqMDdNM" }
@@ -43,7 +43,7 @@ const singles = [
         }
     },
     {
-        img: "images/Codigo rojo.webp",
+        img: "images/Esto no empezó hoy.webp",
         title: "Esto no empezó hoy",
         tracks: [
             { name: "Esto no empezó hoy (Narrado)", url: "https://music.youtube.com/watch?v=PWf6RhJchKs" },
@@ -131,6 +131,36 @@ const singles = [
             apple: "https://music.apple.com/pe/album/antes-de-las-armas-single/1886860585",
             soundcloud: "https://soundcloud.com/reflexionmusicalmx-music/antes-de-las-armas"
         }
+    }
+    ,{
+        img: "images/Museo de la culpa.webp",
+        title: "Museo de la culpa",
+        tracks: [],
+        links: {}
+    },
+    {
+        img: "images/THE CHANGE IS IN YOU.webp",
+        title: "THE CHANGE IS IN YOU",
+        tracks: [],
+        links: {}
+    },
+    {
+        img: "images/LE CHANGEMENT EST EN TOI.webp",
+        title: "LE CHANGEMENT EST EN TOI",
+        tracks: [],
+        links: {}
+    },
+    {
+        img: "images/EL CAMBIO ESTA EN TI.webp",
+        title: "EL CAMBIO ESTA EN TI",
+        tracks: [],
+        links: {}
+    },
+    {
+        img: "images/A nadie le importa.webp",
+        title: "A nadie le importa",
+        tracks: [],
+        links: {}
     }
 ];
 
@@ -485,7 +515,7 @@ const albums = [
         }
     },
     {
-        img: "images/Adultos TRASTORNADOS.webp",
+        img: "images/Adultos TRASTORNADOS - Album.webp",
         title: "Adultos TRASTORNADOS",
         tracks: [
             { name: "Antes del Ruido", url: "https://music.youtube.com/watch?v=3hZx94hnCfg" },
@@ -522,5 +552,17 @@ const albums = [
             soundcloud: "https://soundcloud.com/reflexionmusicalmx-music/sets/adultos-trastornados",
             audiomack: "https://audiomack.com/reflexion-musical-mx/album/adultos-trastornados"
         }
+    }
+    ,{
+        img: "images/Lo Que No Entendí.webp",
+        title: "Lo Que No Entendí",
+        tracks: [],
+        links: {}
+    },
+    {
+        img: "images/Nuevo Comienzo.webp",
+        title: "Nuevo Comienzo",
+        tracks: [],
+        links: {}
     }
 ];
