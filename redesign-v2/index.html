@@ -791,6 +791,21 @@ header .brand{color:#ffd52f!important}
 @media(prefers-reduced-motion:reduce){
  #rmxSpace .orbit-node,#rmxSpace .planet-counter{animation:none!important}
 }
+
+/* Corrección de causa raíz: las fases orbitales se conservan frente a animation !important */
+#rmxSpace .orbit-node{animation-delay:var(--phase,0s)!important}
+#rmxSpace .orbit-node .planet-counter{animation-delay:var(--phase,0s)!important}
+#rmxSpace .space-orbit{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+#rmxSpace .space-orbit:before,#rmxSpace .space-orbit:after,
+#rmxSpace:before,#rmxSpace:after{content:none!important;display:none!important}
+.feature-visual.space-visual{min-height:680px!important;padding:20px 14px 42px!important;overflow:visible!important}
+#rmxSpace.space-scene{width:min(100%,540px)!important;max-width:540px!important;aspect-ratio:1!important;height:auto!important;margin:auto!important;overflow:visible!important}
+#rmxSpace .space-hint{left:0!important;right:0!important;bottom:8px!important;transform:none!important;width:100%!important;padding:8px 4px!important;white-space:normal!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.12em!important;text-align:center!important;text-shadow:0 2px 10px #000!important;z-index:20!important}
+@media(max-width:760px){
+ .feature-visual.space-visual{min-height:520px!important;padding:12px 8px 40px!important}
+ #rmxSpace.space-scene{width:min(100%,430px)!important;max-width:430px!important}
+ #rmxSpace .space-hint{bottom:5px!important;font-size:10px!important}
+}
 </style>
 </head>
 <body>
@@ -942,11 +957,11 @@ header .brand{color:#ffd52f!important}
     node.className='orbit-node';
     node.style.setProperty('--radius',radius+'px');
     node.style.setProperty('--duration',duration+'s');
-    node.style.animationDelay=(phase+phaseOffset)+'s';
+    node.style.setProperty('animation-delay',(phase+phaseOffset)+'s','important');
 
     const counter=document.createElement('div');
     counter.className='planet-counter';
-    counter.style.animationDelay=(-phase-phaseOffset)+'s';
+    counter.style.setProperty('animation-delay',(phase+phaseOffset)+'s','important');
 
     const planet=document.createElement('button');
     planet.type='button';
