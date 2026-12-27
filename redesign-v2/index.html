@@ -320,6 +320,13 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
  @keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(166px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(166px) rotate(-360deg)}}
 }
 @media(prefers-reduced-motion:reduce){.mini-system .mini-sun,.mini-system .mini-sun:before,.mini-system .mini-sun:after{animation:none!important}}
+
+/* Sol RMX basado en la referencia visual entregada: núcleo oscuro y halo dorado */
+.mini-system .mini-sun{background:#080800!important;border:0!important;overflow:hidden!important;border-radius:50%!important;box-shadow:0 0 20px #e8b80055,0 0 48px #d99b0055,0 0 90px #a8780038!important}
+.mini-system .mini-sun .hero-logo{width:100%!important;height:100%!important;inset:0!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;mix-blend-mode:normal!important;filter:none!important;transform:none!important}
+.mini-system .mini-sun:before{inset:0!important;background:radial-gradient(circle at 50% 50%,transparent 34%,#ffc40008 56%,#ffca0026 78%,transparent 100%)!important;mix-blend-mode:screen!important;filter:blur(3px)!important}
+.mini-system .mini-sun:after{inset:-28%!important;background:radial-gradient(circle,#e9b90038 0%,#c68e0024 42%,#a8780010 58%,transparent 72%)!important;filter:blur(22px)!important}
+@keyframes rmxSunPulsePro{0%,100%{transform:scale(.985);filter:saturate(1.03) brightness(.98);box-shadow:0 0 18px #e8b80044,0 0 45px #d99b0044,0 0 86px #a878002b}50%{transform:scale(1.025);filter:saturate(1.2) brightness(1.12);box-shadow:0 0 28px #ffd83d99,0 0 68px #d99b0080,0 0 125px #a8780050}}
 </style>
 </head>
 <body>
@@ -331,7 +338,7 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 <main>
 <section class="hero wrap">
  <div class="hero-message"><div class="eyebrow">MÚSICA PARA LA CONCIENCIA</div><h1>CANCIONES QUE<br><span class="accent">TE HACEN CUESTIONAR</span></h1><p>Varios géneros, un mismo propósito: mirar de frente la vida cotidiana y los problemas de nuestra sociedad. Lo que hagas después de escuchar es decisión tuya.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%203.webp" alt="Sol de Reflexión Musical MX"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
+ <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun orb"><img class="hero-logo" src="../images/rmx-sun-glow.webp" alt="Sol RMX con resplandor dorado"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
