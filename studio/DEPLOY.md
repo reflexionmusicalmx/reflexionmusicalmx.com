@@ -8,7 +8,7 @@ La interfaz de esta carpeta se publica como proyecto **Cloudflare Pages** separa
 2. Production branch: `universo-inmersivo-v1`.
 3. Root directory: `studio`.
 4. Build command: dejar vacío (sitio HTML estático).
-5. Build output directory: `/` (la raíz del proyecto).
+5. Build output directory: `.` (la raíz del proyecto).
 6. En Pages → Settings → Functions → Service bindings, crear:
    - Variable/binding: `RMX_API`
    - Environment: Production
