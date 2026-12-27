@@ -717,6 +717,81 @@ header .brand{color:#ffd52f!important}
  .feature-copy{padding:28px 24px!important}
  .feature-copy p{font-size:15px!important}
 }
+
+/* FIX REAL DEL UNIVERSO: contenedores orbitales posicionados, planetas visibles y sin elipses */
+.feature-visual.space-visual{
+ display:grid!important;place-items:center!important;
+ min-height:620px!important;padding:8px!important;overflow:visible!important;
+}
+#rmxSpace.space-scene{
+ position:relative!important;display:block!important;
+ width:min(100%,600px)!important;max-width:600px!important;
+ aspect-ratio:1/1!important;height:auto!important;margin:0 auto!important;
+ overflow:visible!important;isolation:isolate!important
+}
+#rmxSpace .space-orbit{
+ position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;
+ border:0!important;outline:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ pointer-events:none!important;overflow:visible!important
+}
+#rmxSpace .space-orbit:before,#rmxSpace .space-orbit:after{
+ content:none!important;display:none!important;border:0!important;
+ background:transparent!important;box-shadow:none!important
+}
+#rmxSpace .orbit-node{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:0!important;height:0!important;margin:0!important;padding:0!important;
+ transform-origin:0 0!important;
+ animation:rmxOrbitActual var(--duration,120s) linear infinite!important;
+ animation-delay:0s;
+ pointer-events:none!important;filter:none!important
+}
+#rmxSpace .planet-counter{
+ position:absolute!important;left:var(--radius)!important;top:0!important;
+ width:0!important;height:0!important;margin:0!important;padding:0!important;
+ transform-origin:0 0!important;
+ animation:rmxCounterActual var(--duration,120s) linear infinite!important;
+ animation-delay:0s;pointer-events:none!important
+}
+#rmxSpace .space-planet{
+ position:absolute!important;left:0!important;top:0!important;
+ display:block!important;flex:none!important;
+ width:clamp(58px,6.2vw,72px)!important;height:clamp(58px,6.2vw,72px)!important;
+ min-width:58px!important;min-height:58px!important;
+ margin:0!important;padding:0!important;
+ transform:translate(-50%,-50%)!important;
+ overflow:hidden!important;border-radius:50%!important;
+ border:1px solid #ffffffa8!important;background:#11111b!important;
+ box-shadow:inset -11px -12px 18px #0009,inset 5px 5px 10px #fff4,0 8px 22px #000b,0 0 13px #ffd83d35!important;
+ pointer-events:auto!important;cursor:pointer!important;animation:none!important;
+}
+#rmxSpace .space-planet img{
+ display:block!important;width:100%!important;height:100%!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+ object-fit:cover!important;object-position:center!important;transform:none!important;
+}
+#rmxSpace .space-planet:after{
+ content:""!important;position:absolute!important;inset:0!important;
+ border-radius:50%!important;pointer-events:none!important;
+ background:radial-gradient(ellipse at 28% 20%,#ffffff65,transparent 38%),linear-gradient(135deg,transparent 48%,#0009 100%)!important;
+ box-shadow:inset -10px -11px 17px #0008,inset 5px 5px 10px #fff3!important
+}
+#rmxSpace .space-planet:hover{filter:brightness(1.18)!important;outline:2px solid #ffd83d!important;outline-offset:3px!important}
+#spaceSun{z-index:5!important}
+#rmxSpace .space-hint{bottom:-3%!important;z-index:7!important}
+@keyframes rmxOrbitActual{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rmxCounterActual{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@media(max-width:760px){
+ .feature-visual.space-visual{min-height:440px!important;padding:6px!important;overflow:visible!important}
+ #rmxSpace.space-scene{width:min(100%,430px)!important}
+ #rmxSpace .space-planet{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important}
+ #rmxSpace .space-hint{font-size:10px!important;bottom:-4%!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #rmxSpace .orbit-node,#rmxSpace .planet-counter{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -851,30 +926,41 @@ header .brand{color:#ffd52f!important}
  search.addEventListener('input',render);
 
  function renderSpace(){
-  const albumsOrbit=document.getElementById('spaceAlbums'),singlesOrbit=document.getElementById('spaceSingles');
+  const albumsOrbit=document.getElementById('spaceAlbums');
+  const singlesOrbit=document.getElementById('spaceSingles');
   if(!albumsOrbit||!singlesOrbit)return;
   const all=items();
-  function addWorlds(orbit,kind,radius,duration){
+  const albumList=all.filter(item=>item.kind==='album');
+  const singleList=all.filter(item=>item.kind==='single');
+
+  function addWorlds(orbit,list,radius,duration,phaseOffset){
    orbit.replaceChildren();
-   const list=all.filter(item=>item.kind===kind);
+   orbit.style.setProperty('--radius',radius+'px');
+   orbit.style.setProperty('--duration',duration+'s');
    list.forEach((release,index)=>{
+    const phase=-(duration*index/Math.max(list.length,1));
     const node=document.createElement('div');
     node.className='orbit-node';
     node.style.setProperty('--radius',radius+'px');
     node.style.setProperty('--duration',duration+'s');
-    node.style.animationDelay=(-duration*index/Math.max(list.length,1))+'s';
+    node.style.animationDelay=(phase+phaseOffset)+'s';
+
     const counter=document.createElement('div');
     counter.className='planet-counter';
-    counter.style.animationDelay=(-duration*index/Math.max(list.length,1))+'s';
+    counter.style.animationDelay=(-phase-phaseOffset)+'s';
+
     const planet=document.createElement('button');
     planet.type='button';
     planet.className='space-planet';
     planet.setAttribute('aria-label','Explorar '+release.title);
     planet.title=release.title||'Lanzamiento';
+
     const image=document.createElement('img');
     image.loading='lazy';
+    image.decoding='async';
     image.src='../'+String(release.img||'');
     image.alt=release.title||'Portada';
+    image.onerror=()=>{planet.classList.add('planet-no-cover');planet.setAttribute('aria-label',(release.title||'Lanzamiento')+' (portada no disponible)')};
     planet.appendChild(image);
     planet.addEventListener('click',()=>openRelease(all.indexOf(release)));
     counter.appendChild(planet);
@@ -882,8 +968,8 @@ header .brand{color:#ffd52f!important}
     orbit.appendChild(node);
    });
   }
-  addWorlds(albumsOrbit,'album',238,150);
-  addWorlds(singlesOrbit,'single',142,92);
+  addWorlds(albumsOrbit,albumList,222,150,0);
+  addWorlds(singlesOrbit,singleList,150,105,-52.5);
  }
  document.getElementById('spaceSun')?.addEventListener('click',()=>document.getElementById('musica').scrollIntoView({behavior:'smooth'}));
  const choiceMessages={pensar:'MÚSICA PARA PENSAR · PLAYLIST EN PREPARACIÓN',sentir:'MÚSICA PARA SENTIR · PLAYLIST EN PREPARACIÓN',descubrir:'NUEVOS SONIDOS · SELECCIÓN EN PREPARACIÓN'};
