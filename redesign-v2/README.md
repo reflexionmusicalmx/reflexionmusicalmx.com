@@ -24,7 +24,7 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 - Las historias/reflexiones por canción necesitan contenido editorial aprobado; por ahora se muestra un aviso de preparación.
 - El reproductor integrado usa YouTube IFrame Player API para reproducir, pausar, detectar el final de una pista y avanzar a la siguiente. El navegador o YouTube pueden impedir autoplay y ciertas pistas/listas pueden requerir abrir la plataforma original.
 - No se ha realizado todavía una prueba visual completa en navegadores reales ni una revisión de accesibilidad con lector de pantalla. La API de YouTube está integrada en el código, pero necesita validación en navegador con una pista real.
-- El prototipo no integra todavía todas las experiencias especiales del sitio original (buzón de reflexiones, holograma, bóveda, cometas y otros modales). Su recuperación requiere migración y pruebas por separado.
+- Se recuperaron paneles de comunidad, buzón de reflexión, Centro de Energía y protocolo informativo de la Bóveda. Los efectos espaciales ligeros también están incluidos; no se han migrado todas las experiencias especiales del sitio original.
 - La página no está desplegada en Cloudflare Pages ni conectada al dominio público.
 
 - Centro de energía recuperado en una versión compacta y adaptable: apoyo, compartir RMX y protocolo informativo de la bóveda.
@@ -38,5 +38,7 @@ No fusionar con `main`, cambiar DNS ni publicar en producción sin autorización
 - Se añadieron paneles informativos para conocer el proyecto, consultar el espacio de reflexión y descubrir formas de apoyar/difundir RMX.
 - El Centro de Energía y el protocolo de la Bóveda también están disponibles como paneles compactos.
 - Los paneles se abren desde sus controles y pueden cerrarse con el botón correspondiente, el fondo o la tecla Escape.
-- **El buzón de reflexión y el envío de formularios no están implementados en esta versión.** Tampoco hay una conexión activa con Google Apps Script desde esta página.
-- La recuperación de formularios, el endpoint y sus controles antispam queda pendiente de una migración y validación independiente.
+- El buzón de reflexión sí está presente y conserva la URL de Google Apps Script que utiliza el formulario de la versión publicada en `main`.
+- La conexión no se ha probado en vivo desde este entorno: no podemos confirmar que el endpoint siga activo ni que reciba/almacene mensajes correctamente.
+- El formulario incluye un campo honeypot en el navegador, pero no se ha verificado la validación correspondiente en el servidor. No debe describirse como un canal seguro o antispam validado.
+- Antes de anunciar el buzón al público, probar el envío con un mensaje de prueba no sensible y confirmar su recepción en el destino configurado.
