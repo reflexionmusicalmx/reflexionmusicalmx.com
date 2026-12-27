@@ -29,7 +29,7 @@ const singles = [
         }
     },
     {
-        img: "images/Adultos TRASTORNADOS - Sencillo.webp",
+        img: "images/Adultos TRASTORNADOS.webp",
         title: "Adultos TRASTORNADOS (Sencillo)",
         tracks: [
             { name: "Adultos TRASTORNADOS", url: "https://music.youtube.com/playlist?list=OLAK5uy_k1huRyG7m9Zmd9ZUUgtTYbZpf2hqMDdNM" }
@@ -515,7 +515,7 @@ const albums = [
         }
     },
     {
-        img: "images/Adultos TRASTORNADOS - Album.webp",
+        img: "images/Adultos TRASTORNADOS.webp",
         title: "Adultos TRASTORNADOS",
         tracks: [
             { name: "Antes del Ruido", url: "https://music.youtube.com/watch?v=3hZx94hnCfg" },
