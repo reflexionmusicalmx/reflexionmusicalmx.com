@@ -532,6 +532,30 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
  .hero-art .mini-system .mini-sun{width:184px!important;height:184px!important;min-width:184px!important;min-height:184px!important}
  .hero-art .mini-system .mini-orbit-node button{left:145px!important;width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important}
 }
+
+/* Ajuste de identidad y fase orbital: logo transparente y etiquetas siempre horizontales */
+.hero-art .mini-system .mini-sun .hero-logo{
+ object-fit:contain!important;object-position:center!important;
+ background:transparent!important;mix-blend-mode:normal!important;
+ transform:scale(1.03)!important;clip-path:none!important;
+ filter:drop-shadow(0 0 5px #f6c52b30)!important
+}
+/* El centro orbital gira en una fase; el planeta compensa exactamente la fase opuesta. */
+.hero-art .mini-system .mini-node-one{animation-delay:0s!important}
+.hero-art .mini-system .mini-node-two{animation-delay:-11.333333s!important}
+.hero-art .mini-system .mini-node-three{animation-delay:-22.666667s!important}
+.hero-art .mini-system .mini-node-one button{animation-delay:0s!important}
+.hero-art .mini-system .mini-node-two button{animation-delay:11.333333s!important}
+.hero-art .mini-system .mini-node-three button{animation-delay:22.666667s!important}
+.hero-art .mini-system .mini-orbit-node button{
+ left:178px!important;top:0!important;
+ transform:translate(-50%,-50%) rotate(0deg)!important;
+ animation-name:rmxPlanetCounter!important;animation-duration:34s!important;
+ animation-timing-function:linear!important;animation-iteration-count:infinite!important
+}
+@media(max-width:760px){
+ .hero-art .mini-system .mini-orbit-node button{left:145px!important}
+}
 </style>
 </head>
 <body>
@@ -543,7 +567,7 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 <main>
 <section class="hero wrap">
  <div class="hero-message"><div class="eyebrow">MÚSICA PARA LA CONCIENCIA</div><h1>CANCIONES QUE<br><span class="accent">TE HACEN CUESTIONAR</span></h1><p>Varios géneros, un mismo propósito: mirar de frente la vida cotidiana y los problemas de nuestra sociedad. Lo que hagas después de escuchar es decisión tuya.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%202.webp" alt="Logotipo RMX integrado en el sol"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
+ <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logotipo RMX sin fondo integrado en el sol"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
