@@ -269,6 +269,28 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 .hero-art .orb{width:min(390px,76vw)!important;aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important;padding:0!important;background:#ffc000!important;box-shadow:inset 0 0 0 1px #ffdf68,inset -22px -24px 36px #8c520055,0 0 55px #ffc00044!important}
 .hero-art .hero-logo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important;mix-blend-mode:normal!important;filter:none!important;opacity:1!important}
 @media(max-width:760px){header .brand-mark{width:40px!important;height:40px!important;flex-basis:40px!important}.hero-art .orb{width:min(320px,76vw)!important}}
+
+/* Mini sistema solar de la portada: un sol y tres planetas en órbita */
+.hero-art{min-height:560px!important;gap:8px!important;padding:16px 8px 4px!important}
+.hero-question{position:relative;z-index:3;margin:0 0 0!important}
+.mini-system{position:relative;width:min(460px,94vw);height:440px;flex:none;display:grid;place-items:center;isolation:isolate}
+.mini-system:before{content:"";position:absolute;inset:32px;border:1px solid #ffd94d55;border-radius:50%;box-shadow:0 0 24px #ffc92812,inset 0 0 24px #ffc9280a;pointer-events:none}
+.mini-system:after{content:"";position:absolute;inset:58px;border:1px dashed #ffd94d26;border-radius:50%;pointer-events:none}
+.mini-system .mini-sun{position:relative;z-index:2;width:min(300px,64vw)!important;height:min(300px,64vw)!important;max-width:300px;max-height:300px;border-radius:50%;overflow:hidden;background:#ffc000;box-shadow:inset 0 0 0 1px #ffe17a,inset -24px -25px 38px #8c520055,0 0 58px #ffc00045!important}
+.mini-system .mini-sun .hero-logo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important}
+.mini-orbit-node{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;animation:rmxMiniOrbit 30s linear infinite;will-change:transform}
+.mini-orbit-node button{position:absolute;left:0;top:0;width:88px;height:88px;transform:translate(-50%,-50%) translateX(190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;border:1px solid #fff9;border-radius:50%;font-size:17px;font-weight:900;line-height:1.05;box-shadow:inset -9px -10px 15px #0005,inset 5px 5px 10px #fff5,0 9px 22px #0008;animation:rmxMiniKeepUpright 30s linear infinite;animation-delay:inherit;cursor:pointer}
+.mini-orbit-node button span{max-width:70px;font-size:9px;line-height:1.12;text-align:center;font-weight:850}
+.mini-node-one{animation-delay:0s}.mini-node-two{animation-delay:-10s}.mini-node-three{animation-delay:-20s}
+.mini-node-one button{background:radial-gradient(circle at 30% 24%,#ffe88c,#e6a900 78%);border-color:#fff0ae;color:#251900;animation-delay:0s}
+.mini-node-two button{background:radial-gradient(circle at 30% 24%,#ff9cac,#c52c60 78%);border-color:#ffc0cf;color:#fff;animation-delay:-10s}
+.mini-node-three button{background:radial-gradient(circle at 30% 24%,#9ab8ff,#2854c4 78%);border-color:#b5caff;color:#fff;animation-delay:-20s}
+.mini-orbit-node button:hover{filter:brightness(1.15);box-shadow:0 0 0 3px #fff7,0 12px 28px #000a}
+@keyframes rmxMiniOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(190px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(190px) rotate(-360deg)}}
+.hero-choice-note{margin:-4px 0 0!important;position:relative;z-index:3}
+@media(max-width:760px){.hero-art{min-height:0!important;padding:24px 0 10px!important}.mini-system{width:min(390px,96vw);height:370px}.mini-system .mini-sun{width:min(230px,58vw)!important;height:min(230px,58vw)!important}.mini-system:before{inset:22px}.mini-system:after{inset:42px}.mini-orbit-node button{width:72px;height:72px;transform:translate(-50%,-50%) translateX(150px);font-size:15px}.mini-orbit-node button span{font-size:8px;max-width:60px}@keyframes rmxMiniKeepUpright{from{transform:translate(-50%,-50%) translateX(150px) rotate(0deg)}to{transform:translate(-50%,-50%) translateX(150px) rotate(-360deg)}}}
+@media(prefers-reduced-motion:reduce){.mini-orbit-node,.mini-orbit-node button{animation:none!important}}
 </style>
 </head>
 <body>
@@ -280,7 +302,7 @@ header .brand-mark img{display:block!important;width:100%!important;height:100%!
 <main>
 <section class="hero wrap">
  <div class="hero-message"><div class="eyebrow">MÚSICA PARA LA CONCIENCIA</div><h1>CANCIONES QUE<br><span class="accent">TE HACEN CUESTIONAR</span></h1><p>Varios géneros, un mismo propósito: mirar de frente la vida cotidiana y los problemas de nuestra sociedad. Lo que hagas después de escuchar es decisión tuya.</p><div class="hero-actions"><a class="primary" href="#musica">Descubre música <span aria-hidden="true">↗</span></a><a class="secondary" href="#proposito">Conoce el proyecto</a></div></div>
- <div class="hero-art" aria-label="Elige qué quieres escuchar"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%203.webp" alt="Logotipo de Reflexión Musical MX"></div><div class="hero-choices" aria-label="Selecciones musicales"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦ Música para pensar</button><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡ Música para sentir</button><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫ Nuevos sonidos</button></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
+ <div class="hero-art" aria-label="Mini sistema solar musical"><div class="hero-question">¿Qué quieres escuchar hoy?</div><div class="mini-system"><div class="mini-sun orb"><img class="hero-logo" src="../images/REFLEXI%C3%93N%20MUSICAL%20MX%203.webp" alt="Sol de Reflexión Musical MX"></div><div class="mini-orbit-node mini-node-one"><button type="button" class="suggestion suggestion-a" data-choice="pensar">✦<span>Música para pensar</span></button></div><div class="mini-orbit-node mini-node-two"><button type="button" class="suggestion suggestion-b" data-choice="sentir">♡<span>Música para sentir</span></button></div><div class="mini-orbit-node mini-node-three"><button type="button" class="suggestion suggestion-c" data-choice="descubrir">♫<span>Nuevos sonidos</span></button></div></div><p class="hero-choice-note" id="choiceNote" aria-live="polite">ELIGE TU FRECUENCIA</p></div>
 </section>
 <section class="section wrap" id="universo">
  <div class="section-head"><div><div class="kicker">Una nueva experiencia</div><h2>Entra en nuestro universo.</h2><p class="sub">Cada lanzamiento abre una puerta a una emoción, una historia o una pregunta.</p></div></div>
