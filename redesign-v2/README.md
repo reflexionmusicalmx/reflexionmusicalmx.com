@@ -10,6 +10,9 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 - Identidad visual oscura con acentos amarillo, azul, fucsia y naranja.
 - Diseño adaptable a escritorio y móvil.
 - Catálogo conectado al archivo existente `datos.js`, con búsqueda y filtros de álbumes y sencillos/EP.
+- Ficha de cada lanzamiento con portada, lista de pistas y enlaces de plataformas.
+- Reproducción integrada de pistas que incluyen un ID de vídeo de YouTube; enlaces externos para pistas que usan listas o plataformas distintas.
+- Visualización de las letras existentes en `letras.js` cuando el título coincide exactamente con la pista.
 - Enlaces de escucha derivados de los enlaces ya registrados en el catálogo.
 
 ## Límites de esta fase
