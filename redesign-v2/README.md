@@ -10,11 +10,12 @@ Abre `index.html` mediante un servidor estático desde la raíz del repositorio 
 - Diseño adaptable a escritorio y móvil.
 - Catálogo conectado a `datos.js`, con filtros por álbumes y sencillos/EP.
 - Búsqueda por título del lanzamiento y nombre de pista.
-- Universo orbital con planetas generados a partir de los álbumes y sencillos existentes; cada planeta abre su ficha.
+- Universo solar 3D con el logotipo oficial como sol central y álbumes/sencillos esféricos orbitando; cada mundo abre su ficha.
+- Portadas del catálogo y fichas con tratamiento esférico tridimensional; botones de plataformas con colores identificables, incluido Audiomack cuando el lanzamiento tenga ese enlace.
 - Ficha de lanzamiento con portada, lista de pistas y enlaces de plataformas.
-- Reproductor persistente inferior: permanece visible al cerrar la ficha, incluye controles de pista anterior/siguiente, letra y compartir.
+- Reproductor persistente inferior con controles de pista anterior/siguiente y compartir; las letras se muestran en un panel lateral junto al reproductor, sin quedar detrás de la ficha.
 - Reproducción integrada de pistas que contienen un ID de vídeo de YouTube; listas de YouTube Music y enlaces de otras plataformas se abren externamente cuando no se puede extraer un ID de vídeo.
-- Letras conectadas a `letras.js`; si una pista no tiene letra registrada, se informa sin inventarla.
+- Letras conectadas a `letras.js`; si una pista no tiene letra registrada, se informa sin inventarla. El panel lateral se puede cerrar sin cerrar el reproductor.
 - Compartir mediante el menú nativo del dispositivo o copiar el enlace cuando el navegador lo permite.
 - Espacio editorial reservado para reflexiones por canción, sin publicar textos inventados.
 
