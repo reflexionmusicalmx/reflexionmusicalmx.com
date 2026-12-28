@@ -99,7 +99,10 @@ function isAllowedEmail(email, env) {
 function requireSameOrigin(request, env) {
   // APP_ORIGINS supports a comma-separated allowlist for isolated Pages previews.
   // APP_ORIGIN remains supported for existing production deployments.
-  const configured = String(env.APP_ORIGINS || env.APP_ORIGIN || "");
+  // Keep the production origin and add any explicitly approved preview origins.
+  const configured = [env.APP_ORIGIN, env.APP_ORIGINS]
+    .filter(Boolean)
+    .join(",");
   const allowedOrigins = configured
     .split(",")
     .map((value) => value.trim().replace(/\/$/, ""))
