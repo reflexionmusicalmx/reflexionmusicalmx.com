@@ -74,3 +74,7 @@ No usar registros reales para pruebas destructivas. No eliminar datos existentes
 - Los cambios en `public-redesign-v1` no implican que Pages o el Worker los hayan desplegado.
 - No cambiar la rama de producción, no modificar `main`, no alterar DNS y no publicar datos al sitio público.
 - Cualquier paso que cambie producción requiere revisión y autorización explícita.
+
+
+### Relaciones de catálogo y letras
+El Worker valida que una letra no se vincule a una pista de otro lanzamiento. La eliminación de pistas, lanzamientos y recursos de portada incluye pasos explícitos para limpiar las referencias relacionadas. Estas operaciones se han revisado estáticamente en la rama de trabajo; todavía requieren prueba real con datos de prueba en D1/R2 antes de desplegar.
