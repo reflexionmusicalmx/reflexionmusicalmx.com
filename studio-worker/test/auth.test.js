@@ -49,3 +49,87 @@ test("rejects malformed Access JWTs without reaching application routes", async 
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { error: "unauthorized" });
 });
+
+test("enforces allowlist, same-origin writes, and draft input validation with a valid Access JWT", async () => {
+  const encoder = new TextEncoder();
+  const toBase64Url = (value) => Buffer.from(value).toString("base64url");
+  const keyPair = await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const kid = "rmx-test-" + crypto.randomUUID();
+  const publicJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    assert.match(String(input), /\/cdn-cgi\/access\/certs$/);
+    return new Response(JSON.stringify({ keys: [{ ...publicJwk, kid, alg: "RS256", use: "sig" }] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  const makeToken = async (email) => {
+    const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid }));
+    const now = Math.floor(Date.now() / 1000);
+    const claims = toBase64Url(JSON.stringify({
+      iss: "https://example.cloudflareaccess.com",
+      aud: ["test-audience"],
+      exp: now + 300,
+      iat: now,
+      email,
+      email_verified: true,
+    }));
+    const signingInput = header + "." + claims;
+    const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", keyPair.privateKey, encoder.encode(signingInput));
+    return signingInput + "." + toBase64Url(signature);
+  };
+
+  try {
+    const deniedToken = await makeToken("intruder@example.com");
+    const denied = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
+      headers: { "Cf-Access-Jwt-Assertion": deniedToken },
+    }), env);
+    assert.equal(denied.status, 403);
+    assert.deepEqual(await denied.json(), { error: "forbidden" });
+
+    const allowedToken = await makeToken("admin@example.com");
+    const wrongOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://attacker.example",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "Prueba", body: "Contenido" }),
+    }), env);
+    assert.equal(wrongOrigin.status, 403);
+    assert.deepEqual(await wrongOrigin.json(), { error: "origin_not_allowed" });
+
+    const invalidDraft = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "   ", body: "Contenido" }),
+    }), env);
+    assert.equal(invalidDraft.status, 422);
+    assert.deepEqual(await invalidDraft.json(), { error: "invalid_draft" });
+
+    const unsupportedType = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "text/plain",
+      },
+      body: "no es JSON",
+    }), env);
+    assert.equal(unsupportedType.status, 415);
+    assert.deepEqual(await unsupportedType.json(), { error: "unsupported_media_type" });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
