@@ -20,7 +20,7 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `ACCESS_TEAM_DOMAIN`: hostname del equipo Cloudflare Access, sin protocolo.
 - `ACCESS_AUD`: AUD Tag de la aplicación Access.
 - `ALLOWED_EMAILS`: correos autorizados separados por comas.
-- `APP_ORIGIN`: origen HTTPS exacto de la interfaz Pages, sin barra final.
+- `APP_ORIGIN`: origen HTTPS exacto de la interfaz de producción, sin barra final.\n- `APP_ORIGINS` (opcional): orígenes HTTPS adicionales autorizados, separados por comas y sin barra final; usarlo para Preview sin sustituir `APP_ORIGIN`.
 - `DB`: binding D1 de la base privada.
 - `ASSETS`: binding al bucket R2 privado.
 
@@ -36,7 +36,7 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `/api/v1/catalog/:id/links`: administrar enlaces de plataformas por lanzamiento.
 - `GET /api/v1/backup`: exportar tablas de metadatos de D1 en JSON.
 
-Todas las rutas requieren JWT válido de Access y correo permitido. Las escrituras requieren el origen exacto configurado en `APP_ORIGIN`.
+Todas las rutas requieren JWT válido de Access y correo permitido. Las escrituras requieren un origen exacto incluido en `APP_ORIGIN` o `APP_ORIGINS`. Nunca usar comodines. Cada hostname adicional también debe estar protegido por Cloudflare Access.
 
 ## Migraciones D1
 
