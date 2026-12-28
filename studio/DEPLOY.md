@@ -50,7 +50,7 @@ El orden es importante por las relaciones entre lanzamientos, pistas, letras y r
 - Enlaces de plataformas por lanzamiento.
 - Exportación JSON de metadatos D1.
 
-El respaldo JSON **no incluye los archivos binarios de R2**. Estos requieren una copia independiente del bucket.
+El respaldo JSON **no incluye los archivos binarios de R2 ni admite restauración automática**. Incluye un manifiesto que declara las tablas exportadas y estas limitaciones. Si falta una tabla esperada, la exportación falla completa en lugar de ocultar la ausencia y generar un archivo parcial. Los objetos R2 requieren una copia independiente del bucket.
 
 ## Secuencia de pruebas recomendada
 
