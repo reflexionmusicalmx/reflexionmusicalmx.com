@@ -429,24 +429,44 @@ async function handleLyrics(request, env, claims, url) {
   const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
   const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",body=typeof v.body==="string"?v.body:"",status=String(v.status||"draft"),notes=typeof v.notes==="string"?v.notes.slice(0,5000):"",releaseId=typeof v.release_id==="string"&&v.release_id?v.release_id:null,trackId=typeof v.track_id==="string"&&v.track_id?v.track_id:null;
   if(!title||title.length>180||body.length>50000||!LYRIC_STATUSES.has(status))return json({error:"invalid_lyric"},422);
+  let resolvedReleaseId=releaseId;
+  if(trackId){
+   const track=await env.DB.prepare("SELECT release_id FROM tracks WHERE id=?").bind(trackId).first();
+   if(!track)return json({error:"track_not_found"},422);
+   if(releaseId&&releaseId!==track.release_id)return json({error:"lyric_track_release_mismatch"},422);
+   resolvedReleaseId=track.release_id;
+  }else if(releaseId){
+   const release=await env.DB.prepare("SELECT id FROM releases WHERE id=?").bind(releaseId).first();
+   if(!release)return json({error:"release_not_found"},422);
+  }
   const id=crypto.randomUUID(),now=new Date().toISOString();
   await env.DB.batch([
-   env.DB.prepare("INSERT INTO lyrics (id,title,release_id,track_id,status,body,notes,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,releaseId,trackId,status,body,notes,now,now,claims.email,claims.email),
+   env.DB.prepare("INSERT INTO lyrics (id,title,release_id,track_id,status,body,notes,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,resolvedReleaseId,trackId,status,body,notes,now,now,claims.email,claims.email),
    env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) VALUES (?,?,1,?,?,?,?,?,?)").bind(crypto.randomUUID(),id,title,status,body,notes,now,claims.email)
   ]);
-  return json({id,title,release_id:releaseId,track_id:trackId,status,body,notes,version:1,created_at:now,updated_at:now},201);
+  return json({id,title,release_id:resolvedReleaseId,track_id:trackId,status,body,notes,version:1,created_at:now,updated_at:now},201);
  }
  if(request.method==="PUT"&&idMatch){
   const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
   const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",body=typeof v.body==="string"?v.body:"",status=String(v.status||"draft"),notes=typeof v.notes==="string"?v.notes.slice(0,5000):"",releaseId=typeof v.release_id==="string"&&v.release_id?v.release_id:null,trackId=typeof v.track_id==="string"&&v.track_id?v.track_id:null,version=Number(v.version);
   if(!title||title.length>180||body.length>50000||!LYRIC_STATUSES.has(status)||!Number.isInteger(version)||version<1)return json({error:"invalid_lyric"},422);
+  let resolvedReleaseId=releaseId;
+  if(trackId){
+   const track=await env.DB.prepare("SELECT release_id FROM tracks WHERE id=?").bind(trackId).first();
+   if(!track)return json({error:"track_not_found"},422);
+   if(releaseId&&releaseId!==track.release_id)return json({error:"lyric_track_release_mismatch"},422);
+   resolvedReleaseId=track.release_id;
+  }else if(releaseId){
+   const release=await env.DB.prepare("SELECT id FROM releases WHERE id=?").bind(releaseId).first();
+   if(!release)return json({error:"release_not_found"},422);
+  }
   const now=new Date().toISOString(),next=version+1;
   const result=await env.DB.batch([
-   env.DB.prepare("UPDATE lyrics SET title=?,release_id=?,track_id=?,status=?,body=?,notes=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,releaseId,trackId,status,body,notes,now,claims.email,idMatch[1],version),
+   env.DB.prepare("UPDATE lyrics SET title=?,release_id=?,track_id=?,status=?,body=?,notes=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,resolvedReleaseId,trackId,status,body,notes,now,claims.email,idMatch[1],version),
    env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) SELECT ?,id,?, ?,?,?,?, ?,? FROM lyrics WHERE id=? AND version=?").bind(crypto.randomUUID(),next,title,status,body,notes,now,claims.email,idMatch[1],next)
   ]);
   if(!result[0]?.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
-  return json({id:idMatch[1],title,release_id:releaseId,track_id:trackId,status,body,notes,version:next,updated_at:now});
+  return json({id:idMatch[1],title,release_id:resolvedReleaseId,track_id:trackId,status,body,notes,version:next,updated_at:now});
  }
  return json({error:"not_found"},404);
 }
