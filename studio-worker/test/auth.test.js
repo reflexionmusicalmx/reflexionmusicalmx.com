@@ -122,6 +122,20 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     assert.equal(wrongOrigin.status, 403);
     assert.deepEqual(await wrongOrigin.json(), { error: "origin_not_allowed" });
 
+    // A preview origin may be explicitly added without weakening the existing origin check.
+    const previewEnv = { ...envWithDb, APP_ORIGINS: "https://studio.example.com,https://8cd9f8ec.rmx-studio-pages.pages.dev" };
+    const previewOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://8cd9f8ec.rmx-studio-pages.pages.dev",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "   ", body: "Contenido" }),
+    }), previewEnv);
+    assert.equal(previewOrigin.status, 422);
+    assert.deepEqual(await previewOrigin.json(), { error: "invalid_draft" });
+
     const invalidDraft = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
       method: "POST",
       headers: {
