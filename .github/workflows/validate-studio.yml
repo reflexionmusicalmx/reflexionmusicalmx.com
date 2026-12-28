@@ -35,22 +35,22 @@ jobs:
           const path = require("node:path");
           const { spawnSync } = require("node:child_process");
           const html = fs.readFileSync("studio/index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter((match) => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter((match) => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
           if (!scripts.length) {
             console.error("No inline scripts found in studio/index.html");
             process.exit(1);
           }
           let failed = false;
           scripts.forEach((match, index) => {
-            const file = path.join(os.tmpdir(), `rmx-studio-inline-${index}.js`);
+            const file = path.join(os.tmpdir(), "rmx-studio-inline-" + index + ".js");
             fs.writeFileSync(file, match[2]);
             const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
             if (result.status !== 0) {
               failed = true;
-              console.error(`Syntax error in inline script ${index + 1}:\\n${result.stderr || result.stdout}`);
+              console.error("Syntax error in inline script " + (index + 1) + ":\n" + (result.stderr || result.stdout));
             } else {
-              console.log(`Inline script ${index + 1}: syntax OK`);
+              console.log("Inline script " + (index + 1) + ": syntax OK");
             }
           });
           if (failed) process.exit(1);
