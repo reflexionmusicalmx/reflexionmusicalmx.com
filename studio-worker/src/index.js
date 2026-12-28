@@ -97,13 +97,19 @@ function isAllowedEmail(email, env) {
 }
 
 function requireSameOrigin(request, env) {
-  const expected = String(env.APP_ORIGIN || "").trim().replace(/\/$/, "");
+  // APP_ORIGINS supports a comma-separated allowlist for isolated Pages previews.
+  // APP_ORIGIN remains supported for existing production deployments.
+  const configured = String(env.APP_ORIGINS || env.APP_ORIGIN || "");
+  const allowedOrigins = configured
+    .split(",")
+    .map((value) => value.trim().replace(/\/$/, ""))
+    .filter(Boolean);
   const origin = request.headers.get("Origin");
-  if (!expected) return false;
+  if (!allowedOrigins.length) return false;
   // Browsers commonly omit Origin on same-origin GET/HEAD requests.
   // Keep strict origin validation for every state-changing request.
   if (!origin) return request.method === "GET" || request.method === "HEAD";
-  return origin.replace(/\/$/, "") === expected;
+  return allowedOrigins.includes(origin.replace(/\/$/, ""));
 }
 
 async function readJson(request, maxBytes = 60_000) {
