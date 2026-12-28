@@ -331,7 +331,35 @@ function coverMessage(t,b=false){$("coverMessage").textContent=t;$("coverMessage
 async function loadCovers(){try{await releaseOptions("coverRelease");const d=await api("/v1/assets?category=cover");const a=(d.assets||[]).filter(x=>x.content_type.startsWith("image/"));$("coverRows").innerHTML=a.map(x=>'<tr><td><img class="asset-thumb" src="/api/v1/assets/'+x.id+'" alt=""></td><td>'+escapeHtml(x.filename)+'</td><td>'+Math.ceil(x.size_bytes/1024)+' KB</td><td>'+escapeHtml(x.related_title||"—")+'</td><td><button data-cover-id="'+x.id+'">Asignar</button></td></tr>').join("")||'<tr><td colspan="5" class="empty">No hay portadas guardadas.</td></tr>'}catch(e){coverMessage(e.message,true)}}
 $("coverFile").addEventListener("change",()=>{const f=$("coverFile").files[0];if(!f)return;$("fileInfo").textContent=f.name+" · "+Math.ceil(f.size/1024)+" KB";if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>10*1024*1024){coverMessage("Formato o tamaño no permitido.",true);return}const r=new FileReader();r.onload=()=>{$("coverPreview").innerHTML='<img alt="Vista previa" style="width:100%;height:100%;object-fit:cover" src="'+r.result+'">'};r.readAsDataURL(f)});
 async function setCover(assetId){const all=await api("/v1/catalog"),r=(all.releases||[]).find(x=>x.id===$("coverRelease").value);if(!r)throw Error("Selecciona un lanzamiento.");await api("/v1/catalog/"+r.id,{method:"PUT",body:JSON.stringify({title:r.title,release_type:r.release_type,status:r.status,release_date:r.release_date||"",description:r.description||"",cover_asset_id:assetId,version:r.version})});$("coverPreview").innerHTML='<img alt="Portada asignada" style="width:100%;height:100%;object-fit:cover" src="/api/v1/assets/'+assetId+'">'}
-$("uploadCover").addEventListener("click",async()=>{const f=$("coverFile").files[0];if(!f)return coverMessage("Selecciona una imagen.",true);try{const res=await fetch("/api/v1/assets",{method:"POST",headers:{"Content-Type":f.type,"X-File-Name":encodeURIComponent(f.name),"X-File-Size":String(f.size),"X-Asset-Category":"cover","X-Related-Title":$("coverRelease").selectedOptions[0]?.textContent||""},body:f}),d=await res.json();if(!res.ok)throw Error(d.error||"upload_failed");await setCover(d.id);coverMessage("Portada subida y asignada.");await loadCovers()}catch(e){coverMessage(e.message,true)}});
+$("uploadCover").addEventListener("click",async()=>{
+ const file=$("coverFile").files[0];
+ if(!file)return coverMessage("Selecciona una imagen.",true);
+ if(!$("coverRelease").value)return coverMessage("Selecciona primero el lanzamiento al que pertenece la portada.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<1||file.size>10*1024*1024)return coverMessage("La imagen debe ser JPEG, PNG o WebP y pesar hasta 10 MB.",true);
+ $("uploadCover").disabled=true;
+ let uploadedAssetId=null;
+ try{
+  const res=await fetch("/api/v1/assets",{method:"POST",headers:{"Content-Type":file.type,"X-File-Name":encodeURIComponent(file.name),"X-File-Size":String(file.size),"X-Asset-Category":"cover","X-Related-Title":$("coverRelease").selectedOptions[0]?.textContent||""},body:file});
+  const data=await res.json().catch(()=>({error:"invalid_response"}));
+  if(!res.ok)throw Error(data.error||"upload_failed");
+  uploadedAssetId=data.id;
+  await setCover(uploadedAssetId);
+  $("coverFile").value="";
+  coverMessage("Portada subida y asignada.");
+  await loadCovers();
+ }catch(error){
+  if(uploadedAssetId){
+   try{
+    const cleanup=await fetch("/api/v1/assets/"+encodeURIComponent(uploadedAssetId),{method:"DELETE",headers:{"Content-Type":"application/json"}});
+    if(!cleanup.ok)throw Error("cleanup_failed");
+    coverMessage("No se pudo asignar la portada; el archivo subido se eliminó. "+error.message,true);
+   }catch{
+    coverMessage("No se pudo asignar la portada y quedó un archivo sin asignar en el Archivo. Elimínalo desde allí. "+error.message,true);
+    await loadCovers();
+   }
+  }else coverMessage(error.message,true);
+ }finally{$("uploadCover").disabled=false}
+});
 $("coverRows").addEventListener("click",async e=>{const id=e.target.dataset.coverId;if(!id)return;try{await setCover(id);coverMessage("Portada asignada.")}catch(x){coverMessage(x.message,true)}});
 $("refreshCovers").addEventListener("click",loadCovers);
 function platformMessage(t,b=false){$("platformMessage").textContent=t;$("platformMessage").style.color=b?"#ff9b9b":"#ffd600"}
