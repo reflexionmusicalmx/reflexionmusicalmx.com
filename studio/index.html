@@ -204,15 +204,26 @@ $("releaseRows").addEventListener("click",async e=>{const id=e.target.dataset.tr
 async function loadTracks(){try{const d=await api("/v1/catalog/"+activeReleaseId+"/tracks");$("trackRows").innerHTML=(d.tracks||[]).map(t=>'<tr><td>'+t.track_number+'</td><td>'+escapeHtml(t.title)+'</td><td>'+(t.duration_seconds?Math.floor(t.duration_seconds/60)+":"+String(t.duration_seconds%60).padStart(2,"0"):"—")+'</td><td>'+escapeHtml(t.status)+'</td><td><button data-track-edit="'+t.id+'">Editar</button> <button data-track-delete="'+t.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="5" class="empty">Sin pistas.</td></tr>'}catch(e){$("trackRows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(e.message)+'</td></tr>'}}
 $("saveTrack").addEventListener("click",async()=>{const title=$("trackTitle").value.trim();if(!title)return catalogMsg("Escribe el título de la pista.",true);try{await api("/v1/catalog/"+activeReleaseId+"/tracks",{method:"POST",body:JSON.stringify({track_number:$("trackNumber").value,title,duration_seconds:$("trackDuration").value||null,status:$("trackStatus").value})});$("trackTitle").value="";$("trackDuration").value="";await loadTracks();await loadCatalog();catalogMsg("Pista agregada.")}catch(e){catalogMsg(e.message,true)}});
 $("trackRows").addEventListener("click",async e=>{
- const editId=e.target.dataset.trackEdit,deleteId=e.target.dataset.trackDelete;
+ const editId=e.target.dataset.trackEdit,deleteId=e.target.dataset.trackDelete,saveId=e.target.dataset.trackSave,cancelId=e.target.dataset.trackCancel;
  if(editId){
-  const current=(await api("/v1/catalog/"+activeReleaseId+"/tracks")).tracks.find(t=>t.id===editId);if(!current)return;
-  const number=prompt("Número de pista:",String(current.track_number));if(number===null)return;
-  const title=prompt("Título de la pista:",current.title);if(title===null||!title.trim())return;
-  const duration=prompt("Duración en segundos (vacío si no se conoce):",current.duration_seconds??"");if(duration===null)return;
-  const status=prompt("Estado: draft, review o final",current.status);if(status===null)return;
-  const notes=prompt("Notas de la pista:",current.notes||"");if(notes===null)return;
-  try{await api("/v1/catalog/"+activeReleaseId+"/tracks/"+editId,{method:"PUT",body:JSON.stringify({track_number:number,title:title.trim(),duration_seconds:duration||null,status,notes})});await loadTracks();await loadCatalog();catalogMsg("Pista actualizada.")}catch(err){catalogMsg("No se pudo actualizar: "+err.message,true)}
+  try{
+   const current=(await api("/v1/catalog/"+activeReleaseId+"/tracks")).tracks.find(t=>t.id===editId);if(!current)return;
+   const row=e.target.closest("tr");
+   row.innerHTML='<td><input aria-label="Número de pista" data-edit-number type="number" min="1" max="999" value="'+current.track_number+'" style="width:64px"></td>'+
+    '<td><input aria-label="Título de la pista" data-edit-title maxlength="180" value="'+escapeHtml(current.title)+'" style="width:100%">'+
+    '<input aria-label="Notas de la pista" data-edit-notes maxlength="2000" value="'+escapeHtml(current.notes||"")+'" placeholder="Notas (opcional)" style="width:100%;margin-top:6px"></td>'+
+    '<td><input aria-label="Duración en segundos" data-edit-duration type="number" min="1" max="7200" value="'+(current.duration_seconds??"")+'" placeholder="Segundos" style="width:90px"></td>'+
+    '<td><select aria-label="Estado de la pista" data-edit-status><option value="draft" '+(current.status==="draft"?"selected":"")+'>Borrador</option><option value="review" '+(current.status==="review"?"selected":"")+'>En revisión</option><option value="final" '+(current.status==="final"?"selected":"")+'>Final</option></select></td>'+
+    '<td><button data-track-save="'+editId+'">Guardar</button> <button data-track-cancel>Cancelar</button></td>';
+  }catch(err){catalogMsg("No se pudo abrir la edición: "+err.message,true)}
+  return;
+ }
+ if(cancelId){await loadTracks();return}
+ if(saveId){
+  const row=e.target.closest("tr"),number=row.querySelector("[data-edit-number]").value,title=row.querySelector("[data-edit-title]").value.trim(),duration=row.querySelector("[data-edit-duration]").value,notes=row.querySelector("[data-edit-notes]").value,status=row.querySelector("[data-edit-status]").value;
+  if(!title){catalogMsg("El título de la pista es obligatorio.",true);return}
+  try{await api("/v1/catalog/"+activeReleaseId+"/tracks/"+saveId,{method:"PUT",body:JSON.stringify({track_number:number,title,duration_seconds:duration||null,status,notes})});await loadTracks();await loadCatalog();catalogMsg("Pista actualizada.")}catch(err){catalogMsg("No se pudo actualizar: "+err.message,true)}
+  return;
  }
  if(deleteId){if(!confirm("¿Eliminar esta pista?"))return;try{await api("/v1/catalog/"+activeReleaseId+"/tracks/"+deleteId,{method:"DELETE"});await loadTracks();await loadCatalog()}catch(err){catalogMsg("No se pudo eliminar: "+err.message,true)}}
 });
