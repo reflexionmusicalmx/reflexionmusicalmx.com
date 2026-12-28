@@ -302,7 +302,17 @@ async function loadLyricReleases(){try{const d=await api("/v1/catalog");const se
 async function loadLyricTracks(){const releaseId=$("lyricRelease").value;$("lyricTrack").innerHTML='<option value="">Sin asociar</option>';if(!releaseId)return;try{const d=await api("/v1/catalog/"+releaseId+"/tracks");$("lyricTrack").innerHTML='<option value="">Sin asociar</option>'+(d.tracks||[]).map(t=>'<option value="'+t.id+'">'+t.track_number+'. '+escapeHtml(t.title)+'</option>').join("")}catch(e){lyricMsg("No se pudieron cargar las pistas: "+e.message,true)}}
 $("lyricRelease").addEventListener("change",loadLyricTracks);
 async function loadLyrics(){ $("lyricRows").innerHTML='<tr><td colspan="6" class="empty">Cargando…</td></tr>';try{const d=await api("/v1/lyrics");lyricItems=d.lyrics||[];$("lyricRows").innerHTML=lyricItems.map(x=>{const releaseName=x.release_id?($("lyricRelease").querySelector('option[value="'+x.release_id+'"]')?.textContent||"Lanzamiento asociado"):"—";return '<tr><td><b>'+escapeHtml(x.title)+'</b></td><td>'+escapeHtml(releaseName)+'</td><td>'+escapeHtml(x.status)+'</td><td>'+x.version+'</td><td>'+escapeHtml(x.updated_at||"")+'</td><td><button data-lyric-edit="'+x.id+'">Editar</button> <button data-lyric-history="'+x.id+'">Historial</button> <button data-lyric-delete="'+x.id+'">Eliminar</button></td></tr>'}).join("")||'<tr><td colspan="6" class="empty">Todavía no hay letras guardadas.</td></tr>'}catch(e){$("lyricRows").innerHTML='<tr><td colspan="6" class="empty">No se pudieron cargar las letras: '+escapeHtml(e.message)+'</td></tr>'}}
-$("saveLyric").addEventListener("click",async()=>{const p={title:$("lyricSong").value.trim(),status:$("lyricStatus").value,release_id:$("lyricRelease").value||null,track_id:$("lyricTrack").value||null,body:$("lyricText").value,notes:$("lyricNotes").value};if(!p.title||!p.body.trim()){lyricMsg("Escribe el título y la letra.",true);return}try{if(editingLyric){p.version=editingLyric.version;await api("/v1/lyrics/"+editingLyric.id,{method:"PUT",body:JSON.stringify(p)});lyricMsg("Nueva versión guardada.")}else{await api("/v1/lyrics",{method:"POST",body:JSON.stringify(p)});lyricMsg("Letra guardada en D1.")}resetLyric();await loadLyrics()}catch(e){lyricMsg("No se pudo guardar: "+e.message,true)}});
+$("saveLyric").addEventListener("click",async()=>{
+ const button=$("saveLyric"),p={title:$("lyricSong").value.trim(),status:$("lyricStatus").value,release_id:$("lyricRelease").value||null,track_id:$("lyricTrack").value||null,body:$("lyricText").value,notes:$("lyricNotes").value};
+ if(!p.title||!p.body.trim()){lyricMsg("Escribe el título y la letra.",true);return}
+ button.disabled=true;
+ try{
+  if(editingLyric){p.version=editingLyric.version;await api("/v1/lyrics/"+editingLyric.id,{method:"PUT",body:JSON.stringify(p)});lyricMsg("Nueva versión guardada.")}
+  else{await api("/v1/lyrics",{method:"POST",body:JSON.stringify(p)});lyricMsg("Letra guardada en D1.")}
+  resetLyric();await loadLyrics()
+ }catch(e){lyricMsg("No se pudo guardar: "+e.message,true)}
+ finally{button.disabled=false}
+});
 $("clearLyric").addEventListener("click",resetLyric);$("refreshLyrics").addEventListener("click",loadLyrics);
 $("lyricRows").addEventListener("click",async e=>{
  const id=e.target.dataset.lyricEdit,hid=e.target.dataset.lyricHistory,del=e.target.dataset.lyricDelete;
