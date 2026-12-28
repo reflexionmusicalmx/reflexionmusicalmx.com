@@ -494,6 +494,18 @@ async function handleLyrics(request, env, claims, url) {
   ]);
   return json({id,title,release_id:resolvedReleaseId,track_id:trackId,status,body,notes,version:1,created_at:now,updated_at:now},201);
  }
+ if(request.method==="DELETE"&&idMatch){
+  const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
+  const version=Number(parsed.value?.version);
+  if(!Number.isInteger(version)||version<1)return json({error:"invalid_version"},422);
+  const now=new Date().toISOString();
+  const results=await env.DB.batch([
+   env.DB.prepare("DELETE FROM lyrics WHERE id=? AND version=?").bind(idMatch[1],version),
+   env.DB.prepare("INSERT INTO audit_log (id,actor_email,action,entity_type,entity_id,occurred_at,outcome) SELECT ?,?,'lyric.delete','lyric',?,?,CASE WHEN changes()>0 THEN 'success' ELSE 'conflict' END").bind(crypto.randomUUID(),claims.email,idMatch[1],now)
+  ]);
+  if(!results[0]?.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+  return json({deleted:true});
+ }
  if(request.method==="PUT"&&idMatch){
   const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
   const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",body=typeof v.body==="string"?v.body:"",status=String(v.status||"draft"),notes=typeof v.notes==="string"?v.notes.slice(0,5000):"",releaseId=typeof v.release_id==="string"&&v.release_id?v.release_id:null,trackId=typeof v.track_id==="string"&&v.track_id?v.track_id:null,version=Number(v.version);
