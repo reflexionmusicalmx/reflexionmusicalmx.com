@@ -310,8 +310,13 @@ async function handleAssets(request, env, claims, url) {
     return new Response(object.body,{headers});
   }
   if (request.method==="DELETE") {
+    // Desvincular portadas antes de borrar el registro evita referencias colgantes
+    // incluso si la configuración de claves foráneas cambia entre entornos.
+    await env.DB.batch([
+      env.DB.prepare("UPDATE releases SET cover_asset_id=NULL,version=version+1,updated_at=?,updated_by=? WHERE cover_asset_id=?").bind(new Date().toISOString(),claims.email,match[1]),
+      env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1])
+    ]);
     await env.ASSETS.delete(record.object_key);
-    await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1]).run();
     await writeAudit(env,{actor:claims.email,action:"asset.delete",entityType:"asset",entityId:match[1],outcome:"success"});
     return json({deleted:true});
   }
@@ -370,8 +375,14 @@ async function handleCatalog(request, env, claims, url) {
   if (request.method === "DELETE" && releaseMatch) {
     const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
     const version=Number(parsed.value?.version); if(!Number.isInteger(version)||version<1)return json({error:"invalid_version"},422);
-    const result=await env.DB.prepare("DELETE FROM releases WHERE id=? AND version=?").bind(releaseMatch[1],version).run();
-    if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+    const guard="EXISTS (SELECT 1 FROM releases WHERE id=? AND version=?)";
+    const results=await env.DB.batch([
+      env.DB.prepare("UPDATE lyrics SET release_id=NULL,track_id=NULL WHERE release_id=? AND "+guard).bind(releaseMatch[1],releaseMatch[1],version),
+      env.DB.prepare("DELETE FROM tracks WHERE release_id=? AND "+guard).bind(releaseMatch[1],releaseMatch[1],version),
+      env.DB.prepare("DELETE FROM release_links WHERE release_id=? AND "+guard).bind(releaseMatch[1],releaseMatch[1],version),
+      env.DB.prepare("DELETE FROM releases WHERE id=? AND version=?").bind(releaseMatch[1],version)
+    ]);
+    if(!results[3]?.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
     await writeAudit(env,{actor:claims.email,action:"release.delete",entityType:"release",entityId:releaseMatch[1],outcome:"success"});
     return json({deleted:true});
   }
@@ -398,8 +409,11 @@ async function handleCatalog(request, env, claims, url) {
     return json({id:trackMatch[2],release_id:trackMatch[1],track_number:number,title,duration_seconds:duration,status,notes,updated_at:now});
   }
   if (request.method === "DELETE" && trackMatch) {
-    const result=await env.DB.prepare("DELETE FROM tracks WHERE id=? AND release_id=?").bind(trackMatch[2],trackMatch[1]).run();
-    if(!result.meta?.changes)return json({error:"track_not_found"},404);
+    const results=await env.DB.batch([
+      env.DB.prepare("UPDATE lyrics SET track_id=NULL WHERE track_id=? AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND release_id=?)").bind(trackMatch[2],trackMatch[2],trackMatch[1]),
+      env.DB.prepare("DELETE FROM tracks WHERE id=? AND release_id=?").bind(trackMatch[2],trackMatch[1])
+    ]);
+    if(!results[1]?.meta?.changes)return json({error:"track_not_found"},404);
     await writeAudit(env,{actor:claims.email,action:"track.delete",entityType:"track",entityId:trackMatch[2],outcome:"success"});
     return json({deleted:true});
   }
