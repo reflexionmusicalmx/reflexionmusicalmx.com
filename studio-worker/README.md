@@ -32,7 +32,7 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `/api/v1/catalog/:id/tracks`: listar y administrar pistas.
 - `/api/v1/lyrics`: administrar letras e historial de versiones.
 - `/api/v1/editorial`: administrar historias, reflexiones, noticias y registros de lanzamiento.
-- `/api/v1/assets`: listar, subir, abrir y eliminar archivos privados de R2.
+- `/api/v1/assets`: listar, subir, abrir, descargar individualmente (`?download=1`) y eliminar archivos privados de R2.
 - `/api/v1/catalog/:id/links`: administrar enlaces de plataformas por lanzamiento.
 - `GET /api/v1/backup`: exportar tablas de metadatos de D1 en JSON.
 
@@ -61,7 +61,7 @@ No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de ap
 
 ## Respaldo y límites
 
-El endpoint de respaldo exporta registros de D1 y declara explícitamente que no incluye los objetos binarios de R2 ni admite restauración automática. Si falta cualquiera de las tablas esperadas, falla toda la exportación para no presentar un respaldo parcial como completo. Se necesita una política separada para respaldar los archivos de R2. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
+El endpoint de respaldo exporta registros de D1 y declara explícitamente que no incluye los objetos binarios de R2 ni admite restauración automática. Si falta cualquiera de las tablas esperadas, falla toda la exportación para no presentar un respaldo parcial como completo. El endpoint de recursos permite descargar cada objeto individualmente con autenticación, pero todavía no existe una exportación masiva/ZIP del bucket ni una restauración automatizada. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
 
 ## Despliegue seguro
 
