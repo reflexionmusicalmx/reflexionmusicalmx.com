@@ -51,6 +51,14 @@ Aplicar en orden y **solo si no están ya aplicadas**:
 
 No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar SQL, revisar el historial de migraciones de D1.
 
+## Integridad de relaciones del catálogo
+
+- Al guardar una letra con pista, el Worker comprueba que la pista exista y deriva su lanzamiento real. Si se envía un lanzamiento distinto al de la pista, rechaza la operación (`lyric_track_release_mismatch`).
+- Al eliminar una pista, desvincula `track_id` de las letras relacionadas y conserva `release_id`.
+- Al eliminar un lanzamiento, desvincula las letras, elimina sus pistas y enlaces asociados y después elimina el lanzamiento, condicionado a su versión.
+- Al eliminar un recurso usado como portada, limpia `cover_asset_id` y aumenta la versión del lanzamiento antes de retirar el recurso de D1/R2.
+- Estos cambios están revisados en código, pero requieren pruebas reales con datos de prueba en D1/R2 antes de desplegar.
+
 ## Respaldo y límites
 
 El endpoint de respaldo exporta registros de D1 y declara explícitamente que no incluye los objetos binarios de R2 ni admite restauración automática. Si falta cualquiera de las tablas esperadas, falla toda la exportación para no presentar un respaldo parcial como completo. Se necesita una política separada para respaldar los archivos de R2. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
