@@ -130,6 +130,30 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     }), envWithDb);
     assert.equal(unsupportedType.status, 415);
     assert.deepEqual(await unsupportedType.json(), { error: "unsupported_media_type" });
+
+    const invalidEditorialKind = await worker.fetch(new Request("https://worker.example.com/api/v1/editorial", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ kind: "unknown", title: "Prueba", body: "Contenido", status: "draft" }),
+    }), envWithDb);
+    assert.equal(invalidEditorialKind.status, 422);
+    assert.deepEqual(await invalidEditorialKind.json(), { error: "invalid_editorial_item" });
+
+    const invalidPublishDate = await worker.fetch(new Request("https://worker.example.com/api/v1/editorial", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ kind: "reflection", title: "Prueba", body: "Contenido", status: "draft", publish_at: "fecha-inventada" }),
+    }), envWithDb);
+    assert.equal(invalidPublishDate.status, 422);
+    assert.deepEqual(await invalidPublishDate.json(), { error: "invalid_publish_at" });
   } finally {
     globalThis.fetch = originalFetch;
   }
