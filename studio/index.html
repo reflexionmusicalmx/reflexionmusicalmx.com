@@ -299,7 +299,7 @@ async function loadAssets(){
   const data=await api("/v1/assets"+(category?"?category="+encodeURIComponent(category):""));
   storedAssets=data.assets||[];
   $("assetRows").innerHTML=storedAssets.map(a=>{const isImage=a.content_type&&a.content_type.startsWith("image/");const preview=isImage?'<img class="asset-thumb" src="/api/v1/assets/'+encodeURIComponent(a.id)+'" alt="Vista previa de '+escapeHtml(a.filename)+'" loading="lazy">':'<span class="asset-filemark">'+(a.content_type==="application/pdf"?"PDF":"AUDIO")+'</span>';return '<tr><td>'+preview+'</td><td><b>'+escapeHtml(a.filename)+'</b><div class="muted">'+escapeHtml(a.notes||"")+'</div></td><td>'+assetLabels[a.category]+'</td><td>'+ (a.size_bytes/1024/1024).toFixed(2)+' MB</td><td>'+escapeHtml(a.related_title||"—")+'</td><td>'+escapeHtml(new Date(a.created_at).toLocaleDateString("es-MX"))+'</td><td><div class="rowactions"><button data-asset-open="'+escapeHtml(a.id)+'">Abrir</button><button data-asset-download="'+escapeHtml(a.id)+'">Descargar</button><button data-asset-delete="'+escapeHtml(a.id)+'">Eliminar</button></div></td></tr>'}).join("")||'<tr><td colspan="7" class="empty">Todavía no hay archivos.</td></tr>';
- }catch(e){$("assetRows").innerHTML='<tr><td colspan="6" class="empty">No se pudo cargar el archivo: '+escapeHtml(e.message)+'</td></tr>'}
+ }catch(e){$("assetRows").innerHTML='<tr><td colspan="7" class="empty">No se pudo cargar el archivo: '+escapeHtml(e.message)+'</td></tr>'}
 }
 $("assetRefresh").addEventListener("click",loadAssets);
 $("assetFilter").addEventListener("change",loadAssets);
