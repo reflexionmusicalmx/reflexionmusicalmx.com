@@ -375,9 +375,20 @@ async function handleCatalog(request, env, claims, url) {
   if (request.method === "PUT" && releaseMatch) {
     const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
     const v=parsed.value||{},title=typeof v.title==="string"?v.title.trim():"",type=String(v.release_type||""),status=String(v.status||"draft"),version=Number(v.version);
-    const date=typeof v.release_date==="string"&&v.release_date?v.release_date:null,description=typeof v.description==="string"?v.description.slice(0,5000):"",coverAssetId=typeof v.cover_asset_id==="string"&&v.cover_asset_id?v.cover_asset_id:null;
+    const date=typeof v.release_date==="string"&&v.release_date?v.release_date:null,description=typeof v.description==="string"?v.description.slice(0,5000):"";
+    const coverWasProvided=Object.prototype.hasOwnProperty.call(v,"cover_asset_id");
+    let coverAssetId=coverWasProvided?(typeof v.cover_asset_id==="string"&&v.cover_asset_id?v.cover_asset_id:null):null;
     if(!title||title.length>180||!RELEASE_TYPES.has(type)||!RELEASE_STATUSES.has(status)||!Number.isInteger(version)||version<1)return json({error:"invalid_release"},422);
     if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))))return json({error:"invalid_release_date"},422);
+    // Preserve the current cover when older clients omit cover_asset_id.
+    // An explicit null or empty value still clears the cover.
+    if (!coverWasProvided) {
+      const current = await env.DB.prepare(
+        "SELECT cover_asset_id FROM releases WHERE id=? AND version=?"
+      ).bind(releaseMatch[1],version).first();
+      if (!current) return json({error:"version_conflict_or_not_found"},409);
+      coverAssetId = current.cover_asset_id || null;
+    }
     // A release may only reference an existing image asset.
     if (coverAssetId) {
       const asset = await env.DB.prepare(
@@ -392,7 +403,7 @@ async function handleCatalog(request, env, claims, url) {
     const result=await env.DB.prepare("UPDATE releases SET title=?,release_type=?,status=?,release_date=?,description=?,cover_asset_id=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,type,status,date,description,coverAssetId,now,claims.email,releaseMatch[1],version).run();
     if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
     await writeAudit(env,{actor:claims.email,action:"release.update",entityType:"release",entityId:releaseMatch[1],outcome:"success"});
-    return json({id:releaseMatch[1],title,release_type:type,status,release_date:date,description,version:version+1,updated_at:now});
+    return json({id:releaseMatch[1],title,release_type:type,status,release_date:date,description,cover_asset_id:coverAssetId,version:version+1,updated_at:now});
   }
   if (request.method === "DELETE" && releaseMatch) {
     const parsed=await readJson(request); if(parsed.error)return json({error:parsed.error},400);
