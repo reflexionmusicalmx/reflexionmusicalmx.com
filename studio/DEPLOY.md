@@ -21,7 +21,7 @@ No habilitar acceso público al bucket R2. No crear DNS ni vincular el dominio p
 - Pages Service Binding: `RMX_API` → Worker `rmx-studio`.
 - Worker D1 binding: `DB` → `rmx-studio-db`.
 - Worker R2 binding: `ASSETS` → `rmx-studio-assets`.
-- Worker variables: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`, `APP_ORIGIN`.
+- Worker variables: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`, `APP_ORIGIN` y, solo para previews autorizadas, `APP_ORIGINS` (lista separada por comas).
 - Cloudflare Access: mantener protección para todo el tráfico y política Allow limitada a las cuentas autorizadas.
 
 Los nombres anteriores reflejan la configuración revisada en capturas anteriores; antes de modificar algo, confirmar que siguen siendo los nombres y bindings activos. Nunca copiar los valores secretos al repositorio o al chat.
@@ -78,3 +78,15 @@ No usar registros reales para pruebas destructivas. No eliminar datos existentes
 
 ### Relaciones de catálogo y letras
 El Worker valida que una letra no se vincule a una pista de otro lanzamiento. La eliminación de pistas, lanzamientos y recursos de portada incluye pasos explícitos para limpiar las referencias relacionadas. Estas operaciones se han revisado estáticamente en la rama de trabajo; todavía requieren prueba real con datos de prueba en D1/R2 antes de desplegar.
+
+
+## Habilitar Preview de forma segura (sin cambiar producción)
+
+La rama de trabajo usa el hostname estable de Pages:
+`https://public-redesign-v1.rmx-studio-pages.pages.dev`.
+
+Para que las escrituras funcionen desde ese Preview, el Worker debe conservar `APP_ORIGIN=https://studio.reflexionmusicalmx.com` y añadir `APP_ORIGINS=https://public-redesign-v1.rmx-studio-pages.pages.dev`. No reemplazar `APP_ORIGIN` por el Preview: el código combina ambos valores y mantiene autorizado el origen de producción.
+
+El hostname Preview también debe quedar protegido por Cloudflare Access. Añadir ese hostname como dominio de la aplicación Access existente que protege RMX Studio, conservando la misma política Allow y el mismo equipo/cuenta autorizados. Así se conserva el mismo AUD de la aplicación; no crear una aplicación Access independiente sin revisar antes la validación de audiencia del Worker.
+
+No autorizar el hostname de un deployment efímero si se usará el alias estable de rama. No habilitar acceso público ni relajar la política de Access. Si Cloudflare no permite añadir el hostname a la aplicación existente, detenerse antes de crear otra aplicación o cambiar `ACCESS_AUD`.
