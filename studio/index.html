@@ -397,9 +397,25 @@ $("uploadCover").addEventListener("click",async()=>{
 $("coverRows").addEventListener("click",async e=>{const id=e.target.dataset.coverId;if(!id)return;try{await setCover(id);coverMessage("Portada asignada.")}catch(x){coverMessage(x.message,true)}});
 $("refreshCovers").addEventListener("click",loadCovers);
 function platformMessage(t,b=false){$("platformMessage").textContent=t;$("platformMessage").style.color=b?"#ff9b9b":"#ffd600"}
-async function loadPlatformLinks(){try{const selected=$("platformRelease").value;const rs=await releaseOptions("platformRelease");if(!rs.length)return;if(selected&&rs.some(r=>r.id===selected))$("platformRelease").value=selected;const d=await api("/v1/catalog/"+$("platformRelease").value+"/links");$("platformRows").innerHTML=(d.links||[]).map(x=>'<tr><td>'+escapeHtml(x.platform)+'</td><td>'+escapeHtml(x.label||"—")+'</td><td><a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">Abrir</a></td><td><button data-link-id="'+x.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="4" class="empty">Sin enlaces.</td></tr>'}catch(e){platformMessage(e.message,true)}}
+async function loadPlatformLinks(){
+ try{
+  const selected=$("platformRelease").value,rs=await releaseOptions("platformRelease");
+  if(!rs.length){$("platformRows").innerHTML='<tr><td colspan="4" class="empty">Primero crea un lanzamiento para añadir enlaces.</td></tr>';return}
+  if(selected&&rs.some(r=>r.id===selected))$("platformRelease").value=selected;
+  const d=await api("/v1/catalog/"+$("platformRelease").value+"/links");
+  $("platformRows").innerHTML=(d.links||[]).map(x=>{
+   let safeUrl="";try{const u=new URL(x.url);if(u.protocol==="https:"&&!u.username&&!u.password)safeUrl=u.toString()}catch{}
+   const link=safeUrl?'<a href="'+escapeHtml(safeUrl)+'" target="_blank" rel="noopener noreferrer">Abrir</a>':'<span>URL no válida</span>';
+   return '<tr><td>'+escapeHtml(x.platform)+'</td><td>'+escapeHtml(x.label||"—")+'</td><td>'+link+'</td><td><button data-link-id="'+escapeHtml(x.id)+'">Eliminar</button></td></tr>'
+  }).join("")||'<tr><td colspan="4" class="empty">Sin enlaces.</td></tr>'
+ }catch(e){platformMessage(e.message,true)}
+}
 $("platformRelease").addEventListener("change",loadPlatformLinks);
-$("savePlatformLink").addEventListener("click",async()=>{try{await api("/v1/catalog/"+$("platformRelease").value+"/links",{method:"POST",body:JSON.stringify({platform:$("platformName").value,label:$("platformLabel").value,url:$("platformUrl").value})});$("platformUrl").value="";$("platformLabel").value="";platformMessage("Enlace guardado.");await loadPlatformLinks()}catch(e){platformMessage(e.message,true)}});
+$("savePlatformLink").addEventListener("click",async()=>{
+ const releaseId=$("platformRelease").value;
+ if(!releaseId){platformMessage("Primero crea o selecciona un lanzamiento.",true);return}
+ try{await api("/v1/catalog/"+releaseId+"/links",{method:"POST",body:JSON.stringify({platform:$("platformName").value,label:$("platformLabel").value,url:$("platformUrl").value})});$("platformUrl").value="";$("platformLabel").value="";platformMessage("Enlace guardado.");await loadPlatformLinks()}catch(e){platformMessage(e.message,true)}
+});
 $("platformRows").addEventListener("click",async e=>{const id=e.target.dataset.linkId;if(!id||!confirm("¿Eliminar enlace?"))return;try{await api("/v1/catalog/"+$("platformRelease").value+"/links/"+id,{method:"DELETE"});await loadPlatformLinks()}catch(x){platformMessage(x.message,true)}});
 $("refreshPlatformLinks").addEventListener("click",loadPlatformLinks);
 
