@@ -146,6 +146,42 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     assert.equal(unsupportedType.status, 415);
     assert.deepEqual(await unsupportedType.json(), { error: "unsupported_media_type" });
 
+    const invalidRelease = await worker.fetch(new Request("https://worker.example.com/api/v1/catalog", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "Lanzamiento de prueba", release_type: "compilation", status: "draft" }),
+    }), envWithDb);
+    assert.equal(invalidRelease.status, 422);
+    assert.deepEqual(await invalidRelease.json(), { error: "invalid_release" });
+
+    const invalidTrack = await worker.fetch(new Request("https://worker.example.com/api/v1/catalog/123e4567-e89b-42d3-a456-426614174000/tracks", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ track_number: 0, title: "Pista de prueba", status: "draft" }),
+    }), envWithDb);
+    assert.equal(invalidTrack.status, 422);
+    assert.deepEqual(await invalidTrack.json(), { error: "invalid_track" });
+
+    const invalidLyric = await worker.fetch(new Request("https://worker.example.com/api/v1/lyrics", {
+      method: "POST",
+      headers: {
+        "Cf-Access-Jwt-Assertion": allowedToken,
+        "Origin": "https://studio.example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "", body: "Letra de prueba", status: "draft" }),
+    }), envWithDb);
+    assert.equal(invalidLyric.status, 422);
+    assert.deepEqual(await invalidLyric.json(), { error: "invalid_lyric" });
+
     const invalidEditorialKind = await worker.fetch(new Request("https://worker.example.com/api/v1/editorial", {
       method: "POST",
       headers: {
