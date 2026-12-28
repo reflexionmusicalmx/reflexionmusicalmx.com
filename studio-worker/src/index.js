@@ -364,6 +364,7 @@ async function handleCatalog(request, env, claims, url) {
     const now=new Date().toISOString();
     const result=await env.DB.prepare("UPDATE releases SET title=?,release_type=?,status=?,release_date=?,description=?,cover_asset_id=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,type,status,date,description,coverAssetId,now,claims.email,releaseMatch[1],version).run();
     if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
+    await writeAudit(env,{actor:claims.email,action:"release.update",entityType:"release",entityId:releaseMatch[1],outcome:"success"});
     return json({id:releaseMatch[1],title,release_type:type,status,release_date:date,description,version:version+1,updated_at:now});
   }
   if (request.method === "DELETE" && releaseMatch) {
@@ -382,6 +383,7 @@ async function handleCatalog(request, env, claims, url) {
     const id=crypto.randomUUID(),now=new Date().toISOString();
     try{await env.DB.prepare("INSERT INTO tracks (id,release_id,track_number,title,duration_seconds,status,notes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,tracksMatch[1],number,title,duration,status,notes,now,now).run();}
     catch{return json({error:"track_number_conflict_or_release_missing"},409);}
+    await writeAudit(env,{actor:claims.email,action:"track.create",entityType:"track",entityId:id,outcome:"success"});
     return json({id,release_id:tracksMatch[1],track_number:number,title,duration_seconds:duration,status,notes,created_at:now,updated_at:now},201);
   }
   if (request.method === "PUT" && trackMatch) {
@@ -392,11 +394,13 @@ async function handleCatalog(request, env, claims, url) {
     const now=new Date().toISOString();
     try{const result=await env.DB.prepare("UPDATE tracks SET track_number=?,title=?,duration_seconds=?,status=?,notes=?,updated_at=? WHERE id=? AND release_id=?").bind(number,title,duration,status,notes,now,trackMatch[2],trackMatch[1]).run();if(!result.meta?.changes)return json({error:"track_not_found"},404);}
     catch{return json({error:"track_number_conflict"},409);}
+    await writeAudit(env,{actor:claims.email,action:"track.update",entityType:"track",entityId:trackMatch[2],outcome:"success"});
     return json({id:trackMatch[2],release_id:trackMatch[1],track_number:number,title,duration_seconds:duration,status,notes,updated_at:now});
   }
   if (request.method === "DELETE" && trackMatch) {
     const result=await env.DB.prepare("DELETE FROM tracks WHERE id=? AND release_id=?").bind(trackMatch[2],trackMatch[1]).run();
     if(!result.meta?.changes)return json({error:"track_not_found"},404);
+    await writeAudit(env,{actor:claims.email,action:"track.delete",entityType:"track",entityId:trackMatch[2],outcome:"success"});
     return json({deleted:true});
   }
   return json({error:"not_found"},404);
