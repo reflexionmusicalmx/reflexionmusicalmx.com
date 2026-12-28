@@ -1,18 +1,38 @@
-# RMX Studio — prototipo de interfaz
+# RMX Studio — centro de control privado
 
-Este directorio contiene una maqueta navegable de la interfaz administrativa.
+Esta carpeta contiene la interfaz administrativa de RMX Studio. **Ya no es una maqueta aislada**: utiliza una Pages Function como proxy de mismo origen hacia el Worker privado `rmx-studio`.
 
-## Abrir
-Abre `index.html` en un navegador moderno o utiliza una vista previa aislada de la rama `universo-inmersivo-v1`. No se ha configurado despliegue ni dominio.
+## Módulos conectados
+
+- **Sesión:** consulta `GET /api/v1/session`; la identidad se valida de nuevo en el Worker.
+- **Borradores:** crear, editar y recuperar registros privados en D1.
+- **Discografía:** crear, editar y eliminar álbumes, sencillos y EP; administrar pistas.
+- **Letras:** crear, editar y consultar historial de versiones; asociar a lanzamiento y pista.
+- **Contenido editorial:** historias, reflexiones, lanzamientos y noticias en estado privado.
+- **Archivo de recursos:** subir, listar, abrir y eliminar archivos privados en R2.
+- **Portadas:** subir imágenes y asignarlas a lanzamientos.
+- **Plataformas:** guardar y eliminar enlaces externos por lanzamiento.
+- **Respaldo:** exportar metadatos de D1 en JSON.
+
+## Arquitectura
+
+1. El navegador solicita rutas relativas `/api/*`.
+2. `functions/api/[[path]].js` reenvía la solicitud al Worker mediante el Service Binding `RMX_API`.
+3. El Worker valida la aserción JWT de Cloudflare Access y la lista de correos autorizados.
+4. D1 conserva metadatos y R2 conserva archivos binarios. El bucket debe permanecer privado.
 
 ## Límites importantes
-- No tiene autenticación ni autorización.
-- No se debe tratar como aplicación privada ni publicar como panel administrativo.
-- No se conecta a Google, Drive, Sheets, Apps Script ni GitHub API.
-- No escribe en `datos.js`, `letras.js` ni en la web pública.
-- Los cambios de catálogo y letras son simulaciones en memoria y se pierden al recargar.
-- La selección de portada solo genera una vista previa local temporal; no sube archivos.
-- Los datos del resumen reflejan el inventario de la auditoría, mientras que la tabla de lanzamientos es ilustrativa y parcial.
 
-## Próximo paso técnico
-Diseñar e implementar el backend privado y el flujo OAuth antes de añadir cualquier operación real de lectura/escritura. Mantener secretos exclusivamente en el servidor, restringir usuarios y no habilitar publicación automática.
+- Guardar en RMX Studio **no publica** ni modifica automáticamente el sitio público.
+- El respaldo JSON incluye metadatos de D1, pero no copia los archivos binarios de R2.
+- El archivo acepta los tipos y tamaños definidos por el Worker; el límite actual es 10 MB por archivo.
+- La disponibilidad real depende de que Pages, su Service Binding, el Worker, Access, D1, R2 y las migraciones estén configurados y desplegados correctamente.
+- No abrir `index.html` directamente como archivo local para probar la API: debe accederse a través del sitio Pages protegido por Access.
+
+## Rama y despliegue
+
+El trabajo de esta versión se realiza en `public-redesign-v1`. No cambiar la rama de producción del proyecto Pages ni desplegar a producción como parte de esta tarea. Revisar `DEPLOY.md` antes de cualquier operación en Cloudflare.
+
+## Seguridad
+
+No guardar secretos, tokens ni valores de Access en este repositorio. Mantener Cloudflare Access activo para todo el tráfico del Worker y limitar `ALLOWED_EMAILS` a las cuentas autorizadas.
