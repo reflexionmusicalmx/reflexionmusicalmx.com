@@ -57,3 +57,21 @@ jobs:
           });
           if (failed) process.exit(1);
           NODE
+
+      - name: Package RMX Studio source
+        if: github.event_name == 'push' && github.ref == 'refs/heads/public-redesign-v1'
+        run: |
+          mkdir -p package/rmx-studio
+          cp -R studio studio-worker package/rmx-studio/
+          mkdir -p package/rmx-studio/.github/workflows
+          cp .github/workflows/validate-studio.yml package/rmx-studio/.github/workflows/
+          cd package
+          zip -qr ../rmx-studio-source.zip rmx-studio
+      - name: Upload RMX Studio ZIP
+        if: github.event_name == 'push' && github.ref == 'refs/heads/public-redesign-v1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rmx-studio-source
+          path: rmx-studio-source.zip
+          if-no-files-found: error
+          retention-days: 30
