@@ -51,6 +51,12 @@ Aplicar en orden y **solo si no están ya aplicadas**:
 
 No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar SQL, revisar el historial de migraciones de D1.
 
+## Consistencia entre D1, R2 y auditoría
+
+- La subida guarda primero el objeto en R2 y después sus metadatos en D1. Si falla la inserción en D1, intenta borrar el objeto recién subido; si también falla esa limpieza, registra el fallo en los logs del Worker para recuperación manual.
+- Al eliminar un archivo, primero desvincula portadas, después elimina el objeto R2 y finalmente sus metadatos D1. Si el borrado final de D1 falla, el registro puede permanecer aunque el objeto ya no exista; se puede reintentar la eliminación desde el Archivo.
+- La escritura de auditoría es de mejor esfuerzo: un fallo en `audit_log` se registra en los logs del Worker, pero no convierte una operación de negocio ya completada en un error aparente para la interfaz. Por ello, un evento de auditoría puede faltar si D1 falla en ese momento.
+
 ## Integridad de relaciones del catálogo
 
 - Al guardar una letra con pista, el Worker comprueba que la pista exista y deriva su lanzamiento real. Si se envía un lanzamiento distinto al de la pista, rechaza la operación (`lyric_track_release_mismatch`).
