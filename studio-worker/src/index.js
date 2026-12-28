@@ -305,18 +305,17 @@ async function handleAssets(request, env, claims, url) {
     if (!object) return json({error:"asset_object_missing"},404);
     const headers=new Headers(); object.writeHttpMetadata(headers);
     headers.set("Content-Type",record.content_type); headers.set("Content-Length",String(record.size_bytes));
-    headers.set("Content-Disposition","inline; filename*=UTF-8''"+encodeURIComponent(record.filename));
+    const disposition=url.searchParams.get("download")==="1"?"attachment":"inline";
+    headers.set("Content-Disposition",disposition+"; filename*=UTF-8''"+encodeURIComponent(record.filename));
     headers.set("Cache-Control","private, no-store"); headers.set("X-Content-Type-Options","nosniff");
     return new Response(object.body,{headers});
   }
   if (request.method==="DELETE") {
     // Desvincular portadas antes de borrar el registro evita referencias colgantes
     // incluso si la configuración de claves foráneas cambia entre entornos.
-    await env.DB.batch([
-      env.DB.prepare("UPDATE releases SET cover_asset_id=NULL,version=version+1,updated_at=?,updated_by=? WHERE cover_asset_id=?").bind(new Date().toISOString(),claims.email,match[1]),
-      env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1])
-    ]);
+    await env.DB.prepare("UPDATE releases SET cover_asset_id=NULL,version=version+1,updated_at=?,updated_by=? WHERE cover_asset_id=?").bind(new Date().toISOString(),claims.email,match[1]).run();
     await env.ASSETS.delete(record.object_key);
+    await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1]).run();
     await writeAudit(env,{actor:claims.email,action:"asset.delete",entityType:"asset",entityId:match[1],outcome:"success"});
     return json({deleted:true});
   }
@@ -456,7 +455,8 @@ async function handleLyrics(request, env, claims, url) {
   const id=crypto.randomUUID(),now=new Date().toISOString();
   await env.DB.batch([
    env.DB.prepare("INSERT INTO lyrics (id,title,release_id,track_id,status,body,notes,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,resolvedReleaseId,trackId,status,body,notes,now,now,claims.email,claims.email),
-   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) VALUES (?,?,1,?,?,?,?,?,?)").bind(crypto.randomUUID(),id,title,status,body,notes,now,claims.email)
+   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) VALUES (?,?,1,?,?,?,?,?,?)").bind(crypto.randomUUID(),id,title,status,body,notes,now,claims.email),
+   env.DB.prepare("INSERT INTO audit_log (id,actor_email,action,entity_type,entity_id,occurred_at,outcome) VALUES (?,?,'lyric.create','lyric',?,?,'success')").bind(crypto.randomUUID(),claims.email,id,now)
   ]);
   return json({id,title,release_id:resolvedReleaseId,track_id:trackId,status,body,notes,version:1,created_at:now,updated_at:now},201);
  }
@@ -477,7 +477,8 @@ async function handleLyrics(request, env, claims, url) {
   const now=new Date().toISOString(),next=version+1;
   const result=await env.DB.batch([
    env.DB.prepare("UPDATE lyrics SET title=?,release_id=?,track_id=?,status=?,body=?,notes=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,resolvedReleaseId,trackId,status,body,notes,now,claims.email,idMatch[1],version),
-   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) SELECT ?,id,?, ?,?,?,?, ?,? FROM lyrics WHERE id=? AND version=?").bind(crypto.randomUUID(),next,title,status,body,notes,now,claims.email,idMatch[1],next)
+   env.DB.prepare("INSERT INTO lyric_versions (id,lyric_id,version,title,status,body,notes,created_at,created_by) SELECT ?,id,?, ?,?,?,?, ?,? FROM lyrics WHERE id=? AND version=?").bind(crypto.randomUUID(),next,title,status,body,notes,now,claims.email,idMatch[1],next),
+   env.DB.prepare("INSERT INTO audit_log (id,actor_email,action,entity_type,entity_id,occurred_at,outcome) SELECT ?,?,'lyric.update','lyric',?,?, 'success' WHERE EXISTS (SELECT 1 FROM lyrics WHERE id=? AND version=?)").bind(crypto.randomUUID(),claims.email,idMatch[1],now,idMatch[1],next)
   ]);
   if(!result[0]?.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
   return json({id:idMatch[1],title,release_id:resolvedReleaseId,track_id:trackId,status,body,notes,version:next,updated_at:now});
