@@ -1,54 +1,64 @@
-# RMX Studio — Worker privado (fundación)
+# RMX Studio — API privada (Cloudflare Worker)
 
-Este directorio contiene la primera base del backend. **No es todavía el backend completo ni está desplegado.**
+Este Worker implementa la API privada utilizada por la interfaz `studio/`. El código del repositorio describe las capacidades previstas; que estén disponibles en el servicio depende del despliegue activo y de que las migraciones correspondientes ya se hayan aplicado.
 
-## Estado
+## Seguridad de cada solicitud
 
-- Verifica la aserción `Cf-Access-Jwt-Assertion` mediante JWKS de Cloudflare Access.
-- Comprueba issuer, audience, expiración, firma y allowlist de correo en el servidor.
-- Expone `GET /api/v1/session`.
-- Incluye operaciones iniciales de borradores con D1 y control optimista de versión.
-- Registra creación, actualización y conflictos de versión en `audit_log` mediante operaciones D1 agrupadas.
-- Rechaza peticiones JSON que no declaren `Content-Type: application/json` y no ofrece un atajo OPTIONS sin autenticación.
-- No conecta GitHub, no importa el catálogo real, no recibe portadas y no publica cambios.
-- El frontend `studio/index.html` aún no está conectado a esta API.
+- Lee `Cf-Access-Jwt-Assertion` y valida firma RS256 mediante las claves JWKS de Cloudflare Access.
+- Comprueba issuer, audience, expiración, `nbf`, `iat` y correo.
+- Comprueba el correo contra `ALLOWED_EMAILS`.
+- Exige mismo origen para operaciones de escritura; las lecturas GET/HEAD pueden omitir `Origin`.
+- No expone un atajo OPTIONS sin autenticación.
+- Las escrituras JSON tienen límite de tamaño; la carga de archivos tiene límite de 10 MB.
 
-## Variables y binding obligatorios
+Access debe continuar protegiendo **todo el tráfico**. La validación dentro del Worker es una segunda barrera, no un reemplazo de Access.
 
-Configurar en el entorno Worker, nunca en el repositorio:
+## Variables y bindings
 
-- `ACCESS_TEAM_DOMAIN`: hostname de equipo, por ejemplo el hostname exacto `*.cloudflareaccess.com` que aparece en Access.
-- `ACCESS_AUD`: Application Audience (AUD) Tag de la aplicación Access que protege este Worker.
-- `ALLOWED_EMAILS`: lista separada por comas; inicialmente solo la cuenta aprobada por el propietario.
-- `APP_ORIGIN`: origen HTTPS exacto de la interfaz cuando se conecte. Las escrituras se rechazan mientras no esté configurado.
-- `DB`: binding D1 para la base de datos privada.
+Configurar solo en Cloudflare, nunca en el repositorio:
 
-No se debe copiar aquí ningún token, secreto OAuth ni clave privada.
+- `ACCESS_TEAM_DOMAIN`: hostname del equipo Cloudflare Access, sin protocolo.
+- `ACCESS_AUD`: AUD Tag de la aplicación Access.
+- `ALLOWED_EMAILS`: correos autorizados separados por comas.
+- `APP_ORIGIN`: origen HTTPS exacto de la interfaz Pages, sin barra final.
+- `DB`: binding D1 de la base privada.
+- `ASSETS`: binding al bucket R2 privado.
 
-## D1
+## Rutas implementadas en el código
 
-Aplicar `migrations/0001_initial.sql` a una base D1 nueva. El binding debe llamarse `DB`.
+- `GET /api/v1/session`: sesión autenticada.
+- `/api/v1/drafts`: listar, crear y actualizar borradores.
+- `/api/v1/catalog`: listar y administrar lanzamientos.
+- `/api/v1/catalog/:id/tracks`: listar y administrar pistas.
+- `/api/v1/lyrics`: administrar letras e historial de versiones.
+- `/api/v1/editorial`: administrar historias, reflexiones, noticias y registros de lanzamiento.
+- `/api/v1/assets`: listar, subir, abrir y eliminar archivos privados de R2.
+- `/api/v1/catalog/:id/links`: administrar enlaces de plataformas por lanzamiento.
+- `GET /api/v1/backup`: exportar tablas de metadatos de D1 en JSON.
 
-## Rutas
+Todas las rutas requieren JWT válido de Access y correo permitido. Las escrituras requieren el origen exacto configurado en `APP_ORIGIN`.
 
-- `GET /api/v1/session` — identidad mínima validada.
-- `GET /api/v1/drafts` — últimos 100 borradores.
-- `POST /api/v1/drafts` — crea borrador; requiere Origin exacto.
-- `PUT /api/v1/drafts/:id` — actualiza con control de versión; requiere Origin exacto.
+## Migraciones D1
 
-Las operaciones de creación y actualización registran actor, acción, entidad, fecha y resultado en `audit_log`. Los logs no guardan el contenido de los borradores.
-- `GET /api/v1/catalog` — responde 501 hasta implementar una importación validada.
+Aplicar en orden y **solo si no están ya aplicadas**:
 
-Todas las rutas requieren JWT válido de Access y correo presente en `ALLOWED_EMAILS`. El perímetro de Access debe seguir habilitado para todo el tráfico.
+1. `0001_initial.sql` — borradores y auditoría.
+2. `0002_editorial_items.sql` — contenido editorial.
+3. `0003_assets.sql` — metadatos de archivos R2.
+4. `0004_catalog.sql` — lanzamientos y pistas.
+5. `0005_lyrics.sql` — letras e historial.
+6. `0006_release_links.sql` — enlaces de plataformas.
 
-## Antes de desplegar
+No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar SQL, revisar el historial de migraciones de D1.
 
-1. Confirmar en Access el hostname de equipo y el AUD Tag exacto de la aplicación.
-2. Confirmar que la política Allow de Access contiene únicamente el correo autorizado.
-3. Crear D1 y aplicar la migración.
-4. Configurar `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS` y el binding `DB` en Cloudflare.
-5. Definir el origen final de la interfaz y configurar `APP_ORIGIN`.
-6. Ejecutar pruebas de firma JWT, rechazo 401/403, Origin, límites y conflictos 409.
-7. Desplegar solo después de revisar que el Worker está protegido con Access para **All traffic**.
+## Respaldo y límites
 
-No crear DNS, no conectar el dominio público, no desplegar el frontend público y no modificar `main`. No hay endpoint de merge ni publicación.
+El endpoint de respaldo exporta registros de D1, no los objetos binarios del bucket R2. Se necesita una política separada para respaldar los archivos de R2. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
+
+## Despliegue seguro
+
+- El trabajo actual está aislado en `public-redesign-v1`.
+- No modificar `main`, la rama de producción de Pages, DNS ni el sitio público.
+- Antes de actualizar el Worker, comprobar qué versión está activa y qué migraciones ya se aplicaron.
+- Después del despliegue, probar sesión, lecturas y escrituras con un registro de prueba no destructivo.
+- No afirmar que un cambio está en producción hasta comprobar la versión desplegada en Cloudflare.
