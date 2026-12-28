@@ -86,6 +86,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
   };
 
   try {
+    const envWithDb = { ...env, DB: {} };
     const deniedToken = await makeToken("intruder@example.com");
     const denied = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
       headers: { "Cf-Access-Jwt-Assertion": deniedToken },
@@ -102,7 +103,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ title: "Prueba", body: "Contenido" }),
-    }), env);
+    }), envWithDb);
     assert.equal(wrongOrigin.status, 403);
     assert.deepEqual(await wrongOrigin.json(), { error: "origin_not_allowed" });
 
@@ -114,7 +115,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ title: "   ", body: "Contenido" }),
-    }), env);
+    }), envWithDb);
     assert.equal(invalidDraft.status, 422);
     assert.deepEqual(await invalidDraft.json(), { error: "invalid_draft" });
 
@@ -126,7 +127,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
         "Content-Type": "text/plain",
       },
       body: "no es JSON",
-    }), env);
+    }), envWithDb);
     assert.equal(unsupportedType.status, 415);
     assert.deepEqual(await unsupportedType.json(), { error: "unsupported_media_type" });
   } finally {
