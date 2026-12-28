@@ -53,7 +53,7 @@ No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de ap
 
 ## Respaldo y límites
 
-El endpoint de respaldo exporta registros de D1, no los objetos binarios del bucket R2. Se necesita una política separada para respaldar los archivos de R2. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
+El endpoint de respaldo exporta registros de D1 y declara explícitamente que no incluye los objetos binarios de R2 ni admite restauración automática. Si falta cualquiera de las tablas esperadas, falla toda la exportación para no presentar un respaldo parcial como completo. Se necesita una política separada para respaldar los archivos de R2. El registro de auditoría actual incluye acciones, actor y resultado; no sustituye un sistema de monitoreo externo.
 
 ## Despliegue seguro
 
