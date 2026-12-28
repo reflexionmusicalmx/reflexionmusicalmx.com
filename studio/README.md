@@ -9,7 +9,7 @@ Esta carpeta contiene la interfaz administrativa de RMX Studio. **Ya no es una m
 - **Discografía:** crear, editar y eliminar álbumes, sencillos y EP; administrar pistas.
 - **Letras:** crear, editar y consultar historial de versiones; asociar a lanzamiento y pista.
 - **Contenido editorial:** historias, reflexiones, lanzamientos y noticias en estado privado.
-- **Archivo de recursos:** subir, listar, abrir y eliminar archivos privados en R2.
+- **Archivo de recursos:** subir, listar, abrir, descargar individualmente y eliminar archivos privados en R2.
 - **Portadas:** subir imágenes y asignarlas a lanzamientos.
 - **Plataformas:** guardar y eliminar enlaces externos por lanzamiento.
 - **Respaldo:** exportar metadatos de D1 en JSON.
@@ -24,7 +24,7 @@ Esta carpeta contiene la interfaz administrativa de RMX Studio. **Ya no es una m
 ## Límites importantes
 
 - Guardar en RMX Studio **no publica** ni modifica automáticamente el sitio público.
-- El respaldo JSON incluye metadatos de D1, pero no copia los archivos binarios de R2.
+- El respaldo JSON incluye metadatos de D1, pero no copia los archivos binarios de R2 ni ofrece restauración automática. Desde el Archivo se puede descargar cada recurso individualmente para conservar una copia externa.
 - El archivo acepta los tipos y tamaños definidos por el Worker; el límite actual es 10 MB por archivo.
 - La disponibilidad real depende de que Pages, su Service Binding, el Worker, Access, D1, R2 y las migraciones estén configurados y desplegados correctamente.
 - No abrir `index.html` directamente como archivo local para probar la API: debe accederse a través del sitio Pages protegido por Access.
