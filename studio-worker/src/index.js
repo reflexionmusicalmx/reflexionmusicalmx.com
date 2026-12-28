@@ -120,10 +120,10 @@ async function readJson(request, maxBytes = 60_000) {
   }
 }
 
-async function writeAudit(env, { actor, action, entityId, outcome }) {
+async function writeAudit(env, { actor, action, entityType, entityId, outcome }) {
   await env.DB.prepare(
-    "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, ?, 'draft', ?, ?, ?)",
-  ).bind(crypto.randomUUID(), actor, action, entityId || null, new Date().toISOString(), outcome).run();
+    "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).bind(crypto.randomUUID(), actor, action, entityType || "system", entityId || null, new Date().toISOString(), outcome).run();
 }
 
 async function handleDrafts(request, env, claims, url) {
@@ -293,7 +293,7 @@ async function handleAssets(request, env, claims, url) {
     try {
       await env.DB.prepare("INSERT INTO assets (id,object_key,filename,content_type,size_bytes,category,related_title,notes,created_at,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,key,filename,contentType,bytes.byteLength,category,relatedTitle,notes,now,claims.email).run();
     } catch(e) { await env.ASSETS.delete(key); throw e; }
-    await writeAudit(env,{actor:claims.email,action:"asset.upload",entityId:id,outcome:"success"});
+    await writeAudit(env,{actor:claims.email,action:"asset.upload",entityType:"asset",entityId:id,outcome:"success"});
     return json({id,filename,content_type:contentType,size_bytes:bytes.byteLength,category,related_title:relatedTitle,notes,created_at:now},201);
   }
   const match=url.pathname.match(/^\/api\/v1\/assets\/([a-f0-9-]{36})$/i);
@@ -312,7 +312,7 @@ async function handleAssets(request, env, claims, url) {
   if (request.method==="DELETE") {
     await env.ASSETS.delete(record.object_key);
     await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(match[1]).run();
-    await writeAudit(env,{actor:claims.email,action:"asset.delete",entityId:match[1],outcome:"success"});
+    await writeAudit(env,{actor:claims.email,action:"asset.delete",entityType:"asset",entityId:match[1],outcome:"success"});
     return json({deleted:true});
   }
   return json({error:"method_not_allowed"},405);
@@ -352,7 +352,7 @@ async function handleCatalog(request, env, claims, url) {
     if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))))return json({error:"invalid_release_date"},422);
     const id=crypto.randomUUID(),now=new Date().toISOString();
     await env.DB.prepare("INSERT INTO releases (id,title,release_type,status,release_date,description,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,?,?,?,1,?,?,?,?)").bind(id,title,type,status,date,description,now,now,claims.email,claims.email).run();
-    await writeAudit(env,{actor:claims.email,action:"release.create",entityId:id,outcome:"success"});
+    await writeAudit(env,{actor:claims.email,action:"release.create",entityType:"release",entityId:id,outcome:"success"});
     return json({id,title,release_type:type,status,release_date:date,description,track_count:0,version:1,created_at:now,updated_at:now},201);
   }
   if (request.method === "PUT" && releaseMatch) {
@@ -371,7 +371,7 @@ async function handleCatalog(request, env, claims, url) {
     const version=Number(parsed.value?.version); if(!Number.isInteger(version)||version<1)return json({error:"invalid_version"},422);
     const result=await env.DB.prepare("DELETE FROM releases WHERE id=? AND version=?").bind(releaseMatch[1],version).run();
     if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
-    await writeAudit(env,{actor:claims.email,action:"release.delete",entityId:releaseMatch[1],outcome:"success"});
+    await writeAudit(env,{actor:claims.email,action:"release.delete",entityType:"release",entityId:releaseMatch[1],outcome:"success"});
     return json({deleted:true});
   }
   if (request.method === "POST" && tracksMatch) {
@@ -473,13 +473,13 @@ async function handleReleaseLinks(request, env, claims, url) {
   const id=crypto.randomUUID(),now=new Date().toISOString();
   try{await env.DB.prepare("INSERT INTO release_links (id,release_id,platform,label,url,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(id,releaseId,platform,label,parsedUrl.toString(),now,now).run()}
   catch{return json({error:"duplicate_link_or_release_missing"},409)}
-  await writeAudit(env,{actor:claims.email,action:"release_link.create",entityId:id,outcome:"success"});
+  await writeAudit(env,{actor:claims.email,action:"release_link.create",entityType:"release_link",entityId:id,outcome:"success"});
   return json({id,release_id:releaseId,platform,label,url:parsedUrl.toString(),created_at:now,updated_at:now},201);
  }
  if(request.method==="DELETE"&&linkId){
   const result=await env.DB.prepare("DELETE FROM release_links WHERE id=? AND release_id=?").bind(linkId,releaseId).run();
   if(!result.meta?.changes)return json({error:"link_not_found"},404);
-  await writeAudit(env,{actor:claims.email,action:"release_link.delete",entityId:linkId,outcome:"success"});
+  await writeAudit(env,{actor:claims.email,action:"release_link.delete",entityType:"release_link",entityId:linkId,outcome:"success"});
   return json({deleted:true});
  }
  return json({error:"method_not_allowed"},405);
