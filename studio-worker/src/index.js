@@ -378,6 +378,16 @@ async function handleCatalog(request, env, claims, url) {
     const date=typeof v.release_date==="string"&&v.release_date?v.release_date:null,description=typeof v.description==="string"?v.description.slice(0,5000):"",coverAssetId=typeof v.cover_asset_id==="string"&&v.cover_asset_id?v.cover_asset_id:null;
     if(!title||title.length>180||!RELEASE_TYPES.has(type)||!RELEASE_STATUSES.has(status)||!Number.isInteger(version)||version<1)return json({error:"invalid_release"},422);
     if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))))return json({error:"invalid_release_date"},422);
+    // A release may only reference an existing image asset.
+    if (coverAssetId) {
+      const asset = await env.DB.prepare(
+        "SELECT id,content_type FROM assets WHERE id=?"
+      ).bind(coverAssetId).first();
+      if (!asset) return json({error:"cover_asset_not_found"},422);
+      if (!["image/jpeg","image/png","image/webp","image/avif"].includes(String(asset.content_type||"").toLowerCase())) {
+        return json({error:"cover_asset_not_image"},422);
+      }
+    }
     const now=new Date().toISOString();
     const result=await env.DB.prepare("UPDATE releases SET title=?,release_type=?,status=?,release_date=?,description=?,cover_asset_id=?,version=version+1,updated_at=?,updated_by=? WHERE id=? AND version=?").bind(title,type,status,date,description,coverAssetId,now,claims.email,releaseMatch[1],version).run();
     if(!result.meta?.changes)return json({error:"version_conflict_or_not_found"},409);
