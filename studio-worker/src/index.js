@@ -121,9 +121,16 @@ async function readJson(request, maxBytes = 60_000) {
 }
 
 async function writeAudit(env, { actor, action, entityType, entityId, outcome }) {
-  await env.DB.prepare(
-    "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).bind(crypto.randomUUID(), actor, action, entityType || "system", entityId || null, new Date().toISOString(), outcome).run();
+  try {
+    await env.DB.prepare(
+      "INSERT INTO audit_log (id, actor_email, action, entity_type, entity_id, occurred_at, outcome) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), actor, action, entityType || "system", entityId || null, new Date().toISOString(), outcome).run();
+    return true;
+  } catch (error) {
+    // An audit outage must not turn a completed business operation into a false API failure.
+    console.error("audit_write_failed", { action, entityType, entityId, message: String(error?.message || error) });
+    return false;
+  }
 }
 
 async function handleDrafts(request, env, claims, url) {
@@ -292,7 +299,13 @@ async function handleAssets(request, env, claims, url) {
     await env.ASSETS.put(key,bytes,{httpMetadata:{contentType},customMetadata:{filename,category,uploadedBy:claims.email}});
     try {
       await env.DB.prepare("INSERT INTO assets (id,object_key,filename,content_type,size_bytes,category,related_title,notes,created_at,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(id,key,filename,contentType,bytes.byteLength,category,relatedTitle,notes,now,claims.email).run();
-    } catch(e) { await env.ASSETS.delete(key); throw e; }
+    } catch(e) {
+      try { await env.ASSETS.delete(key); }
+      catch(cleanupError) {
+        console.error("asset_upload_rollback_failed", { key, message: String(cleanupError?.message || cleanupError) });
+      }
+      throw e;
+    }
     await writeAudit(env,{actor:claims.email,action:"asset.upload",entityType:"asset",entityId:id,outcome:"success"});
     return json({id,filename,content_type:contentType,size_bytes:bytes.byteLength,category,related_title:relatedTitle,notes,created_at:now},201);
   }
