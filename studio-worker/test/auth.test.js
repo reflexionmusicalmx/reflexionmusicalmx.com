@@ -69,7 +69,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     });
   };
 
-  const makeToken = async (email) => {
+  const makeToken = async (email, overrides = {}) => {
     const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid }));
     const now = Math.floor(Date.now() / 1000);
     const claims = toBase64Url(JSON.stringify({
@@ -79,6 +79,7 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
       iat: now,
       email,
       email_verified: true,
+      ...overrides,
     }));
     const signingInput = header + "." + claims;
     const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", keyPair.privateKey, encoder.encode(signingInput));
@@ -93,6 +94,20 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     }), env);
     assert.equal(denied.status, 403);
     assert.deepEqual(await denied.json(), { error: "forbidden" });
+
+    const expiredToken = await makeToken("admin@example.com", { exp: Math.floor(Date.now() / 1000) - 60 });
+    const expired = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
+      headers: { "Cf-Access-Jwt-Assertion": expiredToken },
+    }), env);
+    assert.equal(expired.status, 401);
+    assert.deepEqual(await expired.json(), { error: "unauthorized" });
+
+    const wrongAudienceToken = await makeToken("admin@example.com", { aud: ["different-audience"] });
+    const wrongAudience = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
+      headers: { "Cf-Access-Jwt-Assertion": wrongAudienceToken },
+    }), env);
+    assert.equal(wrongAudience.status, 401);
+    assert.deepEqual(await wrongAudience.json(), { error: "unauthorized" });
 
     const allowedToken = await makeToken("admin@example.com");
     const wrongOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
