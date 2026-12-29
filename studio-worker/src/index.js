@@ -43,9 +43,13 @@ async function getJwks(issuer) {
 
 async function verifyAccessJwt(request, env) {
   const issuer = getIssuer(env);
-  const audience = String(env.ACCESS_AUD || "").trim();
+  const audiences = [env.ACCESS_AUD, env.ACCESS_AUDS]
+    .filter(Boolean)
+    .flatMap((value) => String(value).split(","))
+    .map((value) => value.trim())
+    .filter(Boolean);
   const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!issuer || !audience || !assertion) return null;
+  if (!issuer || !audiences.length || !assertion) return null;
 
   const parts = assertion.split(".");
   if (parts.length !== 3) return null;
@@ -77,7 +81,7 @@ async function verifyAccessJwt(request, env) {
 
     const now = Math.floor(Date.now() / 1000);
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (claims.iss !== issuer || !aud.includes(audience)) return null;
+    if (claims.iss !== issuer || !audiences.some((audience) => aud.includes(audience))) return null;
     if (typeof claims.exp !== "number" || claims.exp <= now) return null;
     if (typeof claims.nbf === "number" && claims.nbf > now + 60) return null;
     if (typeof claims.iat === "number" && claims.iat > now + 60) return null;
