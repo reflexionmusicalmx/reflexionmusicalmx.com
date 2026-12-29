@@ -109,6 +109,19 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     assert.equal(wrongAudience.status, 401);
     assert.deepEqual(await wrongAudience.json(), { error: "unauthorized" });
 
+    const previewAudienceEnv = { ...env, ACCESS_AUDS: "preview-audience" };
+    const previewAudienceToken = await makeToken("admin@example.com", { aud: ["preview-audience"] });
+    const previewAudience = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
+      headers: { "Cf-Access-Jwt-Assertion": previewAudienceToken },
+    }), previewAudienceEnv);
+    assert.equal(previewAudience.status, 200);
+    assert.deepEqual(await previewAudience.json(), { authenticated: true, user: { email: "admin@example.com", name: "" } });
+
+    const productionAudienceWithPreviewConfigured = await worker.fetch(new Request("https://worker.example.com/api/v1/session", {
+      headers: { "Cf-Access-Jwt-Assertion": await makeToken("admin@example.com") },
+    }), previewAudienceEnv);
+    assert.equal(productionAudienceWithPreviewConfigured.status, 200);
+
     const allowedToken = await makeToken("admin@example.com");
     const wrongOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/drafts", {
       method: "POST",
