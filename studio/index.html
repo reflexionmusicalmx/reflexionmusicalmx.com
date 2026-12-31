@@ -331,7 +331,7 @@ $("lyricRows").addEventListener("click",async e=>{
 });
 $("closeLyricHistory").addEventListener("click",()=>$("lyricHistoryPanel").style.display="none");
 (async()=>{
- try{const session=await api("/v1/session");$("connectionStatus").textContent="● CONECTADO";$("userAvatar").title=session.user.email||"";$("connectionStatus").title=session.user.email||"";await loadDrafts()}
+ try{const session=await api("/v1/session");$("connectionStatus").textContent="● CONECTADO";$("connectionStatus").title=session.user.email||"";await loadDrafts()}
  catch(error){$("connectionStatus").textContent="● SIN CONEXIÓN";$("connectionStatus").title=error.message}
 })();
 
