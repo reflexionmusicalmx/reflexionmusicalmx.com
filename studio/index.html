@@ -321,7 +321,7 @@ $("trackRows").addEventListener("click",async e=>{
  if(deleteId){if(!confirm("¿Eliminar esta pista?"))return;try{await api("/v1/catalog/"+activeReleaseId+"/tracks/"+deleteId,{method:"DELETE"});await loadTracks();await loadCatalog()}catch(err){catalogMsg("No se pudo eliminar: "+err.message,true)}}
 });
 $("closeTracks").addEventListener("click",()=>{$("trackWindow").classList.remove("open");$("trackWindow").setAttribute("aria-hidden","true");$("trackPanel").style.display="none";activeReleaseId=null});
-document.querySelectorAll("[data-close-track-window]").forEach(el=>el.addEventListener("click",()=> $("closeTracks").click()));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trackWindow").classList.contains("open"))$("closeTracks").click()});$("trackWindowContent").appendChild($("trackPanel"));
+document.querySelectorAll("[data-close-track-window]").forEach(el=>el.addEventListener("click",()=> $("closeTracks").click()));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trackWindow").classList.contains("open")&&!$("trackLinksWindow").classList.contains("open"))$("closeTracks").click()});$("trackWindowContent").appendChild($("trackPanel"));
 let activeTrackLinkId=null;
 async function loadTrackLinks(){
  const box=$("trackLinkRows");box.textContent="Cargando enlaces…";
