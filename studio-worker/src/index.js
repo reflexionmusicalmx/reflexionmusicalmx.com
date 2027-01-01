@@ -550,7 +550,8 @@ const LINK_HOSTS = {
  spotify:["open.spotify.com"], youtube:["youtube.com","www.youtube.com","youtu.be"],
  youtube_music:["music.youtube.com"], apple_music:["music.apple.com"],
  amazon_music:["music.amazon.com"], soundcloud:["soundcloud.com","www.soundcloud.com"],
- deezer:["deezer.com","www.deezer.com"], tidal:["tidal.com","www.tidal.com"]
+ deezer:["deezer.com","www.deezer.com"], tidal:["tidal.com","www.tidal.com"],
+ audiomack:["audiomack.com","www.audiomack.com"]
 };
 async function handleReleaseLinks(request, env, claims, url) {
  const m=url.pathname.match(/^\/api\/v1\/catalog\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i);
