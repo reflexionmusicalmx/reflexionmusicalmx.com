@@ -155,6 +155,7 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
  <div class="sectionhead"><h4>Pistas registradas en este lanzamiento</h4><span class="muted" id="trackCount"></span></div><div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>Pista</th><th>Duración</th><th>Estado</th><th></th></tr></thead><tbody id="trackRows"></tbody></table></div></div>
 </section>
 <div id="trackWindow" class="work-window" aria-hidden="true"><div class="work-window-backdrop" data-close-track-window></div><section class="work-window-card" role="dialog" aria-modal="true" aria-labelledby="trackHeading"><div class="work-window-top"><button type="button" class="btn ghost" data-close-track-window>← Volver al catálogo</button><span class="muted">RMX Studio · Álbum</span></div><div id="trackWindowContent"></div></section></div>
+<div id="trackLinksWindow" class="work-window" aria-hidden="true"><div class="work-window-backdrop" data-close-track-links></div><section class="work-window-card" role="dialog" aria-modal="true" aria-labelledby="trackLinksHeading"><div class="work-window-top"><button type="button" class="btn ghost" data-close-track-links>← Volver a pistas</button><span class="muted">Enlaces de la canción</span></div><h3 id="trackLinksHeading">Enlaces de la pista</h3><div class="formgrid"><div class="field"><label>Plataforma</label><select id="trackLinkPlatform"><option value="spotify">Spotify</option><option value="youtube_music">YouTube Music</option><option value="youtube">YouTube</option><option value="apple_music">Apple Music</option><option value="amazon_music">Amazon Music</option><option value="soundcloud">SoundCloud</option><option value="deezer">Deezer</option><option value="tidal">Tidal</option><option value="other">Otra plataforma</option></select></div><div class="field"><label>Nombre (opcional)</label><input id="trackLinkLabel" maxlength="100" placeholder="Versión oficial, lyric video…"></div><div class="field full"><label>URL de la canción</label><input id="trackLinkUrl" type="url" placeholder="https://…" maxlength="2048"></div></div><div class="actions"><button class="btn primary" id="saveTrackLink">Guardar enlace</button></div><p id="trackLinkMessage" class="muted" role="status"></p><div class="sectionhead"><h4>Enlaces guardados</h4></div><div id="trackLinkRows" class="panel muted">Cargando enlaces…</div></section></div>
 <section class="view" id="lyrics">
  <div class="sectionhead"><div><h2>Editor de letras</h2><p class="muted">Letras privadas en D1, con versiones e historial de cambios.</p></div></div>
  <div class="panel"><div class="formgrid">
@@ -292,7 +293,7 @@ $("releaseRows").addEventListener("click",async e=>{
 });
 function durationToSeconds(value){const raw=String(value||"").trim();if(!raw)return null;const match=raw.match(/^(\d{1,3}):([0-5]\d)$/);if(!match)throw new Error("Usa el formato minutos:segundos, por ejemplo 4:28.");const total=Number(match[1])*60+Number(match[2]);if(total<1||total>7200)throw new Error("La duración debe estar entre 0:01 y 120:00.");return total}
 function secondsToDuration(value){return value==null||value===""?"":Math.floor(Number(value)/60)+":"+String(Number(value)%60).padStart(2,"0")}
-async function loadTracks(){try{const d=await api("/v1/catalog/"+activeReleaseId+"/tracks"),tracks=d.tracks||[];$("trackRows").innerHTML=tracks.map(t=>'<tr><td>'+t.track_number+'</td><td>'+escapeHtml(t.title)+'</td><td>'+(t.duration_seconds?secondsToDuration(t.duration_seconds):"—")+'</td><td>'+escapeHtml(t.status)+'</td><td><button data-track-edit="'+t.id+'">Editar</button> <button data-track-delete="'+t.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="5" class="empty">Sin pistas. Puedes agregarlas individualmente o pegar una lista.</td></tr>';$("trackCount").textContent=tracks.length+" pista(s)";$("trackNumber").value=tracks.reduce((max,t)=>Math.max(max,Number(t.track_number)||0),0)+1}catch(e){$("trackRows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(e.message)+'</td></tr>'}}
+async function loadTracks(){try{const d=await api("/v1/catalog/"+activeReleaseId+"/tracks"),tracks=d.tracks||[];$("trackRows").innerHTML=tracks.map(t=>'<tr><td>'+t.track_number+'</td><td>'+escapeHtml(t.title)+'</td><td>'+(t.duration_seconds?secondsToDuration(t.duration_seconds):"—")+'</td><td>'+escapeHtml(t.status)+'</td><td><button data-track-links="'+t.id+'">Enlaces</button> <button data-track-edit="'+t.id+'">Editar</button> <button data-track-delete="'+t.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="5" class="empty">Sin pistas. Puedes agregarlas individualmente o pegar una lista.</td></tr>';$("trackCount").textContent=tracks.length+" pista(s)";$("trackNumber").value=tracks.reduce((max,t)=>Math.max(max,Number(t.track_number)||0),0)+1}catch(e){$("trackRows").innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(e.message)+'</td></tr>'}}
 $("saveTrack").addEventListener("click",async()=>{const title=$("trackTitle").value.trim();if(!title)return catalogMsg("Escribe el título de la pista.",true);try{const duration_seconds=durationToSeconds($("trackDuration").value);await api("/v1/catalog/"+activeReleaseId+"/tracks",{method:"POST",body:JSON.stringify({track_number:$("trackNumber").value,title,duration_seconds,status:$("trackStatus").value})});$("trackTitle").value="";$("trackDuration").value="";await loadTracks();await loadCatalog();catalogMsg("Pista agregada.")}catch(e){catalogMsg(e.message,true)}});
 $("bulkAddTracks").addEventListener("click",async()=>{const lines=$("bulkTracks").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){$("bulkTrackMessage").textContent="Pega al menos una pista.";return}const parsed=[];try{for(let i=0;i<lines.length;i++){const parts=lines[i].split("|").map(x=>x.trim());if(parts.length<2||parts.length>3)throw new Error("Línea "+(i+1)+": usa número | título | duración.");const number=Number(parts[0]);if(!Number.isInteger(number)||number<1||number>999||!parts[1])throw new Error("Línea "+(i+1)+": número o título no válido.");parsed.push({track_number:number,title:parts[1],duration_seconds:parts[2]?durationToSeconds(parts[2]):null,status:$("trackStatus").value})}}catch(err){$("bulkTrackMessage").textContent=err.message;return}const existing=(await api("/v1/catalog/"+activeReleaseId+"/tracks")).tracks||[],existingNumbers=new Set(existing.map(t=>Number(t.track_number))),existingTitles=new Set(existing.map(t=>t.title.trim().toLocaleLowerCase()));const toAdd=parsed.filter(t=>!existingNumbers.has(t.track_number)&&!existingTitles.has(t.title.toLocaleLowerCase()));if(!toAdd.length){$("bulkTrackMessage").textContent="No hay pistas nuevas: los números o títulos ya existen.";return}if(!confirm("Se agregarán "+toAdd.length+" pistas nuevas. Las existentes no se modificarán. ¿Continuar?"))return;$("bulkAddTracks").disabled=true;let added=0,failed=[];try{for(const track of toAdd){try{await api("/v1/catalog/"+activeReleaseId+"/tracks",{method:"POST",body:JSON.stringify(track)});added++}catch(err){failed.push(track.track_number+": "+err.message)}}await loadTracks();await loadCatalog();$("bulkTrackMessage").textContent=added+" pista(s) agregadas."+(failed.length?" Errores: "+failed.join("; "):"");if(!failed.length)$("bulkTracks").value=""}catch(err){$("bulkTrackMessage").textContent="Proceso detenido: "+err.message}finally{$("bulkAddTracks").disabled=false}});
 $("trackRows").addEventListener("click",async e=>{
@@ -321,6 +322,37 @@ $("trackRows").addEventListener("click",async e=>{
 });
 $("closeTracks").addEventListener("click",()=>{$("trackWindow").classList.remove("open");$("trackWindow").setAttribute("aria-hidden","true");$("trackPanel").style.display="none";activeReleaseId=null});
 document.querySelectorAll("[data-close-track-window]").forEach(el=>el.addEventListener("click",()=> $("closeTracks").click()));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trackWindow").classList.contains("open"))$("closeTracks").click()});$("trackWindowContent").appendChild($("trackPanel"));
+let activeTrackLinkId=null;
+async function loadTrackLinks(){
+ const box=$("trackLinkRows");box.textContent="Cargando enlaces…";
+ try{const d=await api("/v1/tracks/"+activeTrackLinkId+"/links"),links=d.links||[];
+  box.innerHTML=links.map(x=>'<div class="sectionhead" style="margin:0;padding:9px 0;border-bottom:1px solid var(--line)"><div><b>'+escapeHtml(x.label||x.platform)+'</b><div class="muted">'+escapeHtml(x.platform)+' · <a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></div></div><button class="btn" data-delete-track-link="'+x.id+'">Eliminar</button></div>').join("")||"Esta canción todavía no tiene enlaces.";
+ }catch(e){box.textContent="No se pudieron cargar los enlaces: "+e.message}
+}
+$("trackRows").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-track-links]");if(!b)return;
+ activeTrackLinkId=b.dataset.trackLinks;
+ const row=b.closest("tr"),title=row?.children[1]?.textContent||"";
+ $("trackLinksHeading").textContent="Enlaces · "+title;
+ $("trackLinkUrl").value="";$("trackLinkLabel").value="";$("trackLinkMessage").textContent="";
+ $("trackLinksWindow").classList.add("open");$("trackLinksWindow").setAttribute("aria-hidden","false");
+ await loadTrackLinks();
+});
+$("saveTrackLink").addEventListener("click",async()=>{
+ const url=$("trackLinkUrl").value.trim();if(!url){$("trackLinkMessage").textContent="Introduce el enlace de la canción.";return}
+ $("saveTrackLink").disabled=true;
+ try{await api("/v1/tracks/"+activeTrackLinkId+"/links",{method:"POST",body:JSON.stringify({platform:$("trackLinkPlatform").value,label:$("trackLinkLabel").value,url})});$("trackLinkUrl").value="";$("trackLinkLabel").value="";$("trackLinkMessage").textContent="Enlace guardado.";await loadTrackLinks()}
+ catch(e){$("trackLinkMessage").textContent="No se pudo guardar: "+e.message}
+ finally{$("saveTrackLink").disabled=false}
+});
+$("trackLinkRows").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-delete-track-link]");if(!b)return;
+ if(!confirm("¿Eliminar este enlace?"))return;
+ try{await api("/v1/tracks/"+activeTrackLinkId+"/links/"+b.dataset.deleteTrackLink,{method:"DELETE"});await loadTrackLinks()}
+ catch(err){$("trackLinkMessage").textContent="No se pudo eliminar: "+err.message}
+});
+document.querySelectorAll("[data-close-track-links]").forEach(el=>el.addEventListener("click",()=>{$("trackLinksWindow").classList.remove("open");$("trackLinksWindow").setAttribute("aria-hidden","true")}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("trackLinksWindow").classList.contains("open")){$("trackLinksWindow").classList.remove("open");$("trackLinksWindow").setAttribute("aria-hidden","true")}});
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let currentDrafts=[];
 let editingDraft=null;
