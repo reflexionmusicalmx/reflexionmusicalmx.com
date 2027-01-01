@@ -597,6 +597,60 @@ async function handleBackup(request,env){
  return new Response(JSON.stringify(backup,null,2),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Content-Disposition":"attachment; filename=rmx-studio-backup.json","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }
 
+
+async function handleOfficialCatalogImport(request, env, claims) {
+  if (request.method !== "POST") return json({error:"method_not_allowed"},405);
+  if (!env.DB || !requireSameOrigin(request,env)) return json({error:"origin_not_allowed"},403);
+  const parsed=await readJson(request,100000);
+  if(parsed.error) return json({error:parsed.error},parsed.error==="payload_too_large"?413:400);
+  const releases=parsed.value?.releases;
+  if(!Array.isArray(releases)||releases.length!==21) return json({error:"invalid_catalog_dataset"},422);
+  const now=new Date().toISOString();
+  let created=0, matched=0, tracksAdded=0, linksAdded=0;
+  for(const item of releases) {
+    const title=String(item.title||"").trim();
+    const type=String(item.release_type||"");
+    if(!title||!RELEASE_TYPES.has(type)||!Array.isArray(item.tracks)) return json({error:"invalid_release_record"},422);
+    let release=await env.DB.prepare("SELECT id FROM releases WHERE title=? AND release_type=? ORDER BY created_at LIMIT 1").bind(title,type).first();
+    if(!release) {
+      const id=crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO releases (id,title,release_type,status,description,version,created_at,updated_at,created_by,updated_by) VALUES (?,?,?,'released','',1,?,?,?,?)").bind(id,title,type,now,now,claims.email,claims.email).run();
+      release={id}; created++;
+    } else matched++;
+    const tracks=Array.isArray(item.tracks)?item.tracks:[];
+    for(let i=0;i<tracks.length;i++) {
+      const t=tracks[i], trackTitle=String(t.name||"").trim(), trackUrl=String(t.url||"").trim();
+      if(!trackTitle) continue;
+      const existing=await env.DB.prepare("SELECT id FROM tracks WHERE release_id=? AND track_number=?").bind(release.id,i+1).first();
+      if(!existing) {
+        await env.DB.prepare("INSERT INTO tracks (id,release_id,track_number,title,status,notes,created_at,updated_at) VALUES (?,?,?,?,'final','',?,?)").bind(crypto.randomUUID(),release.id,i+1,trackTitle,now,now).run();
+        tracksAdded++;
+      }
+      if(trackUrl && /^https:\/\//i.test(trackUrl)) {
+        const has=await env.DB.prepare("SELECT id FROM release_links WHERE release_id=? AND platform='other' AND url=?").bind(release.id,trackUrl).first();
+        if(!has) {
+          await env.DB.prepare("INSERT INTO release_links (id,release_id,platform,label,url,created_at,updated_at) VALUES (?,?,'other',?,?,?,?)").bind(crypto.randomUUID(),release.id,trackTitle,trackUrl,now,now).run();
+          linksAdded++;
+        }
+      }
+    }
+    const links=item.links||{};
+    const platformMap={youtube:"youtube",spotify:"spotify",amazon:"amazon_music",apple:"apple_music",soundcloud:"soundcloud",audiomack:"other"};
+    for(const [key,platform] of Object.entries(platformMap)) {
+      const link=String(links[key]||"").trim();
+      if(!link||!/^https:\/\//i.test(link)) continue;
+      const has=await env.DB.prepare("SELECT id FROM release_links WHERE release_id=? AND platform=? AND url=?").bind(release.id,platform,link).first();
+      if(!has) {
+        await env.DB.prepare("INSERT INTO release_links (id,release_id,platform,label,url,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),release.id,platform,key,link,now,now).run();
+        linksAdded++;
+      }
+    }
+  }
+  await writeAudit(env,{actor:claims.email,action:"catalog.official_import",entityType:"catalog",entityId:"official",outcome:"success"});
+  const totals=await env.DB.prepare("SELECT COUNT(*) AS releases,(SELECT COUNT(*) FROM tracks) AS tracks FROM releases").first();
+  return json({success:true,created,matched,tracks_added:tracksAdded,links_added:linksAdded,totals});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -607,6 +661,7 @@ export default {
     if (!claims) return json({ error: "unauthorized" }, 401);
     if (!isAllowedEmail(claims.email, env)) return json({ error: "forbidden" }, 403);
 
+    if (url.pathname === "/api/v1/catalog/import-official") { try { return await handleOfficialCatalogImport(request, env, claims); } catch (error) { console.error("official_catalog_import_failed", String(error?.message || error)); return json({error:"import_failed"},500); } }
     if (url.pathname === "/api/v1/backup") {
       try { return await handleBackup(request, env); }
       catch { return json({ error: "backup_failed" }, 500); }
