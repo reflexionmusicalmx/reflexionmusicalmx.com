@@ -286,6 +286,17 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     assert.equal(initialTrackLinks.status, 200);
     assert.deepEqual(await initialTrackLinks.json(), { links: [] });
 
+    const rejectedTrackLinkOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      method: "POST",
+      headers: {
+        ...trackHeaders,
+        "Origin": "https://attacker.example",
+      },
+      body: JSON.stringify({ platform: "spotify", url: "https://open.spotify.com/track/example" }),
+    }), trackEnv);
+    assert.equal(rejectedTrackLinkOrigin.status, 403);
+    assert.deepEqual(await rejectedTrackLinkOrigin.json(), { error: "origin_not_allowed" });
+
     const createdTrackLink = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
       method: "POST",
       headers: trackHeaders,
