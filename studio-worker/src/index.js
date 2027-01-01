@@ -299,7 +299,7 @@ async function handleAssets(request, env, claims, url) {
     const size = Number(request.headers.get("X-File-Size") || request.headers.get("Content-Length") || 0);
     let filename = String(request.headers.get("X-File-Name") || "archivo");
     try { filename = decodeURIComponent(filename); } catch {}
-    filename = filename.replace(/[\\/\r\n\0]/g, "_").slice(0,180);
+    filename = filename.replace(/[\/\r\n\0]/g, "_").slice(0,180);
     const category = String(request.headers.get("X-Asset-Category") || "other");
     const relatedTitle = String(request.headers.get("X-Related-Title") || "").trim().slice(0,180);
     const notes = String(request.headers.get("X-Asset-Notes") || "").trim().slice(0,1000);
@@ -586,7 +586,7 @@ async function handleReleaseLinks(request, env, claims, url) {
 
 async function handleTrackLinks(request, env, claims, url) {
   if (!env.DB) return json({error:"storage_not_configured"},503);
-  const match=url.pathname.match(/^\\/api\\/v1\\/tracks\\/([a-f0-9-]{36})\\/links(?:\\/([a-f0-9-]{36}))?$/i);
+  const match=url.pathname.match(/^\/api\/v1\/tracks\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i);
   if(!match)return json({error:"not_found"},404);
   const trackId=match[1],linkId=match[2]||null;
   if(request.method==="GET"&&!linkId){
@@ -718,7 +718,7 @@ export default {
       try { return await handleReleaseLinks(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
     }
-    if (/^\\/api\\/v1\\/tracks\\/([a-f0-9-]{36})\\/links(?:\\/([a-f0-9-]{36}))?$/i.test(url.pathname)) {
+    if (/^\/api\/v1\/tracks\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i.test(url.pathname)) {
       try { return await handleTrackLinks(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
     }
