@@ -121,7 +121,7 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
  </div>
  <div class="archive-section-title" style="margin-top:28px"><div><div class="eyebrow">Colección publicada</div><h2>Tu discografía</h2></div><button class="btn" type="button" data-view="catalog">Administrar catálogo →</button></div>
  <div class="archive-grid" id="archiveGrid"><div class="panel muted">Cargando tu colección desde D1…</div></div>
- <p class="muted" id="archiveMessage" role="status"></p>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" id="importOfficialCatalog">Importar catálogo oficial completo</button></div><p class="muted" id="importCatalogMessage" role="status">Importa los 21 lanzamientos y 244 pistas oficiales. Conserva los registros existentes.</p><p class="muted" id="archiveMessage" role="status"></p>
  <div class="sectionhead"><h2>Accesos rápidos</h2><span class="muted">Prototipo de navegación</span></div>
  <div class="cards">
   <button type="button" class="panel release quick-link" data-view="catalog" aria-label="Abrir discografía"><div class="cover">♫</div><div><h3>Discografía</h3><p>Álbumes, sencillos y pistas</p></div><span class="more">→</span></button>
@@ -501,6 +501,23 @@ $("platformRows").addEventListener("click",async e=>{const id=e.target.dataset.l
 $("refreshPlatformLinks").addEventListener("click",loadPlatformLinks);
 
 
+
+async function importOfficialCatalog(){
+ const button=$("importOfficialCatalog"),message=$("importCatalogMessage");
+ if(!confirm("Importar los 21 lanzamientos oficiales y sus pistas a D1, conservando los registros existentes?"))return;
+ button.disabled=true;message.textContent="Importando catálogo oficial…";
+ try{
+  const response=await fetch("/catalog-official.json",{cache:"no-store"});
+  if(!response.ok)throw Error("No se pudo leer el catálogo oficial: "+response.status);
+  const dataset=await response.json();
+  const result=await api("/v1/catalog/import-official",{method:"POST",body:JSON.stringify(dataset)});
+  message.textContent="Importación completada: "+result.created+" lanzamientos nuevos; "+result.matched+" reconocidos; "+result.tracks_added+" pistas agregadas; "+result.links_added+" enlaces. Total D1: "+result.totals.releases+" lanzamientos y "+result.totals.tracks+" pistas.";
+  await loadArchive();await loadCatalog();
+ }catch(error){message.textContent="Importación no completada: "+String(error.message||error)}
+ finally{button.disabled=false}
+}
+
+$("importOfficialCatalog")?.addEventListener("click",importOfficialCatalog);
 $("downloadBackup").addEventListener("click",async()=>{const el=$("backupMessage");el.textContent="Preparando respaldo privado…";try{const r=await fetch("/api/v1/backup",{headers:{"Accept":"application/json"}});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||"backup_failed")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="rmx-studio-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);el.textContent="Respaldo de metadatos D1 descargado."}catch(e){el.textContent="No se pudo exportar: "+e.message}});
 
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
