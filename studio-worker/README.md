@@ -20,7 +20,8 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `ACCESS_TEAM_DOMAIN`: hostname del equipo Cloudflare Access, sin protocolo.
 - `ACCESS_AUD`: AUD Tag de la aplicación Access.
 - `ALLOWED_EMAILS`: correos autorizados separados por comas.
-- `APP_ORIGIN`: origen HTTPS exacto de la interfaz de producción, sin barra final.\n- `APP_ORIGINS` (opcional): orígenes HTTPS adicionales autorizados, separados por comas y sin barra final; usarlo para Preview sin sustituir `APP_ORIGIN`.
+- `APP_ORIGIN`: origen HTTPS exacto de la interfaz de producción, sin barra final.
+- `APP_ORIGINS` (opcional): orígenes HTTPS adicionales autorizados, separados por comas y sin barra final; usarlo para Preview sin sustituir `APP_ORIGIN`.
 - `DB`: binding D1 de la base privada.
 - `ASSETS`: binding al bucket R2 privado.
 
