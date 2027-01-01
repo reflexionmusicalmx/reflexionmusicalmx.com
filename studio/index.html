@@ -63,7 +63,21 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 :root[data-theme="light"] .theme-toggle{background:#fff4bf;color:#594800;border-color:#d2b900}
 :root[data-theme="light"] .toast{background:#fff6c8;color:#514000;border-color:#d2b900}
 @media(max-width:680px){.top{align-items:flex-start;flex-wrap:wrap}.top-heading{gap:12px;flex-wrap:wrap}.header-brand-logo{width:54px;height:54px}.header-brand-copy strong{font-size:12px}.header-brand-copy small{font-size:10px}.page-heading h1{font-size:25px}.topright{gap:7px}.theme-toggle{padding:7px 9px;font-size:12px}}
-.asset-thumb{width:64px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.asset-filemark{display:inline-flex;width:64px;height:54px;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);font-size:11px;font-weight:800;color:var(--accent)}</style>
+.asset-thumb{width:64px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.asset-filemark{display:inline-flex;width:64px;height:54px;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);font-size:11px;font-weight:800;color:var(--accent)}
+/* Vinyl Archive · primera etapa del rediseño */
+.archive-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:250px;overflow:hidden;padding:30px clamp(22px,4vw,48px);margin:0 0 30px;border:1px solid #514400;border-radius:20px;background:linear-gradient(105deg,#17150a 0%,#101010 54%,#211900 100%);box-shadow:0 18px 48px #0005}
+.archive-hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 82% 50%,#b18b0022,transparent 35%);pointer-events:none}
+.archive-hero-copy{position:relative;z-index:1;max-width:610px}.archive-hero h2{font-size:clamp(28px,3.5vw,44px);line-height:1.08;letter-spacing:-.045em;margin:10px 0}.archive-hero h2 span{color:#ffe000}.archive-hero p{max-width:480px;color:#c4c0ae;margin:0 0 20px}.archive-hero .btn{display:inline-flex;gap:12px;align-items:center;padding:12px 18px}
+.archive-record{position:relative;z-index:1;width:190px;height:190px;flex:0 0 190px;border-radius:50%;background:repeating-radial-gradient(circle at center,#111 0 3px,#242424 4px 5px,#0b0b0b 6px 8px);border:1px solid #4b4b4b;box-shadow:0 12px 32px #000b, inset 0 0 20px #000;display:grid;place-items:center;animation:archive-float 7s ease-in-out infinite}
+.archive-record:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid #ffffff18}.archive-record-label{width:66px;height:66px;border-radius:50%;background:#ffe000;color:#101010;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 22px #ffe00035}.archive-record-label span{font-size:9px;font-weight:900;letter-spacing:.12em}.archive-record-label b{font-size:20px}.archive-record-label small{font-size:5px;font-weight:900;text-align:center;letter-spacing:.04em}
+.archive-hero-caption{position:absolute;right:24px;bottom:18px;z-index:1;display:grid;text-align:right;gap:2px;color:#ffe000;font-size:9px;letter-spacing:.18em}.archive-hero-caption b{color:#8d8876;font-size:8px}
+.archive-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 8px}.archive-section-title h2{font-size:20px;margin:2px 0 0}
+#home .grid{margin-top:14px}#home .stat{position:relative;overflow:hidden;min-height:132px;background:linear-gradient(145deg,#1b1b1b,#101010);border-color:#333;border-radius:15px;transition:transform .2s,border-color .2s,box-shadow .2s}#home .stat:hover{transform:translateY(-3px);border-color:#8c7600;box-shadow:0 12px 28px #0007}#home .stat strong{font-size:34px}
+#home .quick-link{position:relative;min-height:105px;background:linear-gradient(145deg,#191919,#101010);border-color:#343434;transition:transform .2s,border-color .2s,background .2s}#home .quick-link:hover{border-color:#a58b00;background:linear-gradient(145deg,#211e0c,#111);transform:translateY(-3px)}#home .quick-link .cover{border-radius:50%;background:repeating-radial-gradient(circle at center,#101010 0 2px,#282828 3px 4px,#101010 5px 6px);border:1px solid #5d5000;color:#ffe000;font-size:22px;box-shadow:0 5px 14px #0008}
+@keyframes archive-float{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.archive-record{animation:none}#home .stat,#home .quick-link{transition:none}}
+@media(max-width:680px){.archive-hero{min-height:210px;padding:22px;gap:8px}.archive-hero-copy{max-width:72%}.archive-hero h2{font-size:27px}.archive-hero p{font-size:12px}.archive-record{width:100px;height:100px;flex-basis:100px}.archive-record-label{width:40px;height:40px}.archive-record-label b{font-size:13px}.archive-record-label span{font-size:6px}.archive-record-label small{font-size:4px}.archive-hero-caption{display:none}.archive-section-title{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
 <div class="shell" id="shell">
@@ -71,8 +85,8 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
  <div class="brand"><img class="brand-logo" src="https://reflexionmusicalmx.com/images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo de Reflexión Musical MX"><div class="brand-copy"><strong>RMX STUDIO</strong></div></div>
  <div class="navlabel">Espacio de trabajo</div>
  <nav class="nav" id="nav">
-  <button class="active" data-view="home"><span class="ico">⌂</span>Resumen</button>
-  <button data-view="catalog"><span class="ico">◈</span>Discografía</button>
+  <button class="active" data-view="home"><span class="ico">⌂</span>Escritorio</button>
+  <button data-view="catalog"><span class="ico">◈</span>Colección</button>
   <button data-view="lyrics"><span class="ico">≋</span>Letras</button>
   <button data-view="covers"><span class="ico">▧</span>Portadas</button>
   <button data-view="platforms"><span class="ico">↗</span>Plataformas</button>
@@ -84,6 +98,12 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 <header class="top"><div class="top-heading"><div class="header-brand"><img class="header-brand-logo" src="https://reflexionmusicalmx.com/images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo de Reflexión Musical MX"><div class="header-brand-copy"><strong>RMX STUDIO</strong></div></div><div class="page-heading"><div class="eyebrow">Centro de control editorial</div><h1 id="pageTitle">Resumen general</h1></div></div><div class="topright"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">☀ Modo claro</button><span class="demo" id="connectionStatus">● CONECTANDO…</span><a class="logout-link" href="/cdn-cgi/access/logout" title="Cerrar sesión de Cloudflare Access">↪ Cerrar sesión</a></div></header>
 <div class="notice"><b>Espacio administrativo privado.</b> Discografía, letras, archivo privado, portadas y enlaces de plataformas se gestionan en Cloudflare D1 y R2. Todo permanece privado: guardar aquí no publica cambios en el sitio público.</div>
 <section class="view active" id="home">
+ <section class="archive-hero">
+  <div class="archive-hero-copy"><div class="eyebrow">Tu estudio · Tu colección · Tu historia</div><h2>Todo tu universo musical,<br><span>en un solo lugar.</span></h2><p>Explora tus lanzamientos, organiza canciones y mantén cada recurso conectado.</p><button type="button" class="btn primary" data-view="catalog">Abrir biblioteca <span aria-hidden="true">→</span></button></div>
+  <div class="archive-record" aria-hidden="true"><div class="archive-record-label"><span>RMX</span><b>♪</b><small>REFLEXIÓN<br>MUSICAL MX</small></div></div>
+  <div class="archive-hero-caption"><span>RMX ARCHIVE</span><b>COLECCIÓN MUSICAL</b></div>
+ </section>
+ <div class="archive-section-title"><div><div class="eyebrow">Vista general</div><h2>Tu archivo musical</h2></div><span class="muted">Inventario conectado</span></div>
  <div class="grid">
   <div class="stat"><span>Álbumes registrados</span><strong>12</strong><small>Catálogo auditado</small></div>
   <div class="stat"><span>Sencillos y EP</span><strong>9</strong><small>Catálogo auditado</small></div>
@@ -188,10 +208,10 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 </section>
 </main>
 </div>
-<nav class="mobilebar" id="mobileNav"><button class="active" data-view="home"><span>⌂</span>Inicio</button><button data-view="catalog"><span>◈</span>Catálogo</button><button data-view="lyrics"><span>≋</span>Letras</button><button data-view="covers"><span>▧</span>Portadas</button><button data-view="editorial"><span>✦</span>Editorial</button><button data-view="assets"><span>▣</span>Archivo</button><button data-view="drafts"><span>◷</span>Borradores</button></nav>
+<nav class="mobilebar" id="mobileNav"><button class="active" data-view="home"><span>⌂</span>Escritorio</button><button data-view="catalog"><span>◈</span>Colección</button><button data-view="lyrics"><span>≋</span>Letras</button><button data-view="covers"><span>▧</span>Portadas</button><button data-view="editorial"><span>✦</span>Editorial</button><button data-view="assets"><span>▣</span>Archivo</button><button data-view="drafts"><span>◷</span>Borradores</button></nav>
 <div class="toast" id="toast"></div>
 <script>
-const titles={home:"Resumen general",catalog:"Discografía",lyrics:"Editor de letras",covers:"Portadas",platforms:"Plataformas",editorial:"Contenido editorial",assets:"Archivo de recursos",drafts:"Borradores"};
+const titles={home:"Biblioteca musical",catalog:"Colección",lyrics:"Editor de letras",covers:"Portadas",platforms:"Plataformas",editorial:"Contenido editorial",assets:"Archivo de recursos",drafts:"Borradores"};
 let releases=[{title:"Voces de Cambio 1",type:"Álbum",tracks:15},{title:"Voces de Cambio 2",type:"Álbum",tracks:15},{title:"Estado contra Estado",type:"Álbum",tracks:17},{title:"Luz entre las sombras",type:"Álbum",tracks:16},{title:"We rise as one",type:"Sencillo",tracks:1},{title:"Gracias 2025",type:"Sencillo",tracks:1}];
 const $=id=>document.getElementById(id);
 const themeRoot=document.documentElement;
