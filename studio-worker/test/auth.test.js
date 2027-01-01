@@ -14,6 +14,7 @@ test("rejects requests without a Cloudflare Access JWT", async () => {
     "/api/v1/session",
     "/api/v1/drafts",
     "/api/v1/catalog",
+    "/api/v1/tracks/123e4567-e89b-42d3-a456-426614174000/links",
     "/api/v1/lyrics",
     "/api/v1/editorial",
     "/api/v1/assets",
