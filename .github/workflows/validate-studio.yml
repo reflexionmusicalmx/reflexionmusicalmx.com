@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - public-redesign-v1
+      - studio-navegacion-ventanas
     paths:
       - "studio/**"
       - "studio-worker/**"
