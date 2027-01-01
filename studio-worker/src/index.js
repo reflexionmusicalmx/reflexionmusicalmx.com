@@ -620,7 +620,7 @@ async function handleTrackLinks(request, env, claims, url) {
 async function handleBackup(request,env){
  if(request.method!=="GET")return json({error:"method_not_allowed"},405);
  if(!env.DB)return json({error:"storage_not_configured"},503);
- const names=["releases","tracks","release_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
+ const names=["releases","tracks","release_links","track_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
  const backup={format:"rmx-studio-backup",version:1,created_at:new Date().toISOString(),included_tables:names,assets_binary_included:false,restore_supported:false,tables:{}};
  // Fail the export if any expected table is missing. A partial backup must never look complete.
  for(const name of names){
