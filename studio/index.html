@@ -175,8 +175,14 @@ body{background:#080808;color:#fff}
 #shell .archive-record{position:relative;overflow:hidden;background:#080808;border:3px solid #ffe000;outline:1px solid #ffe00066;outline-offset:5px;box-shadow:0 0 0 1px #ffe00022,0 0 26px #ffe00025}
 #shell .archive-record:before{inset:0;border:0;border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 5px,#ffffff12 6px 7px,transparent 8px 12px);box-shadow:inset 0 0 24px #000;pointer-events:none}
 #shell .archive-record-label{position:absolute;inset:0;width:auto;height:auto;padding:0;margin:0;border:0;border-radius:50%;background:transparent;box-shadow:none;z-index:2;overflow:hidden}
-#shell .archive-record-label img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;transform:scale(1.85);transform-origin:center;filter:drop-shadow(0 0 5px #000)}
+#shell .archive-record-label img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;transform:scale(1);transform-origin:center;filter:drop-shadow(0 0 5px #000)}
 @media(max-width:680px){#shell .archive-record-label{inset:0;width:auto;height:auto}}
+
+/* Logo vuelve a su proporción anterior; lema manuscrito */
+#shell .archive-record-label img{object-fit:contain;transform:scale(1);}
+#shell .archive-hero-caption{right:24px;bottom:13px;display:block;color:#ffe000;text-align:right;}
+#shell .archive-hero-caption b{color:#ffe000;font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-size:15px;font-weight:600;font-style:italic;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #000;}
+@media(max-width:680px){#shell .archive-hero-caption{right:12px;bottom:8px}#shell .archive-hero-caption b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -206,7 +212,7 @@ body{background:#080808;color:#fff}
    <button type="button" class="btn primary" data-view="catalog">Abrir catálogo <span aria-hidden="true">→</span></button>
   </div>
   <div class="archive-record" aria-hidden="true"><div class="archive-record-label"><img src="https://reflexionmusicalmx.com/images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt=""></div></div>
-  <div class="archive-hero-caption"><span>RMX STUDIO</span><b>ERES LO QUE ESCUCHAS</b></div>
+  <div class="archive-hero-caption"><b> Eres lo que escuchas </b></div>
  </section>
  <div class="dashboard-section-title"><div><div class="eyebrow">VISTA GENERAL</div><h2>Tu archivo musical</h2></div><span class="muted">Inventario conectado a D1</span></div>
  <div class="grid dashboard-stats" id="archiveStats">
