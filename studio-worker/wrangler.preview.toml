@@ -1,0 +1,19 @@
+# Dedicated RMX Studio Preview Worker.
+# Initial deployment is intentionally fail-closed: no Access AUD or allowed email
+# is configured, so the Worker rejects every request until Access is configured.
+name = "rmx-studio-preview"
+main = "src/index.js"
+account_id = "ee7411b696598e8ac231337fdef7d30a"
+compatibility_date = "2026-12-01"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "purple-mountain-3346.cloudflareaccess.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rmx-studio-db-test"
+database_id = "e1493f5b-924d-4f21-ac79-b8985cfb860a"
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "rmx-studio-assets-test"
