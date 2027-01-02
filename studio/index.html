@@ -183,6 +183,11 @@ body{background:#080808;color:#fff}
 #shell .archive-hero-caption{right:24px;bottom:13px;display:block;color:#ffe000;text-align:right;}
 #shell .archive-hero-caption b{color:#ffe000;font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-size:15px;font-weight:600;font-style:italic;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #000;}
 @media(max-width:680px){#shell .archive-hero-caption{right:12px;bottom:8px}#shell .archive-hero-caption b{font-size:12px}}
+
+/* Lema ubicado en el espacio libre bajo el texto principal, no junto al vinilo */
+#shell .archive-hero-caption{left:20%;right:210px;bottom:22px;display:flex;justify-content:center;align-items:center;text-align:center;z-index:3;pointer-events:none}
+#shell .archive-hero-caption b{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(17px,2vw,23px);font-weight:600;font-style:italic;letter-spacing:.01em;color:#ffe000;text-transform:none;white-space:nowrap;text-shadow:0 2px 5px #000}
+@media(max-width:680px){#shell .archive-hero-caption{left:16px;right:150px;bottom:14px;justify-content:center}#shell .archive-hero-caption b{font-size:clamp(12px,3vw,16px)}}
 </style>
 </head>
 <body>
