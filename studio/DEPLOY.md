@@ -2,29 +2,42 @@
 
 ## Estado y separación de entornos
 
-RMX Studio es un proyecto administrativo separado del sitio público. La interfaz está en `studio/`; su Pages Function `studio/functions/api/[[path]].js` reenvía las solicitudes mediante el Service Binding `RMX_API` al Worker privado `rmx-studio`.
+RMX Studio es un proyecto administrativo separado del sitio público. La interfaz está en `studio/`; su Pages Function `studio/functions/api/[[path]].js` reenvía las solicitudes al Worker mediante Service Bindings.
 
-El código de RMX Studio se mantiene en la rama `studio-navegacion-ventanas`. El rediseño del sitio público permanece separado en `public-redesign-v1`; no mezclar ambas ramas. Las capturas anteriores identificaban Pages `rmx-studio-pages`, Worker `rmx-studio`, binding `RMX_API`, D1 de producción `rmx-studio-db` y R2 `rmx-studio-assets`. La base de pruebas identificada es `rmx-studio-db-test`. **No modificar los bindings existentes, no migrar producción y no asumir que esta rama ya está desplegada.**
+El código de RMX Studio se mantiene en la rama `studio-navegacion-ventanas`. El rediseño del sitio público permanece separado en `public-redesign-v1`; no mezclar ambas ramas. **No modificar `main`, producción, DNS, Access ni bindings productivos.**
 
 ## Flujo de solicitudes
 
 1. El navegador llama rutas relativas `/api/*` en el origen Pages.
-2. `studio/functions/api/[[path]].js` reenvía la solicitud mediante `RMX_API`.
-3. El Worker valida el JWT de Cloudflare Access, el correo autorizado y el origen de escritura.
-4. D1 almacena los metadatos; R2 almacena los archivos binarios en un bucket privado.
+2. La Pages Function selecciona el binding según `RMX_ENV`:
+   - `RMX_ENV=preview`: exige `RMX_API_PREVIEW`.
+   - cualquier otro valor: utiliza el binding de producción existente `RMX_API`.
+3. El Worker valida JWT de Cloudflare Access, correo autorizado y origen de escritura.
+4. D1 almacena metadatos y R2 almacena archivos privados.
 
-No habilitar acceso público al bucket R2. No crear DNS ni vincular el dominio público para esta tarea.
+**Protección fail-closed:** si `RMX_ENV=preview` está definido y falta `RMX_API_PREVIEW`, la función responde `503 preview_api_binding_not_configured`; nunca hace fallback al Worker productivo.
 
-## Configuración que debe existir
+## Configuración existente de producción (no modificar)
 
-- Pages: proyecto `rmx-studio-pages`, raíz `studio`, salida `.`, sin comando de build.
-- Pages Service Binding: `RMX_API` → Worker `rmx-studio`.
-- Worker D1 binding: `DB` → `rmx-studio-db`.
-- Worker R2 binding: `ASSETS` → `rmx-studio-assets`.
-- Worker variables: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`, `APP_ORIGIN` y, solo para previews autorizadas, `APP_ORIGINS` (lista separada por comas).
-- Cloudflare Access: mantener protección para todo el tráfico y política Allow limitada a las cuentas autorizadas.
+- Pages: `rmx-studio-pages`, raíz `studio`, salida `.`, sin comando de build.
+- Pages Service Binding `RMX_API` → Worker productivo `rmx-studio`.
+- Worker productivo D1 `DB` → `rmx-studio-db`.
+- Worker productivo R2 `ASSETS` → `rmx-studio-assets`.
 
-Los nombres anteriores reflejan la configuración revisada en capturas anteriores; antes de modificar algo, confirmar que siguen siendo los nombres y bindings activos. Nunca copiar los valores secretos al repositorio o al chat.
+## Configuración requerida para Preview (pendiente de realizar en Cloudflare)
+
+En Pages → `rmx-studio-pages` → Settings → Functions → Preview (no Production):
+
+- Variable `RMX_ENV` = `preview`.
+- Service Binding `RMX_API_PREVIEW` → Worker de pruebas dedicado (nombre propuesto: `rmx-studio-preview`).
+
+El Worker de pruebas debe ejecutar el mismo código de `studio-worker/src/index.js), pero con bindings exclusivos:
+- D1 `DB` → `rmx-studio-db-test`.
+- R2 `ASSETS` → bucket de pruebas dedicado. No usar `rmx-studio-assets`.
+
+No apuntar `RMX_API_PREVIEW` al Worker `rmx-studio`. No copiar secretos al repositorio. Mantener Cloudflare Access activo y autorizar el hostname Preview exacto en las comprobaciones de origen del Worker de pruebas. No añadir dominios amplios ni comodines.
+
+**Importante:** el cambio de código por sí solo no crea ni configura el Worker de pruebas, el binding de Pages ni el bucket R2. Hasta que esos tres recursos estén configurados, Preview debe fallar con 503 en lugar de acceder a producción.
 
 ## Migraciones D1
 
@@ -35,57 +48,39 @@ El repositorio contiene ocho migraciones. Antes de ejecutar cualquiera, revisar 
 - `0003_assets.sql`: metadatos de recursos.
 - `0004_catalog.sql`: lanzamientos y pistas.
 - `0005_lyrics.sql`: letras e historial.
-- `0006_release_links.sql`: enlaces de plataformas por lanzamiento.
-- `0007_track_links.sql`: enlaces de plataformas por canción.
-- `0008_audiomack_release_links.sql`: amplía las plataformas permitidas para enlaces por lanzamiento e incluye Audiomack, conservando los enlaces existentes.
+- `0006_release_links.sql`: enlaces por lanzamiento.
+- `0007_track_links.sql`: enlaces por canción.
+- `0008_audiomack_release_links.sql`: incluye Audiomack conservando enlaces existentes.
 
-El orden es importante por las relaciones entre lanzamientos, pistas, letras y recursos. La migración 0008 debe aplicarse solo a la base de pruebas después de revisar el historial. No aplicarla a producción.
+Aplicar migraciones solo a la base de pruebas después de revisar el historial. No aplicarlas a producción.
 
 ## Capacidades del código
 
 - Borradores en D1.
 - Discografía y pistas en D1.
-- Letras con historial de versiones en D1.
-- Historias, reflexiones y otros contenidos editoriales en D1.
-- Archivo de recursos privado en R2 con metadatos en D1.
-- Portadas asociadas a lanzamientos.
-- Enlaces de plataformas por lanzamiento y por canción.
-- Plataformas compatibles: Spotify, YouTube, YouTube Music, Apple Music, Amazon Music, SoundCloud, Deezer, Tidal y Audiomack.
+- Letras con historial de versiones.
+- Contenido editorial.
+- Archivo privado R2 con metadatos D1.
+- Portadas y enlaces de plataformas por lanzamiento y canción.
 - Exportación JSON de metadatos D1.
 
-El respaldo JSON **no incluye los archivos binarios de R2 ni admite restauración automática**. Incluye un manifiesto que declara las tablas exportadas y estas limitaciones. Si falta una tabla esperada, la exportación falla completa en lugar de ocultar la ausencia y generar un archivo parcial. Los objetos R2 requieren una copia independiente del bucket.
+El respaldo JSON no incluye archivos binarios R2 ni admite restauración automática.
 
-## Secuencia de pruebas recomendada
+## Secuencia de pruebas
 
-Después de confirmar despliegue y migraciones:
+Solo después de verificar que Preview responde a través del Worker de pruebas y que sus bindings son los de prueba:
 
 1. Abrir RMX Studio pasando por Cloudflare Access.
-2. Comprobar el indicador de sesión.
-3. Leer el catálogo y las letras.
-4. Crear un borrador de prueba, recargar y confirmar persistencia.
-5. Crear un lanzamiento de prueba y una pista; después editar y verificar.
-6. Subir una imagen de prueba, abrirla desde el archivo privado y confirmar persistencia.
-7. Asociar la imagen a un lanzamiento de prueba.
-8. Guardar y eliminar un enlace HTTPS de prueba.
-9. Crear y editar una letra y revisar el historial.
-10. Exportar el respaldo JSON y comprobar que contiene metadatos, no archivos binarios.
+2. Comprobar sesión y lectura de catálogo/letras.
+3. Crear un borrador de prueba, recargar y confirmar persistencia.
+4. Crear y editar lanzamiento y pista de prueba.
+5. Subir y abrir una imagen de prueba.
+6. Guardar y eliminar un enlace HTTPS de prueba.
+7. Crear y editar una letra y revisar historial.
+8. Exportar el respaldo JSON.
 
-No usar registros reales para pruebas destructivas. No eliminar datos existentes como parte de la verificación.
+No usar registros reales para pruebas destructivas.
 
-## Límites de esta rama
+## Estado de despliegue
 
-- Los cambios de RMX Studio en `studio-navegacion-ventanas` no implican que Pages o el Worker los hayan desplegado.
-- El rediseño público permanece en `public-redesign-v1`.
-- No cambiar `main`, los bindings existentes, la rama de producción, DNS ni publicar datos al sitio público.
-- Cualquier paso que cambie producción requiere revisión y autorización explícita.
-
-
-### Relaciones de catálogo y letras
-El Worker valida que una letra no se vincule a una pista de otro lanzamiento. La eliminación de pistas, lanzamientos y recursos de portada incluye pasos explícitos para limpiar las referencias relacionadas. Estas operaciones se han revisado estáticamente en la rama de trabajo; todavía requieren prueba real con datos de prueba en D1/R2 antes de desplegar.
-
-
-## Habilitar Preview de forma segura (sin cambiar producción)
-
-El Preview específico de RMX Studio para `studio-navegacion-ventanas` todavía no está verificado. No asumir que el hostname de `public-redesign-v1` corresponde a esta rama ni que el código ya está desplegado.
-
-Antes de probar, solo se debe comprobar en Cloudflare qué Preview existe y qué bindings están asociados. Mantener intactos los bindings actuales, `APP_ORIGIN`, `APP_ORIGINS`, Cloudflare Access, DNS y producción. No crear tokens, aplicaciones Access ni configuraciones adicionales como parte de esta revisión.
+Los cambios en `studio-navegacion-ventanas` no implican que Worker o bindings estén desplegados. El Preview de Pages ya fue identificado, pero el Worker al que estaba conectado utilizaba bindings de producción. No declarar el aislamiento terminado hasta comprobar la ruta completa Pages Preview → Worker Preview → D1 test y R2 test.

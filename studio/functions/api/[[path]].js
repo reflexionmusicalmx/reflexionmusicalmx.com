@@ -1,16 +1,24 @@
-// Cloudflare Pages Function: same-origin API proxy to the private Worker.
-// Configure a Pages Service Binding named RMX_API targeting Worker "rmx-studio".
+// Cloudflare Pages Function: route the Preview environment to a dedicated test Worker.
+// Production continues to use the existing RMX_API binding.
+// Configure RMX_ENV=preview and RMX_API_PREVIEW only in Pages Preview settings.
 export async function onRequest(context) {
-  const binding = context.env.RMX_API;
+  const isPreview = String(context.env.RMX_ENV || "").trim().toLowerCase() === "preview";
+  const binding = isPreview ? context.env.RMX_API_PREVIEW : context.env.RMX_API;
+
   if (!binding || typeof binding.fetch !== "function") {
-    return Response.json({ error: "api_binding_not_configured" }, { status: 503 });
+    return Response.json(
+      { error: isPreview ? "preview_api_binding_not_configured" : "api_binding_not_configured" },
+      { status: 503 },
+    );
   }
 
   const incoming = new URL(context.request.url);
-  const target = new URL(incoming.pathname + incoming.search, "https://rmx-studio.reflexionmusicalmx.workers.dev");
+  const target = new URL(
+    incoming.pathname + incoming.search,
+    "https://rmx-studio.reflexionmusicalmx.workers.dev",
+  );
 
-  // Preserve the original request headers, including Cloudflare Access JWT assertion
-  // and the browser Origin, so the Worker can independently validate both.
+  // Preserve the Access JWT assertion and browser Origin for independent Worker validation.
   const forwarded = new Request(target.toString(), context.request);
   return binding.fetch(forwarded);
 }
