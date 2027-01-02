@@ -299,7 +299,7 @@ async function handleAssets(request, env, claims, url) {
     const size = Number(request.headers.get("X-File-Size") || request.headers.get("Content-Length") || 0);
     let filename = String(request.headers.get("X-File-Name") || "archivo");
     try { filename = decodeURIComponent(filename); } catch {}
-    filename = filename.replace(/[\\/\r\n\0]/g, "_").slice(0,180);
+    filename = filename.replace(/[\/\r\n\0]/g, "_").slice(0,180);
     const category = String(request.headers.get("X-Asset-Category") || "other");
     const relatedTitle = String(request.headers.get("X-Related-Title") || "").trim().slice(0,180);
     const notes = String(request.headers.get("X-Asset-Notes") || "").trim().slice(0,1000);
@@ -550,7 +550,8 @@ const LINK_HOSTS = {
  spotify:["open.spotify.com"], youtube:["youtube.com","www.youtube.com","youtu.be"],
  youtube_music:["music.youtube.com"], apple_music:["music.apple.com"],
  amazon_music:["music.amazon.com"], soundcloud:["soundcloud.com","www.soundcloud.com"],
- deezer:["deezer.com","www.deezer.com"], tidal:["tidal.com","www.tidal.com"]
+ deezer:["deezer.com","www.deezer.com"], tidal:["tidal.com","www.tidal.com"],
+ audiomack:["audiomack.com","www.audiomack.com"]
 };
 async function handleReleaseLinks(request, env, claims, url) {
  const m=url.pathname.match(/^\/api\/v1\/catalog\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i);
@@ -584,10 +585,43 @@ async function handleReleaseLinks(request, env, claims, url) {
 }
 
 
+async function handleTrackLinks(request, env, claims, url) {
+  if (!env.DB) return json({error:"storage_not_configured"},503);
+  const match=url.pathname.match(/^\/api\/v1\/tracks\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i);
+  if(!match)return json({error:"not_found"},404);
+  const trackId=match[1],linkId=match[2]||null;
+  if(request.method==="GET"&&!linkId){
+    const result=await env.DB.prepare("SELECT id,track_id,platform,label,url,created_at,updated_at FROM track_links WHERE track_id=? ORDER BY platform,label").bind(trackId).all();
+    return json({links:result.results||[]});
+  }
+  if(!requireSameOrigin(request,env))return json({error:"origin_not_allowed"},403);
+  if(request.method==="POST"&&!linkId){
+    const parsed=await readJson(request);if(parsed.error)return json({error:parsed.error},400);
+    const v=parsed.value||{},platform=String(v.platform||""),label=typeof v.label==="string"?v.label.trim().slice(0,100):"",raw=typeof v.url==="string"?v.url.trim():"";
+    if(!Object.hasOwn(LINK_HOSTS,platform)&&platform!=="other")return json({error:"invalid_platform"},422);
+    let parsedUrl;try{parsedUrl=new URL(raw)}catch{return json({error:"invalid_url"},422)}
+    if(parsedUrl.protocol!=="https:"||parsedUrl.username||parsedUrl.password||raw.length>2048)return json({error:"invalid_url"},422);
+    const allowed=LINK_HOSTS[platform];if(allowed&&!allowed.includes(parsedUrl.hostname.toLowerCase()))return json({error:"platform_host_mismatch"},422);
+    const id=crypto.randomUUID(),now=new Date().toISOString();
+    try{await env.DB.prepare("INSERT INTO track_links (id,track_id,platform,label,url,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").bind(id,trackId,platform,label,parsedUrl.toString(),now,now).run()}
+    catch{return json({error:"duplicate_link_or_track_missing"},409)}
+    await writeAudit(env,{actor:claims.email,action:"track_link.create",entityType:"track_link",entityId:id,outcome:"success"});
+    return json({id,track_id:trackId,platform,label,url:parsedUrl.toString(),created_at:now,updated_at:now},201);
+  }
+  if(request.method==="DELETE"&&linkId){
+    const result=await env.DB.prepare("DELETE FROM track_links WHERE id=? AND track_id=?").bind(linkId,trackId).run();
+    if(!result.meta?.changes)return json({error:"link_not_found"},404);
+    await writeAudit(env,{actor:claims.email,action:"track_link.delete",entityType:"track_link",entityId:linkId,outcome:"success"});
+    return json({deleted:true});
+  }
+  return json({error:"method_not_allowed"},405);
+}
+
+
 async function handleBackup(request,env){
  if(request.method!=="GET")return json({error:"method_not_allowed"},405);
  if(!env.DB)return json({error:"storage_not_configured"},503);
- const names=["releases","tracks","release_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
+ const names=["releases","tracks","release_links","track_links","lyrics","lyric_versions","editorial_items","drafts","assets","audit_log"];
  const backup={format:"rmx-studio-backup",version:1,created_at:new Date().toISOString(),included_tables:names,assets_binary_included:false,restore_supported:false,tables:{}};
  // Fail the export if any expected table is missing. A partial backup must never look complete.
  for(const name of names){
@@ -683,6 +717,10 @@ export default {
     }
     if (/^\/api\/v1\/catalog\/[a-f0-9-]{36}\/links(?:\/[a-f0-9-]{36})?$/i.test(url.pathname)) {
       try { return await handleReleaseLinks(request, env, claims, url); }
+      catch { return json({ error: "internal_error" }, 500); }
+    }
+    if (/^\/api\/v1\/tracks\/([a-f0-9-]{36})\/links(?:\/([a-f0-9-]{36}))?$/i.test(url.pathname)) {
+      try { return await handleTrackLinks(request, env, claims, url); }
       catch { return json({ error: "internal_error" }, 500); }
     }
     if (url.pathname === "/api/v1/catalog" || /^\/api\/v1\/catalog\//.test(url.pathname)) {
