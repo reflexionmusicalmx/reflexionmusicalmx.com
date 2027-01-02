@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Exact Cloudflare Access team hostname, without protocol.
-ACCESS_TEAM_DOMAIN = "REPLACE_WITH_ACCESS_TEAM_HOSTNAME"
+ACCESS_TEAM_DOMAIN = "purple-mountain-3346.cloudflareaccess.com"
 # Preview Access application AUD tag; never reuse production AUD by assumption.
 ACCESS_AUD = "REPLACE_WITH_PREVIEW_ACCESS_AUD"
 # Exact Preview Pages origin(s), comma-separated, no trailing slash.
