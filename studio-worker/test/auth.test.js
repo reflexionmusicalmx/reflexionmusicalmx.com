@@ -14,6 +14,7 @@ test("rejects requests without a Cloudflare Access JWT", async () => {
     "/api/v1/session",
     "/api/v1/drafts",
     "/api/v1/catalog",
+    "/api/v1/tracks/123e4567-e89b-42d3-a456-426614174000/links",
     "/api/v1/lyrics",
     "/api/v1/editorial",
     "/api/v1/assets",
@@ -244,6 +245,98 @@ test("enforces allowlist, same-origin writes, and draft input validation with a 
     }), envWithDb);
     assert.equal(invalidPublishDate.status, 422);
     assert.deepEqual(await invalidPublishDate.json(), { error: "invalid_publish_at" });
+
+    // Exercise track-link CRUD with an isolated in-memory D1 stub.
+    const storedTrackLinks = [];
+    const trackDb = {
+      prepare(sql) {
+        return {
+          bind(...values) {
+            return {
+              all: async () => ({ results: storedTrackLinks.filter((link) => link.track_id === values[0]) }),
+              run: async () => {
+                if (sql.startsWith("INSERT INTO track_links")) {
+                  const [id, track_id, platform, label, url, created_at, updated_at] = values;
+                  storedTrackLinks.push({ id, track_id, platform, label, url, created_at, updated_at });
+                  return { meta: { changes: 1 } };
+                }
+                if (sql.startsWith("DELETE FROM track_links")) {
+                  const index = storedTrackLinks.findIndex((link) => link.id === values[0] && link.track_id === values[1]);
+                  if (index >= 0) storedTrackLinks.splice(index, 1);
+                  return { meta: { changes: index >= 0 ? 1 : 0 } };
+                }
+                if (sql.startsWith("INSERT INTO audit_log")) return { meta: { changes: 1 } };
+                throw new Error("Unexpected SQL in track-link test: " + sql);
+              },
+            };
+          },
+        };
+      },
+    };
+    const trackId = "123e4567-e89b-42d3-a456-426614174000";
+    const trackEnv = { ...env, DB: trackDb };
+    const trackHeaders = {
+      "Cf-Access-Jwt-Assertion": allowedToken,
+      "Origin": "https://studio.example.com",
+      "Content-Type": "application/json",
+    };
+    const initialTrackLinks = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      headers: { "Cf-Access-Jwt-Assertion": allowedToken },
+    }), trackEnv);
+    assert.equal(initialTrackLinks.status, 200);
+    assert.deepEqual(await initialTrackLinks.json(), { links: [] });
+
+    const rejectedTrackLinkOrigin = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      method: "POST",
+      headers: {
+        ...trackHeaders,
+        "Origin": "https://attacker.example",
+      },
+      body: JSON.stringify({ platform: "spotify", url: "https://open.spotify.com/track/example" }),
+    }), trackEnv);
+    assert.equal(rejectedTrackLinkOrigin.status, 403);
+    assert.deepEqual(await rejectedTrackLinkOrigin.json(), { error: "origin_not_allowed" });
+
+    const createdTrackLink = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      method: "POST",
+      headers: trackHeaders,
+      body: JSON.stringify({ platform: "spotify", label: "Versión oficial", url: "https://open.spotify.com/track/example" }),
+    }), trackEnv);
+    assert.equal(createdTrackLink.status, 201);
+    const createdTrackLinkBody = await createdTrackLink.json();
+    assert.equal(createdTrackLinkBody.track_id, trackId);
+    assert.equal(createdTrackLinkBody.platform, "spotify");
+
+    const invalidTrackLinkHost = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      method: "POST",
+      headers: trackHeaders,
+      body: JSON.stringify({ platform: "spotify", url: "https://evil.example/track/example" }),
+    }), trackEnv);
+    assert.equal(invalidTrackLinkHost.status, 422);
+    assert.deepEqual(await invalidTrackLinkHost.json(), { error: "platform_host_mismatch" });
+
+    const listedTrackLinks = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links", {
+      headers: { "Cf-Access-Jwt-Assertion": allowedToken },
+    }), trackEnv);
+    const listedTrackLinksBody = await listedTrackLinks.json();
+    assert.equal(listedTrackLinks.status, 200);
+    assert.equal(listedTrackLinksBody.links.length, 1);
+    assert.equal(listedTrackLinksBody.links[0].url, "https://open.spotify.com/track/example");
+
+    const deletedTrackLink = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links/" + createdTrackLinkBody.id, {
+      method: "DELETE",
+      headers: trackHeaders,
+    }), trackEnv);
+    assert.equal(deletedTrackLink.status, 200);
+    assert.deepEqual(await deletedTrackLink.json(), { deleted: true });
+
+    const missingTrackLink = await worker.fetch(new Request("https://worker.example.com/api/v1/tracks/" + trackId + "/links/" + createdTrackLinkBody.id, {
+      method: "DELETE",
+      headers: trackHeaders,
+    }), trackEnv);
+    assert.equal(missingTrackLink.status, 404);
+    assert.deepEqual(await missingTrackLink.json(), { error: "link_not_found" });
+
   } finally {
     globalThis.fetch = originalFetch;
   }
