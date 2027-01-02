@@ -282,6 +282,27 @@ body{background:#080808;color:#fff}
 }
 body:has(.release-edit-modal) .mobilebar{display:none!important}
 body:has(.release-edit-modal) #shell>.main{padding-bottom:0!important}
+
+/* Colección móvil: quitar navegación inferior que cubre la tabla y sus acciones */
+@media(max-width:680px){
+ body:has(#catalog.active) #mobileNav{display:none!important}
+ body:has(#catalog.active) #shell>.main{padding-bottom:24px!important}
+ body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(2){margin-top:18px}
+ body:has(#catalog.active) #catalog>.tablewrap{overflow:visible}
+ body:has(#catalog.active) #catalog .table{min-width:0;width:100%;table-layout:fixed}
+ body:has(#catalog.active) #catalog .table thead{display:table-header-group}
+ body:has(#catalog.active) #catalog .table th{padding:9px 4px;font-size:9px;letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere}
+ body:has(#catalog.active) #catalog .table td{padding:10px 4px;font-size:11px;overflow-wrap:anywhere}
+ body:has(#catalog.active) #catalog .table th:nth-child(1){width:28%}
+ body:has(#catalog.active) #catalog .table th:nth-child(2){width:15%}
+ body:has(#catalog.active) #catalog .table th:nth-child(3){width:10%}
+ body:has(#catalog.active) #catalog .table th:nth-child(4){width:16%}
+ body:has(#catalog.active) #catalog .table th:nth-child(5){width:18%}
+ body:has(#catalog.active) #catalog .table th:nth-child(6){width:13%}
+ body:has(#catalog.active) #catalog .release-desktop-actions{display:none}
+ body:has(#catalog.active) #catalog .release-mobile-actions{display:flex;flex-wrap:wrap;margin-top:8px}
+ body:has(#catalog.active) #catalog .release-mobile-actions button{font-size:11px;padding:6px 8px}
+}
 </style>
 </head>
 <body>
