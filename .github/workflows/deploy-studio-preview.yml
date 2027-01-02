@@ -2,6 +2,12 @@ name: Deploy RMX Studio Preview Worker
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - studio-navegacion-ventanas
+    paths:
+      - ".github/workflows/deploy-studio-preview.yml"
+      - "studio-worker/**"
 
 permissions:
   contents: read
