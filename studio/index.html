@@ -267,14 +267,14 @@ body{background:#080808;color:#fff}
  </section>
 </section>
 <section class="view" id="catalog">
- <div class="sectionhead"><div><h2>Discografía</h2><p class="muted">Catálogo privado conectado a D1: álbumes, sencillos/EP y pistas.</p></div></div>
- <div class="panel"><h3>Registrar lanzamiento</h3><div class="formgrid">
+ <div class="sectionhead"><div><h2>Mi colección</h2><p class="muted">Tus álbumes, sencillos y EP registrados. Selecciona uno para consultar su contenido.</p></div><button class="btn primary" id="toggleNewRelease" type="button">＋ Agregar lanzamiento</button></div>
+ <div class="panel" id="newReleasePanel" style="display:none"><div class="sectionhead"><h3>Nuevo lanzamiento</h3><button class="btn" id="cancelNewRelease" type="button">Cancelar</button></div><div class="formgrid">
  <div class="field"><label>Título</label><input id="releaseTitle" maxlength="180" placeholder="Nombre del lanzamiento"></div>
  <div class="field"><label>Formato</label><select id="releaseType"><option value="album">Álbum</option><option value="single">Sencillo</option><option value="ep">EP</option></select></div>
  <div class="field"><label>Estado</label><select id="releaseStatus"><option value="draft">Borrador</option><option value="preparing">En preparación</option><option value="scheduled">Programado</option><option value="released">Publicado</option><option value="archived">Archivado</option></select></div>
  <div class="field"><label>Fecha</label><input id="releaseDate" type="date"></div>
  <div class="field full"><label>Descripción / notas</label><textarea id="releaseDescription" maxlength="5000"></textarea></div></div>
- <div class="actions"><button class="btn primary" id="saveRelease">Guardar lanzamiento en D1</button></div><p class="muted" id="catalogMessage" role="status"></p></div>
+ <div class="actions"><button class="btn primary" id="saveRelease">Guardar lanzamiento en D1</button></div><p class="muted" id="catalogMessage" role="status"></p></div></div>
  <div class="sectionhead"><h2>Lanzamientos registrados</h2><div class="toolbar"><input class="search" id="search" placeholder="Buscar lanzamiento…"><button class="btn" id="refreshCatalog">Actualizar</button></div></div>
  <div class="panel tablewrap"><table class="table"><thead><tr><th>Lanzamiento</th><th>Formato</th><th>Pistas</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody id="releaseRows"></tbody></table></div>
  <div class="panel" id="trackPanel" style="display:none;margin-top:0"><div class="sectionhead"><h3 id="trackHeading">Pistas</h3><button class="btn" id="closeTracks">Cerrar</button></div>
@@ -396,6 +396,8 @@ $("archiveGrid").addEventListener("click",e=>{const button=e.target.closest("[da
 function catalogMsg(m,b=false){$("catalogMessage").textContent=m;$("catalogMessage").style.color=b?"#ff9b9b":"#8bd5aa"}
 async function loadCatalog(){ $("releaseRows").innerHTML='<tr><td colspan="6" class="empty">Cargando…</td></tr>';try{const d=await api("/v1/catalog");catalogReleases=d.releases||[];renderCatalog()}catch(e){$("releaseRows").innerHTML='<tr><td colspan="6" class="empty">Error: '+escapeHtml(e.message)+'</td></tr>'}}
 function renderCatalog(){const q=($("search").value||"").toLowerCase();$("releaseRows").innerHTML=catalogReleases.filter(r=>r.title.toLowerCase().includes(q)).map(r=>'<tr><td><button class="release-title-link" data-tracks="'+r.id+'" type="button">'+escapeHtml(r.title)+'</button></td><td>'+({album:"Álbum",single:"Sencillo",ep:"EP"}[r.release_type]||r.release_type)+'</td><td>'+r.track_count+'</td><td>'+escapeHtml(r.status)+'</td><td>'+escapeHtml(r.release_date||"—")+'</td><td><button data-tracks="'+r.id+'">Abrir álbum</button> <button data-edit-release="'+r.id+'">Editar</button> <button data-delete-release="'+r.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay lanzamientos.</td></tr>'}
+$("toggleNewRelease").addEventListener("click",()=>{$("newReleasePanel").style.display="block";$("releaseTitle").focus()});
+$("cancelNewRelease").addEventListener("click",()=>{$("newReleasePanel").style.display="none"});
 $("search").addEventListener("input",renderCatalog);$("refreshCatalog").addEventListener("click",loadCatalog);
 $("saveRelease").addEventListener("click",async()=>{const title=$("releaseTitle").value.trim();if(!title){catalogMsg("Escribe un título.",true);return}try{await api("/v1/catalog",{method:"POST",body:JSON.stringify({title,release_type:$("releaseType").value,status:$("releaseStatus").value,release_date:$("releaseDate").value,description:$("releaseDescription").value})});$("releaseTitle").value="";$("releaseDate").value="";$("releaseDescription").value="";catalogMsg("Lanzamiento guardado.");await loadCatalog()}catch(e){catalogMsg("Error: "+e.message,true)}});
 $("releaseRows").addEventListener("click",async e=>{
