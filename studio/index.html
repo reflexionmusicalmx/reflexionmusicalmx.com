@@ -88,6 +88,72 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 @keyframes archive-float{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-7px)}}
 @media(prefers-reduced-motion:reduce){.archive-record{animation:none}#home .stat,#home .quick-link{transition:none}}
 @media(max-width:680px){.archive-hero{min-height:210px;padding:22px;gap:8px}.archive-hero-copy{max-width:72%}.archive-hero h2{font-size:27px}.archive-hero p{font-size:12px}.archive-record{width:100px;height:100px;flex-basis:100px}.archive-record-label{width:40px;height:40px}.archive-record-label b{font-size:13px}.archive-record-label span{font-size:6px}.archive-record-label small{font-size:4px}.archive-hero-caption{display:none}.archive-section-title{align-items:flex-start;flex-direction:column}}
+
+/* RMX Studio · dashboard amarillo, negro y blanco */
+:root{color-scheme:dark;--bg:#080808;--panel:#151515;--panel2:#202020;--line:#333;--muted:#b8b8b8;--text:#fff;--gold:#ffe000;--cyan:#ffe000;--green:#45d18a}
+body{background:#080808;color:#fff}
+#shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+#shell>.side{display:flex;position:sticky;top:0;height:100vh;overflow-y:auto;flex-direction:column;padding:24px 16px;border-right:1px solid #292929;background:#050505}
+#shell>.side .brand{padding:5px 8px 30px;gap:10px}
+#shell>.side .brand-logo{width:42px;height:42px;flex-basis:42px}
+#shell>.side .brand-copy strong{background:#ffe000;color:#050505;font-size:16px}
+#shell>.side .navlabel{color:#ffe000}
+#shell>.side .nav{gap:6px}
+#shell>.side .nav button{color:#e8e8e8;border-radius:10px;padding:12px 10px}
+#shell>.side .nav button.active,#shell>.side .nav button:hover{background:#ffe000;color:#050505;font-weight:800}
+#shell>.side .nav .ico{color:#ffe000}
+#shell>.side .nav button.active .ico,#shell>.side .nav button:hover .ico{color:#050505}
+#shell>.side .sidefoot{margin-top:auto;border-color:#333;color:#aaa}
+#shell>.side .sidefoot b{color:#ffe000!important}
+#shell>.main{max-width:none;width:100%;padding:22px clamp(18px,2.5vw,38px) 48px}
+#shell .top{min-height:56px;margin-bottom:20px}
+#shell .top h1{font-size:28px}
+#shell .header-brand{display:none}
+#shell .topright{gap:9px}
+#shell .theme-toggle,#shell .demo,#shell .logout-link{border:1px solid #424242;background:#151515;color:#ffe000}
+#shell .notice{background:#151515;border-color:#333;color:#ddd}
+#shell .notice b{color:#ffe000}
+#shell .btn{background:#1b1b1b;border-color:#3c3c3c;color:#fff}
+#shell .btn.primary{background:#ffe000;border-color:#ffe000;color:#050505;font-weight:850}
+#shell .archive-hero{background:#101010;border:1px solid #383838;box-shadow:none;border-radius:16px;min-height:220px;margin-bottom:22px}
+#shell .archive-hero:after{display:none}
+#shell .archive-hero h2{font-size:clamp(32px,4vw,50px);color:#fff}
+#shell .archive-hero h2 span{color:#ffe000}
+#shell .archive-hero p{color:#ccc}
+#shell .archive-record{animation:none;box-shadow:none;border-color:#444}
+#shell .archive-record-label{box-shadow:none}
+#shell .archive-hero-caption{color:#ffe000}
+#shell .archive-hero-caption b{color:#aaa}
+#shell .dashboard-section-title,.dashboard-panel-head{display:flex;align-items:end;justify-content:space-between;gap:12px}
+#shell .dashboard-section-title{margin:4px 0 12px}
+#shell .dashboard-section-title h2,.dashboard-panel-head h2,.dashboard-status h2{font-size:20px;margin:3px 0 0}
+#shell .dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
+#shell .dashboard-stats .stat{background:#151515;border:1px solid #333;border-radius:14px;min-height:112px}
+#shell .dashboard-stats .stat strong{color:#ffe000;font-size:32px}
+#shell .dashboard-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:16px;align-items:start}
+#shell .dashboard-panel{background:#111;border-color:#333;border-radius:15px;padding:18px}
+#shell .dashboard-panel-head{align-items:center;margin-bottom:12px}
+#shell .text-action{border:0;background:transparent;color:#ffe000;font-weight:800;cursor:pointer}
+#shell .dashboard-panel .archive-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:8px 0 16px}
+#shell .dashboard-panel .archive-card{background:#191919;border-color:#333}
+#shell .dashboard-panel .archive-card:hover{border-color:#ffe000;transform:translateY(-2px)}
+#shell .dashboard-panel .archive-card .archive-card-status{color:#ffe000}
+#shell .dashboard-panel-foot{border-top:1px solid #333;padding-top:12px}
+#shell .dashboard-panel-foot p{font-size:12px;margin:8px 0 0}
+#shell .dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#shell .quick-action{display:grid;justify-items:center;align-content:center;gap:9px;min-height:96px;padding:12px 8px;border:1px solid #383838;border-radius:12px;background:#1a1a1a;color:#fff;cursor:pointer}
+#shell .quick-action:hover{border-color:#ffe000;background:#222}
+#shell .quick-action span{font-size:25px;color:#ffe000}
+#shell .quick-action b{font-size:12px;text-align:center}
+#shell .dashboard-backup-head{margin-top:24px;padding-top:16px;border-top:1px solid #333}
+#shell .dashboard-panel>p{font-size:12px}
+#shell .dashboard-status{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;background:#111;border-color:#333}
+#shell .dashboard-status p{margin:6px 0 0}
+#shell .dashboard-status-mark{color:#45d18a;font-size:12px;font-weight:900;white-space:nowrap}
+#shell .dashboard-status-mark span{color:#ddd}
+#shell .stat,#shell .panel{box-shadow:none}
+@media(max-width:1050px){#shell{grid-template-columns:210px minmax(0,1fr)}#shell .dashboard-columns{grid-template-columns:1fr}#shell .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#shell{display:flex;flex-direction:column}#shell>.side{position:relative;top:auto;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid #292929}#shell>.side .brand{padding:2px 4px 10px}#shell>.side .brand-logo{width:34px;height:34px;flex-basis:34px}#shell>.side .navlabel,#shell>.side .sidefoot{display:none}#shell>.side .nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}#shell>.side .nav button{white-space:nowrap;flex:0 0 auto;padding:9px 10px;font-size:12px}#shell>.main{padding:14px 12px 32px}#shell .top{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}#shell .topright{width:100%;flex-wrap:wrap}#shell .notice{font-size:12px;padding:11px;margin-bottom:14px}#shell .archive-hero{min-height:185px;padding:18px;gap:6px}#shell .archive-hero-copy{max-width:75%}#shell .archive-hero h2{font-size:28px}#shell .archive-hero p{font-size:12px}#shell .archive-record{width:84px;height:84px;flex-basis:84px}#shell .archive-record-label{width:38px;height:38px}#shell .archive-record-label b{font-size:12px}#shell .archive-record-label span{font-size:6px}#shell .archive-record-label small{font-size:3px}#shell .archive-hero-caption{display:none}#shell .dashboard-section-title{align-items:flex-start;flex-direction:column}#shell .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#shell .dashboard-stats .stat{padding:13px;min-height:95px}#shell .dashboard-stats .stat strong{font-size:26px}#shell .dashboard-panel{padding:13px}#shell .dashboard-panel .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#shell .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#shell .dashboard-status{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -109,33 +175,47 @@ body{background:radial-gradient(ellipse at 75% -10%,#343000 0,transparent 42%),v
 <header class="top"><div class="top-heading"><div class="header-brand"><img class="header-brand-logo" src="https://reflexionmusicalmx.com/images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt="Logo de Reflexión Musical MX"><div class="header-brand-copy"><strong>RMX STUDIO</strong></div></div><div class="page-heading"><div class="eyebrow">Centro de control editorial</div><h1 id="pageTitle">Resumen general</h1></div></div><div class="topright"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">☀ Modo claro</button><span class="demo" id="connectionStatus">● CONECTANDO…</span><a class="logout-link" href="/cdn-cgi/access/logout" title="Cerrar sesión de Cloudflare Access">↪ Cerrar sesión</a></div></header>
 <div class="notice"><b>Espacio administrativo privado.</b> Discografía, letras, archivo privado, portadas y enlaces de plataformas se gestionan en Cloudflare D1 y R2. Todo permanece privado: guardar aquí no publica cambios en el sitio público.</div>
 <section class="view active" id="home">
- <section class="archive-hero">
-  <div class="archive-hero-copy"><div class="eyebrow">Tu estudio · Tu colección · Tu historia</div><h2>Todo tu universo musical,<br><span>en un solo lugar.</span></h2><p>Explora tus lanzamientos, organiza canciones y mantén cada recurso conectado.</p><button type="button" class="btn primary" data-view="catalog">Abrir biblioteca <span aria-hidden="true">→</span></button></div>
+ <section class="archive-hero dashboard-hero">
+  <div class="archive-hero-copy">
+   <div class="eyebrow">CENTRO DE CONTROL · REFLEXIÓN MUSICAL MX</div>
+   <h2>RMX <span>Studio</span></h2>
+   <p>Tu música, tus letras y cada recurso de tu proyecto, organizados en un solo lugar.</p>
+   <button type="button" class="btn primary" data-view="catalog">Abrir catálogo <span aria-hidden="true">→</span></button>
+  </div>
   <div class="archive-record" aria-hidden="true"><div class="archive-record-label"><span>RMX</span><b>♪</b><small>REFLEXIÓN<br>MUSICAL MX</small></div></div>
-  <div class="archive-hero-caption"><span>RMX ARCHIVE</span><b>COLECCIÓN MUSICAL</b></div>
+  <div class="archive-hero-caption"><span>RMX STUDIO</span><b>ERES LO QUE ESCUCHAS</b></div>
  </section>
- <div class="archive-section-title"><div><div class="eyebrow">Vista general</div><h2>Tu archivo musical</h2></div><span class="muted">Inventario conectado</span></div>
- <div class="grid" id="archiveStats">
-  <div class="stat"><span>Álbumes registrados</span><strong id="archiveAlbumCount">—</strong><small>Desde el catálogo D1</small></div>
-  <div class="stat"><span>Sencillos y EP</span><strong id="archiveSingleCount">—</strong><small>Desde el catálogo D1</small></div>
-  <div class="stat"><span>Pistas registradas</span><strong id="archiveTrackCount">—</strong><small>En lanzamientos</small></div>
-  <div class="stat"><span>Letras en el inventario</span><strong id="archiveLyricCount">—</strong><small>Registros en D1</small></div>
+ <div class="dashboard-section-title"><div><div class="eyebrow">VISTA GENERAL</div><h2>Tu archivo musical</h2></div><span class="muted">Inventario conectado a D1</span></div>
+ <div class="grid dashboard-stats" id="archiveStats">
+  <div class="stat"><span>Álbumes</span><strong id="archiveAlbumCount">—</strong><small>En tu catálogo</small></div>
+  <div class="stat"><span>Sencillos y EP</span><strong id="archiveSingleCount">—</strong><small>En tu catálogo</small></div>
+  <div class="stat"><span>Canciones</span><strong id="archiveTrackCount">—</strong><small>Pistas registradas</small></div>
+  <div class="stat"><span>Letras</span><strong id="archiveLyricCount">—</strong><small>Textos registrados</small></div>
  </div>
- <div class="archive-section-title" style="margin-top:28px"><div><div class="eyebrow">Colección publicada</div><h2>Tu discografía</h2></div><button class="btn" type="button" data-view="catalog">Administrar catálogo →</button></div>
- <div class="archive-grid" id="archiveGrid"><div class="panel muted">Cargando tu colección desde D1…</div></div>
- <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" id="importOfficialCatalog">Importar catálogo oficial completo</button></div><p class="muted" id="importCatalogMessage" role="status">Importa los 21 lanzamientos y 244 pistas oficiales. Conserva los registros existentes.</p><p class="muted" id="archiveMessage" role="status"></p>
- <div class="sectionhead"><h2>Accesos rápidos</h2><span class="muted">Prototipo de navegación</span></div>
- <div class="cards">
-  <button type="button" class="panel release quick-link" data-view="catalog" aria-label="Abrir discografía"><div class="cover">♫</div><div><h3>Discografía</h3><p>Álbumes, sencillos y pistas</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="lyrics" aria-label="Abrir letras"><div class="cover">✎</div><div><h3>Letras</h3><p>Texto y revisión editorial</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="covers" aria-label="Abrir portadas"><div class="cover">▧</div><div><h3>Portadas</h3><p>Carátulas y asignaciones</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="platforms" aria-label="Abrir plataformas"><div class="cover">↗</div><div><h3>Plataformas</h3><p>Enlaces de lanzamientos y pistas</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="editorial" aria-label="Abrir contenido editorial"><div class="cover">✦</div><div><h3>Contenido editorial</h3><p>Reflexiones, historias y frases</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="assets" aria-label="Abrir archivo de recursos"><div class="cover">▣</div><div><h3>Archivo de recursos</h3><p>Imágenes y archivos privados</p></div><span class="more">→</span></button>
-  <button type="button" class="panel release quick-link" data-view="drafts" aria-label="Abrir borradores"><div class="cover">◷</div><div><h3>Borradores</h3><p>Ideas y trabajo pendiente</p></div><span class="more">→</span></button>
+ <div class="dashboard-columns">
+  <section class="panel dashboard-panel">
+   <div class="dashboard-panel-head"><div><div class="eyebrow">COLECCIÓN PUBLICADA</div><h2>Tu discografía</h2></div><button class="text-action" type="button" data-view="catalog">Ver catálogo →</button></div>
+   <div class="archive-grid" id="archiveGrid"><div class="panel muted">Cargando tu colección desde D1…</div></div>
+   <div class="dashboard-panel-foot"><button class="btn primary" type="button" id="importOfficialCatalog">Importar catálogo oficial</button><p class="muted" id="importCatalogMessage" role="status">Importa los lanzamientos y pistas oficiales sin duplicar registros existentes.</p><p class="muted" id="archiveMessage" role="status"></p></div>
+  </section>
+  <section class="panel dashboard-panel">
+   <div class="dashboard-panel-head"><div><div class="eyebrow">GESTIÓN DEL PROYECTO</div><h2>Acciones rápidas</h2></div></div>
+   <div class="dashboard-actions">
+    <button type="button" class="quick-action" data-view="catalog"><span>♫</span><b>Nuevo lanzamiento</b></button>
+    <button type="button" class="quick-action" data-view="lyrics"><span>≋</span><b>Crear letra</b></button>
+    <button type="button" class="quick-action" data-view="platforms"><span>↗</span><b>Agregar enlace</b></button>
+    <button type="button" class="quick-action" data-view="covers"><span>▧</span><b>Subir portada</b></button>
+    <button type="button" class="quick-action" data-view="editorial"><span>✦</span><b>Crear contenido</b></button>
+    <button type="button" class="quick-action" data-view="assets"><span>▣</span><b>Archivo privado</b></button>
+   </div>
+   <div class="dashboard-panel-head dashboard-backup-head"><div><div class="eyebrow">SEGURIDAD</div><h2>Respaldo del estudio</h2></div><button class="btn primary" id="downloadBackup">Exportar JSON</button></div>
+   <p class="muted">El respaldo incluye metadatos de D1. Los archivos binarios de R2 requieren una copia independiente.</p><p id="backupMessage" class="muted" role="status"></p>
+  </section>
  </div>
- <div class="sectionhead"><h2>Control y respaldo</h2><button class="btn primary" id="downloadBackup">Exportar respaldo JSON</button></div><p class="muted">El respaldo incluye registros y metadatos de D1; los archivos binarios de R2 deben conservarse mediante la política de copias del bucket.</p><p id="backupMessage" class="muted" role="status"></p><div class="sectionhead"><h2>Actividad reciente</h2></div>
- <div class="panel activity"><div class="activityrow"><i class="dot"></i><div>Auditoría funcional completada<small>Inventario base: 12 álbumes, 9 sencillos/EP y 244 pistas.</small></div></div><div class="activityrow"><i class="dot"></i><div>Arquitectura segura documentada<small>Rama de trabajo: universo-inmersivo-v1.</small></div></div><div class="activityrow"><i class="dot"></i><div>Prototipo de interfaz iniciado<small>Sin acceso a producción ni credenciales.</small></div></div></div>
+ <section class="panel dashboard-status">
+  <div><div class="eyebrow">ESTADO</div><h2>Espacio privado de trabajo</h2><p class="muted">Los cambios guardados aquí no publican automáticamente contenido en el sitio público.</p></div>
+  <div class="dashboard-status-mark">● <span>PROTEGIDO</span></div>
+ </section>
 </section>
 <section class="view" id="catalog">
  <div class="sectionhead"><div><h2>Discografía</h2><p class="muted">Catálogo privado conectado a D1: álbumes, sencillos/EP y pistas.</p></div></div>
