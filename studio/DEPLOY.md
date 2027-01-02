@@ -4,7 +4,7 @@
 
 RMX Studio es un proyecto administrativo separado del sitio público. La interfaz está en `studio/`; su Pages Function `studio/functions/api/[[path]].js` reenvía las solicitudes mediante el Service Binding `RMX_API` al Worker privado `rmx-studio`.
 
-El trabajo de código de esta etapa se mantiene en la rama `public-redesign-v1`. Las capturas y configuraciones revisadas anteriormente mostraban el proyecto Pages `rmx-studio-pages`, el Worker `rmx-studio`, el binding `RMX_API`, D1 `rmx-studio-db`, R2 `rmx-studio-assets` y una rama de producción Pages distinta (`universo-inmersivo-v1`). **No cambiar esa rama ni asumir que el código de esta rama ya está desplegado.**
+El código de RMX Studio se mantiene en la rama `studio-navegacion-ventanas`. El rediseño del sitio público permanece separado en `public-redesign-v1`; no mezclar ambas ramas. Las capturas anteriores identificaban Pages `rmx-studio-pages`, Worker `rmx-studio`, binding `RMX_API`, D1 de producción `rmx-studio-db` y R2 `rmx-studio-assets`. La base de pruebas identificada es `rmx-studio-db-test`. **No modificar los bindings existentes, no migrar producción y no asumir que esta rama ya está desplegada.**
 
 ## Flujo de solicitudes
 
@@ -28,16 +28,18 @@ Los nombres anteriores reflejan la configuración revisada en capturas anteriore
 
 ## Migraciones D1
 
-El repositorio contiene seis migraciones. Antes de ejecutar cualquiera, revisar el historial de D1 y confirmar cuáles ya están aplicadas. No volver a ejecutarlas a ciegas, no eliminar tablas y no recrear la base.
+El repositorio contiene ocho migraciones. Antes de ejecutar cualquiera, revisar el historial de D1 y confirmar cuáles ya están aplicadas. No volver a ejecutarlas a ciegas, no eliminar tablas y no recrear la base.
 
 - `0001_initial.sql`: borradores y auditoría.
 - `0002_editorial_items.sql`: contenido editorial.
 - `0003_assets.sql`: metadatos de recursos.
 - `0004_catalog.sql`: lanzamientos y pistas.
 - `0005_lyrics.sql`: letras e historial.
-- `0006_release_links.sql`: enlaces de plataformas.
+- `0006_release_links.sql`: enlaces de plataformas por lanzamiento.
+- `0007_track_links.sql`: enlaces de plataformas por canción.
+- `0008_audiomack_release_links.sql`: amplía las plataformas permitidas para enlaces por lanzamiento e incluye Audiomack, conservando los enlaces existentes.
 
-El orden es importante por las relaciones entre lanzamientos, pistas, letras y recursos. Si el historial no está claro, detenerse y comparar el esquema real antes de aplicar SQL.
+El orden es importante por las relaciones entre lanzamientos, pistas, letras y recursos. La migración 0008 debe aplicarse solo a la base de pruebas después de revisar el historial. No aplicarla a producción.
 
 ## Capacidades del código
 
@@ -47,7 +49,8 @@ El orden es importante por las relaciones entre lanzamientos, pistas, letras y r
 - Historias, reflexiones y otros contenidos editoriales en D1.
 - Archivo de recursos privado en R2 con metadatos en D1.
 - Portadas asociadas a lanzamientos.
-- Enlaces de plataformas por lanzamiento.
+- Enlaces de plataformas por lanzamiento y por canción.
+- Plataformas compatibles: Spotify, YouTube, YouTube Music, Apple Music, Amazon Music, SoundCloud, Deezer, Tidal y Audiomack.
 - Exportación JSON de metadatos D1.
 
 El respaldo JSON **no incluye los archivos binarios de R2 ni admite restauración automática**. Incluye un manifiesto que declara las tablas exportadas y estas limitaciones. Si falta una tabla esperada, la exportación falla completa en lugar de ocultar la ausencia y generar un archivo parcial. Los objetos R2 requieren una copia independiente del bucket.
@@ -71,8 +74,9 @@ No usar registros reales para pruebas destructivas. No eliminar datos existentes
 
 ## Límites de esta rama
 
-- Los cambios en `public-redesign-v1` no implican que Pages o el Worker los hayan desplegado.
-- No cambiar la rama de producción, no modificar `main`, no alterar DNS y no publicar datos al sitio público.
+- Los cambios de RMX Studio en `studio-navegacion-ventanas` no implican que Pages o el Worker los hayan desplegado.
+- El rediseño público permanece en `public-redesign-v1`.
+- No cambiar `main`, los bindings existentes, la rama de producción, DNS ni publicar datos al sitio público.
 - Cualquier paso que cambie producción requiere revisión y autorización explícita.
 
 
@@ -82,11 +86,6 @@ El Worker valida que una letra no se vincule a una pista de otro lanzamiento. La
 
 ## Habilitar Preview de forma segura (sin cambiar producción)
 
-La rama de trabajo usa el hostname estable de Pages:
-`https://public-redesign-v1.rmx-studio-pages.pages.dev`.
+El Preview específico de RMX Studio para `studio-navegacion-ventanas` todavía no está verificado. No asumir que el hostname de `public-redesign-v1` corresponde a esta rama ni que el código ya está desplegado.
 
-Para que las escrituras funcionen desde ese Preview, el Worker debe conservar `APP_ORIGIN=https://studio.reflexionmusicalmx.com` y añadir `APP_ORIGINS=https://public-redesign-v1.rmx-studio-pages.pages.dev`. No reemplazar `APP_ORIGIN` por el Preview: el código combina ambos valores y mantiene autorizado el origen de producción.
-
-El hostname Preview también debe quedar protegido por Cloudflare Access. Añadir ese hostname como dominio de la aplicación Access existente que protege RMX Studio, conservando la misma política Allow y el mismo equipo/cuenta autorizados. Así se conserva el mismo AUD de la aplicación; no crear una aplicación Access independiente sin revisar antes la validación de audiencia del Worker.
-
-No autorizar el hostname de un deployment efímero si se usará el alias estable de rama. No habilitar acceso público ni relajar la política de Access. Si Cloudflare no permite añadir el hostname a la aplicación existente, detenerse antes de crear otra aplicación o cambiar `ACCESS_AUD`.
+Antes de probar, solo se debe comprobar en Cloudflare qué Preview existe y qué bindings están asociados. Mantener intactos los bindings actuales, `APP_ORIGIN`, `APP_ORIGINS`, Cloudflare Access, DNS y producción. No crear tokens, aplicaciones Access ni configuraciones adicionales como parte de esta revisión.
