@@ -272,6 +272,16 @@ body{background:#080808;color:#fff}
 .release-edit-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #383838;background:#151515}
 .release-edit-footer button{min-height:46px;min-width:130px}
 @media(max-width:680px){.release-edit-modal{padding:0;align-items:stretch}.release-edit-card{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-left:0;border-right:0}.release-edit-heading{padding:12px 14px}.release-edit-heading h2{font-size:19px}.release-edit-fields{padding:14px;gap:12px}.release-edit-footer{position:sticky;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.5fr}.release-edit-footer button{width:100%;min-width:0;min-height:48px}}
+
+/* Mobile: reserve space for the fixed bottom navigation and keep modal controls above it */
+@media(max-width:680px){
+ #shell>.main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ #shell .mobilebar{z-index:4}
+ .release-edit-modal{z-index:10000}
+ .release-edit-card{max-height:100dvh}
+}
+body:has(.release-edit-modal) .mobilebar{display:none!important}
+body:has(.release-edit-modal) #shell>.main{padding-bottom:0!important}
 </style>
 </head>
 <body>
