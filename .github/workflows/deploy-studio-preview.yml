@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONFIG="studio-worker/wrangler.preview.example.toml"
+          CONFIG="studio-worker/wrangler.preview.toml"
           if grep -q 'REPLACE_WITH_' "$CONFIG"; then
             echo "::error::Preview configuration still contains placeholders. Complete Access AUD, Pages Preview origin, and authorized email before deployment."
             exit 1
@@ -37,6 +37,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       - name: Deploy only the preview Worker
-        run: npx --yes wrangler@4 deploy --config studio-worker/wrangler.preview.example.toml
+        run: npx --yes wrangler@4 deploy --config studio-worker/wrangler.preview.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
