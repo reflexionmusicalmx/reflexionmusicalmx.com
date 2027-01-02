@@ -11,7 +11,7 @@ Esta carpeta contiene la interfaz administrativa de RMX Studio. **Ya no es una m
 - **Contenido editorial:** historias, reflexiones, lanzamientos y noticias en estado privado.
 - **Archivo de recursos:** subir, listar, abrir, descargar individualmente y eliminar archivos privados en R2.
 - **Portadas:** subir imágenes y asignarlas a lanzamientos.
-- **Plataformas:** guardar y eliminar enlaces externos por lanzamiento.
+- **Plataformas:** guardar y eliminar enlaces externos por lanzamiento y por canción; incluye Audiomack.
 - **Respaldo:** exportar metadatos de D1 en JSON.
 
 ## Arquitectura
@@ -31,7 +31,7 @@ Esta carpeta contiene la interfaz administrativa de RMX Studio. **Ya no es una m
 
 ## Rama y despliegue
 
-El trabajo de esta versión se realiza en `public-redesign-v1`. No cambiar la rama de producción del proyecto Pages ni desplegar a producción como parte de esta tarea. Revisar `DEPLOY.md` antes de cualquier operación en Cloudflare.
+El trabajo de RMX Studio se realiza en `studio-navegacion-ventanas`; el rediseño público se mantiene separado en `public-redesign-v1`. No cambiar `main`, los bindings existentes ni la rama de producción del proyecto Pages. No desplegar a producción como parte de esta tarea. Revisar `DEPLOY.md` antes de cualquier operación en Cloudflare.
 
 ## Seguridad
 
