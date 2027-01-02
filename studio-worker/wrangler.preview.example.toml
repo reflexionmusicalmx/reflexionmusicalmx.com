@@ -1,0 +1,27 @@
+# TEMPLATE ONLY — do not deploy until every placeholder is replaced.
+# Copy to wrangler.toml for the dedicated preview Worker deployment.
+name = "rmx-studio-preview"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Exact Cloudflare Access team hostname, without protocol.
+ACCESS_TEAM_DOMAIN = "REPLACE_WITH_ACCESS_TEAM_HOSTNAME"
+# Preview Access application AUD tag; never reuse production AUD by assumption.
+ACCESS_AUD = "REPLACE_WITH_PREVIEW_ACCESS_AUD"
+# Exact Preview Pages origin(s), comma-separated, no trailing slash.
+APP_ORIGIN = "https://REPLACE_WITH_PREVIEW_PAGES_HOSTNAME"
+ALLOWED_EMAILS = "REPLACE_WITH_AUTHORIZED_EMAIL"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rmx-studio-db-test"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "rmx-studio-assets-test"
+
+# Secrets are intentionally not included here. Set ALLOWED_EMAILS as a var
+# above only if appropriate for your deployment policy; otherwise move it to
+# a secret and adjust the Worker. Never commit Access credentials or tokens.
