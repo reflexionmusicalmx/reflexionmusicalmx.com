@@ -51,8 +51,9 @@ Aplicar en orden y **solo si no están ya aplicadas**:
 5. `0005_lyrics.sql` — letras e historial.
 6. `0006_release_links.sql` — enlaces de plataformas por lanzamiento.
 7. `0007_track_links.sql` — enlaces de plataformas por canción.
+8. `0008_audiomack_release_links.sql` — amplía la restricción de plataformas de los enlaces por lanzamiento para incluir Audiomack, conservando los enlaces existentes.
 
-No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar SQL, revisar el historial de migraciones de D1.
+No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar migraciones, revisar el historial de D1. La migración 0008 es necesaria en cualquier base que ya haya aplicado 0006 y quiera guardar enlaces de Audiomack por lanzamiento.
 
 ## Consistencia entre D1, R2 y auditoría
 
