@@ -17,7 +17,7 @@ on:
 
 jobs:
   syntax:
-    name: JavaScript syntax checks
+    name: JavaScript syntax and routing checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,6 +30,8 @@ jobs:
         run: node --check studio-worker/src/index.js
       - name: Run Worker authentication tests
         run: node --test studio-worker/test/*.test.js
+      - name: Test Pages API environment isolation
+        run: node --experimental-default-type=module --test studio/functions/api/*.test.mjs
       - name: Check inline Studio scripts
         run: |
           node <<'NODE'
@@ -58,7 +60,6 @@ jobs:
           });
           if (failed) process.exit(1);
           NODE
-
       - name: Package RMX Studio source
         if: github.event_name == 'push' && github.ref == 'refs/heads/public-redesign-v1'
         run: |
