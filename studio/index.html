@@ -170,6 +170,13 @@ body{background:#080808;color:#fff}
 #shell>.side .sidefoot{background:#050505!important;border:1px solid #ffe000!important;color:#c8c8c8!important;box-shadow:none}
 #shell>.side .sidefoot b{color:#ffe000!important}
 @media(max-width:680px){#shell .archive-hero h2{gap:7px}#shell .archive-record{outline-offset:3px}#shell .archive-record-label{width:48px;height:48px}}
+
+/* Vinilo: el logotipo ocupa toda la cara del disco */
+#shell .archive-record{position:relative;overflow:hidden;background:#080808;border:3px solid #ffe000;outline:1px solid #ffe00066;outline-offset:5px;box-shadow:0 0 0 1px #ffe00022,0 0 26px #ffe00025}
+#shell .archive-record:before{inset:0;border:0;border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 5px,#ffffff12 6px 7px,transparent 8px 12px);box-shadow:inset 0 0 24px #000;pointer-events:none}
+#shell .archive-record-label{position:absolute;inset:0;width:auto;height:auto;padding:0;margin:0;border:0;border-radius:50%;background:transparent;box-shadow:none;z-index:2;overflow:hidden}
+#shell .archive-record-label img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;display:block;filter:drop-shadow(0 0 5px #000)}
+@media(max-width:680px){#shell .archive-record-label{inset:0;width:auto;height:auto}}
 </style>
 </head>
 <body>
