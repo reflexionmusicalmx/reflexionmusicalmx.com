@@ -9,6 +9,8 @@ compatibility_date = "2026-12-01"
 [vars]
 ACCESS_TEAM_DOMAIN = "purple-mountain-3346.cloudflareaccess.com"
 ACCESS_AUD = "7f3a574c3d30d83ad65bae6fe06f32df1566004b0b272731ee9d2a6b7b22b262"
+ACCESS_AUDS = "c246093c10d43adb184ce92ca626ff822b34ce85c6b4fbb05974559498327e83"
+APP_ORIGIN = "https://studio-navegacion-ventanas.rmx-studio-pages.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
