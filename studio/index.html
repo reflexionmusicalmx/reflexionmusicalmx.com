@@ -303,6 +303,17 @@ body:has(.release-edit-modal) #shell>.main{padding-bottom:0!important}
  body:has(#catalog.active) #catalog .release-mobile-actions{display:flex;flex-wrap:wrap;margin-top:8px}
  body:has(#catalog.active) #catalog .release-mobile-actions button{font-size:11px;padding:6px 8px}
 }
+
+/* Colección móvil: eliminar hueco vertical antes del inventario */
+@media(max-width:680px){
+ body:has(#catalog.active) #catalog{display:block!important;min-height:0!important;height:auto!important}
+ body:has(#catalog.active) #catalog>.sectionhead:first-child{margin:18px 0 14px!important;min-height:0!important}
+ body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3){margin:18px 0 12px!important;padding:0!important;min-height:0!important}
+ body:has(#catalog.active) #catalog>.panel.tablewrap{margin:0!important}
+ body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3) h2{margin:0!important}
+ body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3) .toolbar{display:flex;flex-wrap:wrap;width:100%;gap:8px}
+ body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3) .search{flex:1 1 160px;width:100%}
+}
 </style>
 </head>
 <body>
