@@ -404,12 +404,33 @@ $("releaseRows").addEventListener("click",async e=>{
  if(edit){
   const r=catalogReleases.find(x=>x.id===edit);if(!r)return;
   const row=e.target.closest("tr");
+  let releaseLinks=[];try{releaseLinks=(await api("/v1/catalog/"+edit+"/links")).links||[]}catch(err){catalogMsg("No se pudieron cargar los enlaces: "+err.message,true)}
+  const linksHtml=releaseLinks.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>'+escapeHtml(x.label||x.platform)+'</b> · '+escapeHtml(x.platform)+' · <a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">Abrir ↗</a></span><button data-release-link-delete="'+escapeHtml(x.id)+'" type="button">Quitar</button></div>').join("")||'<p class="muted">Este lanzamiento todavía no tiene enlaces.</p>';
   row.innerHTML='<td colspan="6"><div style="display:grid;gap:8px;min-width:220px">'+
    '<label>Título<input data-release-title maxlength="180" value="'+escapeHtml(r.title)+'" style="width:100%"></label>'+
    '<label>Fecha de lanzamiento<input data-release-date type="date" value="'+escapeHtml(r.release_date||"")+'" style="width:100%"></label>'+
    '<label>Descripción<textarea data-release-description maxlength="5000" rows="3" style="width:100%">'+escapeHtml(r.description||"")+'</textarea></label>'+
    '<label>Estado<select data-release-status style="width:100%"><option value="draft" '+(r.status==="draft"?"selected":"")+'>Borrador</option><option value="preparing" '+(r.status==="preparing"?"selected":"")+'>En preparación</option><option value="scheduled" '+(r.status==="scheduled"?"selected":"")+'>Programado</option><option value="released" '+(r.status==="released"?"selected":"")+'>Publicado</option><option value="archived" '+(r.status==="archived"?"selected":"")+'>Archivado</option></select></label>'+
+   '<section class="panel" style="background:var(--panel2);display:grid;gap:8px"><b>Enlaces del lanzamiento</b><div data-release-links-list>'+linksHtml+'</div><div class="formgrid"><label>Plataforma<select data-release-link-platform><option value="spotify">Spotify</option><option value="youtube_music">YouTube Music</option><option value="youtube">YouTube</option><option value="apple_music">Apple Music</option><option value="amazon_music">Amazon Music</option><option value="soundcloud">SoundCloud</option><option value="deezer">Deezer</option><option value="tidal">Tidal</option><option value="audiomack">Audiomack</option><option value="other">Otra plataforma</option></select></label><label>Etiqueta (opcional)<input data-release-link-label maxlength="100" placeholder="Escuchar álbum…"></label><label style="grid-column:1/-1">URL<input data-release-link-url type="url" maxlength="2048" placeholder="https://…" style="width:100%"></label></div><button type="button" data-release-link-add="'+edit+'">Agregar enlace</button><p class="muted" data-release-link-message role="status"></p></section>'+
    '<div><button data-release-save="'+edit+'">Guardar cambios</button> <button data-release-cancel>Cancelar</button></div></div></td>';
+  return;
+ }
+ const addLink=e.target.closest("[data-release-link-add]");
+ if(addLink){
+  const row=addLink.closest("tr"),platform=row.querySelector("[data-release-link-platform]").value,label=row.querySelector("[data-release-link-label]").value,url=row.querySelector("[data-release-link-url]").value.trim(),msg=row.querySelector("[data-release-link-message]");
+  if(!url){msg.textContent="Introduce la URL.";return}
+  addLink.disabled=true;
+  try{await api("/v1/catalog/"+addLink.dataset.releaseLinkAdd+"/links",{method:"POST",body:JSON.stringify({platform,label,url})});const d=await api("/v1/catalog/"+addLink.dataset.releaseLinkAdd+"/links");row.querySelector("[data-release-links-list]").innerHTML=(d.links||[]).map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>'+escapeHtml(x.label||x.platform)+'</b> · '+escapeHtml(x.platform)+' · <a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">Abrir ↗</a></span><button data-release-link-delete="'+escapeHtml(x.id)+'" type="button">Quitar</button></div>').join("")||'<p class="muted">Este lanzamiento todavía no tiene enlaces.</p>';row.querySelector("[data-release-link-url]").value="";row.querySelector("[data-release-link-label]").value="";msg.textContent="Enlace agregado."}
+  catch(err){msg.textContent="No se pudo agregar: "+err.message}
+  finally{addLink.disabled=false}
+  return;
+ }
+ const removeLink=e.target.closest("[data-release-link-delete]");
+ if(removeLink){
+  if(!confirm("¿Quitar este enlace del lanzamiento?"))return;
+  const row=removeLink.closest("tr"),releaseId=row.querySelector("[data-release-save]").dataset.releaseSave;
+  try{await api("/v1/catalog/"+releaseId+"/links/"+removeLink.dataset.releaseLinkDelete,{method:"DELETE"});removeLink.parentElement.remove();const list=row.querySelector("[data-release-links-list]");if(!list.querySelector("[data-release-link-delete]"))list.innerHTML='<p class="muted">Este lanzamiento todavía no tiene enlaces.</p>'}
+  catch(err){catalogMsg("No se pudo quitar: "+err.message,true)}
   return;
  }
  if(cancel){await loadCatalog();return}
