@@ -20,7 +20,8 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `ACCESS_TEAM_DOMAIN`: hostname del equipo Cloudflare Access, sin protocolo.
 - `ACCESS_AUD`: AUD Tag de la aplicación Access.
 - `ALLOWED_EMAILS`: correos autorizados separados por comas.
-- `APP_ORIGIN`: origen HTTPS exacto de la interfaz de producción, sin barra final.\n- `APP_ORIGINS` (opcional): orígenes HTTPS adicionales autorizados, separados por comas y sin barra final; usarlo para Preview sin sustituir `APP_ORIGIN`.
+- `APP_ORIGIN`: origen HTTPS exacto de la interfaz de producción, sin barra final.
+- `APP_ORIGINS` (opcional): orígenes HTTPS adicionales autorizados, separados por comas y sin barra final; usarlo para Preview sin sustituir `APP_ORIGIN`.
 - `DB`: binding D1 de la base privada.
 - `ASSETS`: binding al bucket R2 privado.
 
@@ -34,6 +35,7 @@ Configurar solo en Cloudflare, nunca en el repositorio:
 - `/api/v1/editorial`: administrar historias, reflexiones, noticias y registros de lanzamiento.
 - `/api/v1/assets`: listar, subir, abrir, descargar individualmente (`?download=1`) y eliminar archivos privados de R2.
 - `/api/v1/catalog/:id/links`: administrar enlaces de plataformas por lanzamiento.
+- `/api/v1/tracks/:id/links`: administrar enlaces de plataformas por canción.
 - `GET /api/v1/backup`: exportar tablas de metadatos de D1 en JSON.
 
 Todas las rutas requieren JWT válido de Access y correo permitido. Las escrituras requieren un origen exacto incluido en `APP_ORIGIN` o `APP_ORIGINS`. Nunca usar comodines. Cada hostname adicional también debe estar protegido por Cloudflare Access.
@@ -47,7 +49,8 @@ Aplicar en orden y **solo si no están ya aplicadas**:
 3. `0003_assets.sql` — metadatos de archivos R2.
 4. `0004_catalog.sql` — lanzamientos y pistas.
 5. `0005_lyrics.sql` — letras e historial.
-6. `0006_release_links.sql` — enlaces de plataformas.
+6. `0006_release_links.sql` — enlaces de plataformas por lanzamiento.
+7. `0007_track_links.sql` — enlaces de plataformas por canción.
 
 No volver a ejecutar migraciones a ciegas ni borrar/recrear la base. Antes de aplicar SQL, revisar el historial de migraciones de D1.
 
