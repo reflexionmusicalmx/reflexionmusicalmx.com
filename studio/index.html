@@ -154,6 +154,22 @@ body{background:#080808;color:#fff}
 #shell .stat,#shell .panel{box-shadow:none}
 @media(max-width:1050px){#shell{grid-template-columns:210px minmax(0,1fr)}#shell .dashboard-columns{grid-template-columns:1fr}#shell .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#shell{display:flex;flex-direction:column}#shell>.side{position:relative;top:auto;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid #292929}#shell>.side .brand{padding:2px 4px 10px}#shell>.side .brand-logo{width:34px;height:34px;flex-basis:34px}#shell>.side .navlabel,#shell>.side .sidefoot{display:none}#shell>.side .nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}#shell>.side .nav button{white-space:nowrap;flex:0 0 auto;padding:9px 10px;font-size:12px}#shell>.main{padding:14px 12px 32px}#shell .top{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}#shell .topright{width:100%;flex-wrap:wrap}#shell .notice{font-size:12px;padding:11px;margin-bottom:14px}#shell .archive-hero{min-height:185px;padding:18px;gap:6px}#shell .archive-hero-copy{max-width:75%}#shell .archive-hero h2{font-size:28px}#shell .archive-hero p{font-size:12px}#shell .archive-record{width:84px;height:84px;flex-basis:84px}#shell .archive-record-label{width:38px;height:38px}#shell .archive-record-label b{font-size:12px}#shell .archive-record-label span{font-size:6px}#shell .archive-record-label small{font-size:3px}#shell .archive-hero-caption{display:none}#shell .dashboard-section-title{align-items:flex-start;flex-direction:column}#shell .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#shell .dashboard-stats .stat{padding:13px;min-height:95px}#shell .dashboard-stats .stat strong{font-size:26px}#shell .dashboard-panel{padding:13px}#shell .dashboard-panel .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#shell .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#shell .dashboard-status{align-items:flex-start;flex-direction:column}}
+
+/* Ajustes solicitados tras revisión visual */
+#shell #pageTitle{display:none}
+#shell .top{margin-bottom:20px}
+#shell .logout-link{background:#ffe000!important;border:1px solid #ffe000!important;color:#080808!important;font-weight:850;padding:10px 16px;white-space:nowrap;box-shadow:none}
+#shell .logout-link:hover{background:#fff!important;border-color:#fff!important;color:#080808!important}
+#shell .archive-hero h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;line-height:1}
+#shell .archive-hero h2 .hero-rmx{color:#ffe000}
+#shell .archive-hero h2 .hero-studio{color:#fff}
+#shell .archive-record{border:3px solid #ffe000;outline:1px solid #ffe00055;outline-offset:5px;box-shadow:0 0 0 1px #ffe00022,inset 0 0 0 2px #555,0 0 24px #ffe00020}
+#shell .archive-record:before{inset:7px;border:2px solid #ffe000aa;box-shadow:inset 0 0 0 2px #ffffff12}
+#shell .archive-record-label{width:78px;height:78px;background:transparent;border:0;border-radius:0;box-shadow:none;padding:5px}
+#shell .archive-record-label img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 4px #000)}
+#shell>.side .sidefoot{background:#050505!important;border:1px solid #ffe000!important;color:#c8c8c8!important;box-shadow:none}
+#shell>.side .sidefoot b{color:#ffe000!important}
+@media(max-width:680px){#shell .archive-hero h2{gap:7px}#shell .archive-record{outline-offset:3px}#shell .archive-record-label{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -178,11 +194,11 @@ body{background:#080808;color:#fff}
  <section class="archive-hero dashboard-hero">
   <div class="archive-hero-copy">
    <div class="eyebrow">CENTRO DE CONTROL · REFLEXIÓN MUSICAL MX</div>
-   <h2>RMX <span>Studio</span></h2>
+   <h2><span class="hero-rmx">RMX</span> <span class="hero-studio">Studio</span></h2>
    <p>Tu música, tus letras y cada recurso de tu proyecto, organizados en un solo lugar.</p>
    <button type="button" class="btn primary" data-view="catalog">Abrir catálogo <span aria-hidden="true">→</span></button>
   </div>
-  <div class="archive-record" aria-hidden="true"><div class="archive-record-label"><span>RMX</span><b>♪</b><small>REFLEXIÓN<br>MUSICAL MX</small></div></div>
+  <div class="archive-record" aria-hidden="true"><div class="archive-record-label"><img src="https://reflexionmusicalmx.com/images/REFLEXI%C3%93N%20MUSICAL%20MX%201.webp" alt=""></div></div>
   <div class="archive-hero-caption"><span>RMX STUDIO</span><b>ERES LO QUE ESCUCHAS</b></div>
  </section>
  <div class="dashboard-section-title"><div><div class="eyebrow">VISTA GENERAL</div><h2>Tu archivo musical</h2></div><span class="muted">Inventario conectado a D1</span></div>
