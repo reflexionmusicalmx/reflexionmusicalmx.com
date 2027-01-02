@@ -204,6 +204,33 @@ body{background:#080808;color:#fff}
 #shell .text-action:hover{transform:translateX(3px);text-shadow:0 0 12px #ffe00066}
 @media(prefers-reduced-motion:reduce){#shell .archive-record{animation:none!important;will-change:auto}#shell>.side .nav button,#shell .btn,#shell .quick-action,#shell .text-action,#shell .archive-card,#shell .theme-toggle,#shell .logout-link{transition:none}#shell>.side .nav button:hover,#shell .btn:hover,#shell .logout-link:hover,#shell .theme-toggle:hover,#shell .quick-action:hover,#shell .archive-card:hover{transform:none}}
 
+
+/* Colección móvil: acciones visibles sin desplazamiento horizontal */
+.release-mobile-actions{display:none}
+@media(max-width:680px){
+ #catalog .tablewrap{overflow:visible}
+ #catalog .table{min-width:0;width:100%;table-layout:fixed}
+ #catalog .table th:nth-child(2),#catalog .table td:nth-child(2),
+ #catalog .table th:nth-child(3),#catalog .table td:nth-child(3),
+ #catalog .table th:nth-child(4),#catalog .table td:nth-child(4),
+ #catalog .table th:nth-child(5),#catalog .table td:nth-child(5),
+ #catalog .table th:nth-child(6),#catalog .table td:nth-child(6){display:none}
+ #catalog .table th:first-child{display:block;width:100%;padding:12px 10px}
+ #catalog .table tbody tr{display:block;width:100%;padding:8px 0;border-bottom:1px solid var(--line)}
+ #catalog .table tbody td:first-child{display:block;width:100%;padding:12px 10px;border:0;overflow-wrap:anywhere}
+ #catalog .release-mobile-actions{display:flex;flex-wrap:wrap;margin-top:12px;gap:8px}
+ #catalog .release-mobile-actions button{min-height:42px;flex:1 1 82px;padding:9px 12px}
+ #catalog .release-desktop-actions{display:none}
+ #catalog #releaseRows tr:has([data-release-save]){display:block;width:100%;padding:8px 0}
+ #catalog #releaseRows tr:has([data-release-save])>td{display:block;width:100%;padding:0;border:0}
+ #catalog #releaseRows tr:has([data-release-save])>td>div{min-width:0!important;width:100%;max-width:100%}
+ #catalog #releaseRows tr:has([data-release-save])>td>div>label{display:grid;gap:6px;width:100%;font-size:14px}
+ #catalog #releaseRows tr:has([data-release-save]) input,#catalog #releaseRows tr:has([data-release-save]) textarea,#catalog #releaseRows tr:has([data-release-save]) select{width:100%!important;max-width:100%;min-width:0;font-size:16px}
+ #catalog #releaseRows tr:has([data-release-save]) section{min-width:0!important;width:100%;padding:12px}
+ #catalog #releaseRows tr:has([data-release-save]) section .formgrid{grid-template-columns:1fr!important}
+ #catalog #releaseRows tr:has([data-release-save]) section .formgrid label{grid-column:1!important}
+ #catalog #releaseRows tr:has([data-release-save]) [data-release-save],#catalog #releaseRows tr:has([data-release-save]) [data-release-cancel]{min-height:44px}
+}
 /* Colección · editor de lanzamiento adaptable a móvil */
 @media(max-width:680px){
  #catalog .tablewrap:has(#releaseRows tr [data-release-save]){overflow:visible}
@@ -420,7 +447,7 @@ $("archiveGrid").addEventListener("click",e=>{const button=e.target.closest("[da
 
 function catalogMsg(m,b=false){$("catalogMessage").textContent=m;$("catalogMessage").style.color=b?"#ff9b9b":"#8bd5aa"}
 async function loadCatalog(){ $("releaseRows").innerHTML='<tr><td colspan="6" class="empty">Cargando…</td></tr>';try{const d=await api("/v1/catalog");catalogReleases=d.releases||[];renderCatalog()}catch(e){$("releaseRows").innerHTML='<tr><td colspan="6" class="empty">Error: '+escapeHtml(e.message)+'</td></tr>'}}
-function renderCatalog(){const q=($("search").value||"").toLowerCase();$("releaseRows").innerHTML=catalogReleases.filter(r=>r.title.toLowerCase().includes(q)).map(r=>'<tr><td><button class="release-title-link" data-tracks="'+r.id+'" type="button">'+escapeHtml(r.title)+'</button></td><td>'+({album:"Álbum",single:"Sencillo",ep:"EP"}[r.release_type]||r.release_type)+'</td><td>'+r.track_count+'</td><td>'+escapeHtml(r.status)+'</td><td>'+escapeHtml(r.release_date||"—")+'</td><td><button data-tracks="'+r.id+'">Abrir álbum</button> <button data-edit-release="'+r.id+'">Editar</button> <button data-delete-release="'+r.id+'">Eliminar</button></td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay lanzamientos.</td></tr>'}
+function renderCatalog(){const q=($("search").value||"").toLowerCase();$("releaseRows").innerHTML=catalogReleases.filter(r=>r.title.toLowerCase().includes(q)).map(r=>'<tr><td><button class="release-title-link" data-tracks="'+r.id+'" type="button">'+escapeHtml(r.title)+'</button><div class="rowactions release-mobile-actions"><button type="button" data-tracks="'+r.id+'">Abrir</button><button type="button" data-edit-release="'+r.id+'">Editar</button><button type="button" data-delete-release="'+r.id+'">Eliminar</button></div></td><td>'+({album:"Álbum",single:"Sencillo",ep:"EP"}[r.release_type]||r.release_type)+'</td><td>'+r.track_count+'</td><td>'+escapeHtml(r.status)+'</td><td>'+escapeHtml(r.release_date||"—")+'</td><td><div class="rowactions release-desktop-actions"><button type="button" data-tracks="'+r.id+'">Abrir álbum</button><button type="button" data-edit-release="'+r.id+'">Editar</button><button type="button" data-delete-release="'+r.id+'">Eliminar</button></div></td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay lanzamientos.</td></tr>'}
 $("toggleNewRelease").addEventListener("click",()=>{$("newReleasePanel").style.display="block";$("releaseTitle").focus()});
 $("cancelNewRelease").addEventListener("click",()=>{$("newReleasePanel").style.display="none"});
 $("search").addEventListener("input",renderCatalog);$("refreshCatalog").addEventListener("click",loadCatalog);
