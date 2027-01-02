@@ -314,6 +314,13 @@ body:has(.release-edit-modal) #shell>.main{padding-bottom:0!important}
  body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3) .toolbar{display:flex;flex-wrap:wrap;width:100%;gap:8px}
  body:has(#catalog.active) #catalog>.sectionhead:nth-of-type(3) .search{flex:1 1 160px;width:100%}
 }
+
+/* FIX raíz: el margen automático centraba verticalmente el contenido de .main
+   dentro del shell, creando grandes huecos tanto en móvil como en escritorio. */
+#shell>.main{margin:0!important;align-self:stretch;min-height:0}
+@media(max-width:680px){
+ #shell>.main{margin:0!important;padding-top:16px!important}
+}
 </style>
 </head>
 <body>
